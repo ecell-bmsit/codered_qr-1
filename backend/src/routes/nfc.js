@@ -1,11 +1,9 @@
 const express=require('express');
-const jwt=require('jsonwebtoken');
 const db=require('../db');
 const config=require('../config');
-const {requireAuth}=require('../auth');
+const {requireAuth,optionalUser}=require('../auth');
 const {TOKEN,UUID,hashToken,decryptToken,pair,safeUrl}=require('../nfc');
 const router=express.Router();
-function optionalUser(req){try{return req.cookies.token?jwt.verify(req.cookies.token,config.jwtSecret):null;}catch{return null;}}
 
 async function resourceState(participant){
   const resources=await db.from('resources').select('id,name,category,total_quantity,distributed_quantity').order('name');
@@ -27,6 +25,8 @@ async function resourceState(participant){
 
 router.get('/tags/:token',async(req,res,next)=>{try{
   if(!TOKEN.test(req.params.token))return res.status(400).json({message:'This badge link is invalid'});
+  const user=await optionalUser(req);
+  if(!user)return res.set('Cache-Control','no-store').json({authenticated:false});
   const tagResult=await db.from('participant_tags').select('id,status,participant_id').eq('public_token_hash',hashToken(req.params.token)).maybeSingle();
   if(tagResult.error)throw tagResult.error;const tag=tagResult.data;
   if(!tag)return res.status(404).json({message:'This badge is not recognized'});
@@ -34,8 +34,8 @@ router.get('/tags/:token',async(req,res,next)=>{try{
   const participantResult=await db.from('participants').select('id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url').eq('id',tag.participant_id).maybeSingle();
   if(participantResult.error)throw participantResult.error;const p=participantResult.data;
   if(!p)return res.status(404).json({message:'This badge is not assigned'});
-  const user=optionalUser(req);const resources=user?.role==='volunteer'?await resourceState(p):[];
-  res.set('Cache-Control','no-store').json({authenticated:Boolean(user),viewerRole:user?.role||null,isSelf:user?.role==='participant'&&user.userId===p.id,participant:{name:p.name,username:p.username,bio:p.bio,avatarKey:p.avatar_key,teamId:p.team_id,track:p.track,participantId:p.participant_id,github:safeUrl(p.github_profile),linkedin:safeUrl(p.linkedin_url),portfolio:safeUrl(p.portfolio_url)},resources});
+  const resources=user.role==='volunteer'?await resourceState(p):[];
+  res.set('Cache-Control','no-store').json({authenticated:true,viewerRole:user.role,isSelf:user?.role==='participant'&&user.userId===p.id,participant:{name:p.name,username:p.username,bio:p.bio,avatarKey:p.avatar_key,teamId:p.team_id,track:p.track,participantId:p.participant_id,github:safeUrl(p.github_profile),linkedin:safeUrl(p.linkedin_url),portfolio:safeUrl(p.portfolio_url)},resources});
 }catch(error){next(error);}});
 
 router.get('/my-tag',requireAuth,async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const {data,error}=await db.from('participant_tags').select('public_token_ciphertext,token_hint,assigned_at').eq('participant_id',req.user.userId).eq('status','active').maybeSingle();if(error)throw error;if(!data)return res.json({tag:null});const token=decryptToken(data.public_token_ciphertext);res.json({tag:{url:`${config.publicAppUrl}/nfc/t/${token}`,tokenHint:data.token_hint,assignedAt:data.assigned_at}});}catch(error){next(error);}});

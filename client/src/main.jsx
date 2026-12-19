@@ -2,7 +2,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Navigate,Route,Routes} from 'react-router-dom';
 import {AuthProvider,useAuth} from './auth';
-import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {AdminNfc} from './pages/AdminNfc';import {Operations} from './pages/Operations';import {AdminOverview} from './pages/AdminOverview';import {Repository} from './pages/Repository';
+import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {AdminOverview} from './pages/AdminOverview';import {Repository} from './pages/Repository';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
 import {ParticipantDetail} from './pages/ParticipantDetail';
@@ -20,7 +20,7 @@ import './styles.css';import './nfc.css';import './map.css';import './dashboard.
 const Loading=()=> <main className="center"><div className="panel">Loading session…</div></main>;
 function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return user?children:<Navigate to="/login" replace/>;}
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
-function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return ['volunteer','admin'].includes(user?.role)?children:<Navigate to="/staff-login" replace/>;}
+function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
 function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
 function App(){return <Routes>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>
@@ -28,7 +28,8 @@ function App(){return <Routes>
   <Route path="/volunteer/nfc/:token" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
   <Route path="/volunteer/quests" element={<StaffGuard><QuestReview/></StaffGuard>}/>
   <Route path="/staff/resources" element={<StaffGuard><ResourceTracking/></StaffGuard>}/>
-  <Route path="/admin/nfc" element={<RoleGuard role="admin"><AdminNfc/></RoleGuard>}/>
+  <Route path="/volunteer/badges" element={<StaffGuard><BadgeStation/></StaffGuard>}/>
+  <Route path="/admin/nfc" element={<Navigate to="/volunteer/badges" replace/>}/>
   <Route path="/admin/overview" element={<RoleGuard role="admin"><AdminOverview/></RoleGuard>}/>
   <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>
   <Route path="/admin/participants/:id" element={<RoleGuard role="admin"><ParticipantDetail/></RoleGuard>}/>

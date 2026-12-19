@@ -153,9 +153,11 @@ test('announcements and help queues require authentication',async()=>{
 });
 
 test('repository writes stay locked until explicitly enabled',async()=>{
+  const db=require('../src/db');const previous=db.from;
+  db.from=()=>{const query={select:()=>query,eq:()=>query,maybeSingle:async()=>({data:{id:'00000000-0000-4000-8000-000000000001'},error:null})};return query;};
   const server=createApp().listen(0);
   try{const {port}=server.address();const token=jwt.sign({userId:'00000000-0000-4000-8000-000000000001',role:'participant',email:'test@example.com'},process.env.JWT_SECRET);const response=await fetch(`http://127.0.0.1:${port}/api/participants/repository`,{method:'PUT',headers:{'content-type':'application/json','cookie':`token=${token}`},body:JSON.stringify({githubLink:'https://github.com/example/project'})});assert.equal(response.status,423);assert.deepEqual(await response.json(),{message:'Project submissions are currently locked'});}
-  finally{await new Promise(resolve=>server.close(resolve));}
+  finally{db.from=previous;await new Promise(resolve=>server.close(resolve));}
 });
 
 test('participant event and leaderboard endpoints require authentication',async()=>{
