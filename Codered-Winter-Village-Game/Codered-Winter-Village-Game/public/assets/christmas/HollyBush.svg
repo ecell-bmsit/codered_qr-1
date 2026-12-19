@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 84">
+  <ellipse cx="50" cy="76" rx="38" ry="7" fill="#1e293b" opacity="0.18"/>
+  <circle cx="32" cy="52" r="22" fill="#14532d"/>
+  <circle cx="68" cy="52" r="22" fill="#14532d"/>
+  <circle cx="50" cy="38" r="25" fill="#166534"/>
+  <circle cx="36" cy="48" r="18" fill="#15803d"/>
+  <circle cx="64" cy="48" r="18" fill="#15803d"/>
+  <!-- Snow cap -->
+  <path d="M27 33 Q40 20 52 27 Q66 19 74 34 Q63 39 50 34 Q38 40 27 33 Z" fill="#f8fafc"/>
+  <!-- Holly berries -->
+  <circle cx="38" cy="46" r="4" fill="#dc2626"/>
+  <circle cx="44" cy="51" r="4" fill="#ef4444"/>
+  <circle cx="35" cy="52" r="3.5" fill="#b91c1c"/>
+  <circle cx="63" cy="53" r="4" fill="#dc2626"/>
+  <circle cx="69" cy="48" r="3.5" fill="#ef4444"/>
+</svg>

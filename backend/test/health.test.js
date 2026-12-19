@@ -41,6 +41,9 @@ test('the portal origin is allowed while unrelated origins remain blocked',async
     const firstParty=await fetch(`${base}/api/auth/me`,{headers:{origin:base}});
     assert.equal(firstParty.status,401);
     assert.equal(firstParty.headers.get('access-control-allow-origin'),base);
+    const localAnyPort=await fetch(`${base}/api/auth/me`,{headers:{origin:'http://127.0.0.1:5176'}});
+    assert.equal(localAnyPort.status,401);
+    assert.equal(localAnyPort.headers.get('access-control-allow-origin'),'http://127.0.0.1:5176');
     const unrelated=await fetch(`${base}/api/auth/me`,{headers:{origin:'https://other.example'}});
     assert.equal(unrelated.status,403);
     assert.deepEqual(await unrelated.json(),{message:'Origin not allowed'});

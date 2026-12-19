@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150">
+  <ellipse cx="60" cy="140" rx="38" ry="8" fill="#1e293b" opacity="0.18"/>
+  <circle cx="60" cy="108" r="32" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="60" cy="66" r="24" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <circle cx="60" cy="34" r="17" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+  <!-- Scarf -->
+  <path d="M42 48 Q60 55 78 48 L75 56 Q60 62 45 56 Z" fill="#dc2626"/>
+  <path d="M64 52 L73 74 L63 76 L58 55 Z" fill="#b91c1c"/>
+  <!-- Hat -->
+  <rect x="38" y="18" width="44" height="5" rx="2.5" fill="#1e293b"/>
+  <rect x="45" y="2" width="30" height="17" rx="3" fill="#1e293b"/>
+  <rect x="45" y="14" width="30" height="4" fill="#dc2626"/>
+  <!-- Face -->
+  <circle cx="54" cy="30" r="2.4" fill="#0f172a"/>
+  <circle cx="66" cy="30" r="2.4" fill="#0f172a"/>
+  <polygon points="60,34 75,37 60,39" fill="#f97316"/>
+  <!-- Buttons -->
+  <circle cx="60" cy="62" r="2.8" fill="#1e293b"/>
+  <circle cx="60" cy="73" r="2.8" fill="#1e293b"/>
+  <circle cx="60" cy="98" r="3" fill="#1e293b"/>
+  <!-- Arms -->
+  <path d="M36 66 L14 52 M22 57 L16 48" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M84 66 L106 52 M98 57 L104 48" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

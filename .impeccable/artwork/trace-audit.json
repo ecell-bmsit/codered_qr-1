@@ -1,0 +1,20 @@
+{
+  "room": {
+    "width": 350,
+    "height": 365,
+    "opaquePixels": 127750,
+    "sourceColorMismatches": 0
+  },
+  "santa": {
+    "width": 200,
+    "height": 203,
+    "opaquePixels": 27482,
+    "sourceColorMismatches": 0
+  },
+  "reindeer": {
+    "width": 165,
+    "height": 265,
+    "opaquePixels": 17873,
+    "sourceColorMismatches": 0
+  }
+}

@@ -1,0 +1,3 @@
+const {test}=require('node:test');const assert=require('node:assert/strict');const {rankPlayers}=require('../src/winterRanking');
+test('only approved individual awards count, with deterministic tie ordering',()=>{const row=(id,points,status='approved',time='2026-12-20T10:00:00Z')=>({user_id:id,points,status,verified_at:time,participants:{name:id,participant_id:id}});const r=rankPlayers([row('A',50),row('A',100),row('B',150),row('C',999,'pending'),row('D',999,'rejected'),row('E',150,'approved','2026-12-20T09:00:00Z')]);assert.deepEqual(r.map(x=>x.id),['E','A','B']);assert.equal(r[1].points,150);assert.equal(r[1].completed,2);assert.equal(r[2].rank,3);});
+test('no approved submissions produces an empty leaderboard',()=>assert.deepEqual(rankPlayers([]),[]));

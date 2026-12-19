@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <circle cx="40" cy="40" r="24" fill="none" stroke="#15803d" stroke-width="14"/>
+  <circle cx="40" cy="40" r="24" fill="none" stroke="#166534" stroke-width="14" stroke-dasharray="6 8"/>
+  <!-- Berries -->
+  <circle cx="20" cy="28" r="3.5" fill="#dc2626"/>
+  <circle cx="60" cy="28" r="3.5" fill="#dc2626"/>
+  <circle cx="18" cy="48" r="3.5" fill="#ef4444"/>
+  <circle cx="62" cy="48" r="3.5" fill="#ef4444"/>
+  <circle cx="40" cy="64" r="3.5" fill="#facc15"/>
+  <!-- Bow -->
+  <path d="M40 16 L24 8 L28 22 Z" fill="#dc2626"/>
+  <path d="M40 16 L56 8 L52 22 Z" fill="#dc2626"/>
+  <path d="M36 18 L30 34 L38 30 Z" fill="#b91c1c"/>
+  <path d="M44 18 L50 34 L42 30 Z" fill="#b91c1c"/>
+  <circle cx="40" cy="17" r="4.5" fill="#ef4444"/>
+</svg>

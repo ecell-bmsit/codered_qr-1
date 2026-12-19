@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 96">
+  <ellipse cx="32" cy="90" rx="14" ry="4" fill="#0f172a" opacity="0.22"/>
+  <!-- Festive Lamp Post -->
+  <rect x="28" y="28" width="8" height="60" rx="3" fill="#1e293b"/>
+  <rect x="24" y="82" width="16" height="8" rx="3" fill="#334155"/>
+  <!-- Holly & Ribbon -->
+  <circle cx="32" cy="44" r="6" fill="#15803d"/>
+  <circle cx="30" cy="43" r="2" fill="#dc2626"/>
+  <circle cx="34" cy="45" r="2" fill="#dc2626"/>
+  <!-- Lantern Head -->
+  <polygon points="18,28 46,28 40,12 24,12" fill="#1e293b"/>
+  <rect x="21" y="26" width="22" height="16" rx="3" fill="#fef08a" stroke="#1e293b" stroke-width="2.5"/>
+  <!-- Snow Cap -->
+  <path d="M16 14 Q32 4 48 14 Q40 18 32 15 Q24 18 16 14 Z" fill="#f8fafc"/>
+  <!-- Fairy Bulb Garland -->
+  <circle cx="16" cy="29" r="3" fill="#ef4444"/>
+  <circle cx="48" cy="29" r="3" fill="#22c55e"/>
+  <circle cx="32" cy="8" r="3" fill="#facc15"/>
+</svg>

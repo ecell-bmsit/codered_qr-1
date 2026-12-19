@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 64">
+  <!-- Snowy wooden bridge -->
+  <rect x="4" y="18" width="136" height="36" rx="4" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+  <path d="M22 18 V54 M40 18 V54 M58 18 V54 M76 18 V54 M94 18 V54 M112 18 V54 M130 18 V54" stroke="#78350f" stroke-width="3"/>
+  <!-- Top & bottom snow rails -->
+  <rect x="2" y="10" width="140" height="10" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="2" y="48" width="140" height="10" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <!-- Festive Garland Dots -->
+  <circle cx="20" cy="15" r="3" fill="#dc2626"/>
+  <circle cx="48" cy="15" r="3" fill="#22c55e"/>
+  <circle cx="72" cy="15" r="3" fill="#dc2626"/>
+  <circle cx="96" cy="15" r="3" fill="#22c55e"/>
+  <circle cx="124" cy="15" r="3" fill="#dc2626"/>
+</svg>

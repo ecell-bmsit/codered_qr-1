@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 100">
+  <ellipse cx="55" cy="92" rx="30" ry="6" fill="#1e293b" opacity="0.18"/>
+  <!-- Legs -->
+  <rect x="33" y="64" width="7" height="24" rx="3" fill="#78350f"/>
+  <rect x="46" y="64" width="7" height="22" rx="3" fill="#92400e"/>
+  <rect x="64" y="64" width="7" height="24" rx="3" fill="#78350f"/>
+  <rect x="75" y="64" width="7" height="22" rx="3" fill="#92400e"/>
+  <!-- Body -->
+  <ellipse cx="58" cy="56" rx="28" ry="16" fill="#92400e"/>
+  <!-- Tail -->
+  <circle cx="28" cy="50" r="6" fill="#fef3c7"/>
+  <!-- Neck & Head -->
+  <path d="M70 50 L82 26 L94 30 L84 56 Z" fill="#92400e"/>
+  <ellipse cx="86" cy="30" rx="14" ry="11" fill="#b45309"/>
+  <!-- Red Scarf -->
+  <path d="M68 46 Q78 52 86 44 L84 52 Q76 58 66 52 Z" fill="#dc2626"/>
+  <!-- Antlers -->
+  <path d="M78 21 L72 6 M75 13 L66 11 M88 20 L94 5 M91 12 L100 10" stroke="#78350f" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Eye & Rudolph Red Nose -->
+  <circle cx="88" cy="27" r="2.2" fill="#0f172a"/>
+  <circle cx="99" cy="31" r="4.5" fill="#ef4444"/>
+</svg>
