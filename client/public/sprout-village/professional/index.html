@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--pro-head-->
+    <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#161a2b" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/sprout-village/pro/img/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/sprout-village/pro/img/apple-touch-icon.png" />
+    <link rel="preload" href="/sprout-village/pro/fonts/inter-tr.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/sprout-village/pro/fonts/outfit-tr.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Üstteki şeridin karakteri ve ineği: ikisi de birkaç kilobayt, hemen görünsünler -->
+    <link rel="preload" as="image" href="/sprout-village/assets/characters/player.png?v=7" fetchpriority="high" />
+    <link rel="preload" as="image" href="/sprout-village/assets/sprout-lands/Characters/Free Cow Sprites.png?v=7" />
+    <script>
+      try {
+        var t = localStorage.getItem('pro-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
+    <style>
+      html, body { margin: 0; background: #faf6ee; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme='light']), html:not([data-theme='light']) body { background: #161a2b; } }
+      html[data-theme='dark'], html[data-theme='dark'] body { background: #161a2b; }
+    </style>
+    <script type="module" crossorigin src="/sprout-village/assets/professional-CQvZNv7_.js"></script>
+    <link rel="modulepreload" crossorigin href="/sprout-village/assets/PixelBanner-DFddnrxX.js">
+    <link rel="modulepreload" crossorigin href="/sprout-village/assets/ProfessionalPage-vJgDusUL.js">
+    <link rel="stylesheet" crossorigin href="/sprout-village/assets/ProfessionalPage-CLcbsUas.css">
+  </head>
+  <body>
+    <div id="pro-root"><!--pro-app--></div>
+  </body>
+</html>

@@ -1,0 +1,264 @@
+@import "tailwindcss";
+@import "./components/UI/pixelBanner.css";
+
+@font-face {
+  font-family: 'PressStart2P';
+  src: url('/assets/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  /* El yazısı notlar için (Caveat, OFL). Türkçe karakterlere göre küçültülmüş tek ağırlık. */
+  font-family: 'Caveat Pro';
+  src: url('/pro/fonts/caveat-tr.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-accent: #6366f1;
+  --color-primary: #0f172a;
+  --color-secondary: #1e293b;
+  
+  --font-sans: 'Inter', sans-serif;
+  --font-heading: 'Outfit', sans-serif;
+  --font-pixel: 'PressStart2P', cursive;
+  --font-hand: 'Caveat Pro', 'Segoe Print', cursive;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-900 text-gray-100 antialiased overflow-x-hidden selection:bg-indigo-500 selection:text-white;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+}
+
+/* Custom Scrollbar - Mobilde daha ince */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+/* Performance Optimized Utilities */
+.glass {
+  @apply bg-white/5 backdrop-blur-md border border-white/10;
+}
+
+.glass-heavy {
+  @apply bg-black/80 backdrop-blur-xl border border-white/5;
+}
+
+/* Hardware Acceleration for Animations */
+.hardware-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+
+/* Custom Scrollbar - Mobilde daha ince */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-700 rounded-full;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-gray-500;
+}
+
+/* Performance Optimized Utilities */
+.glass {
+  @apply bg-white/5 backdrop-blur-md border border-white/10;
+  /* Blur azaltıldı (lg -> md) */
+}
+
+.glass-heavy {
+  @apply bg-black/80 backdrop-blur-xl border border-white/5;
+}
+
+/* Hardware Acceleration for Animations */
+.hardware-accelerated {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* ---------------------------------------------------------------- bina içleri */
+/* Kağıt dokusu: çok hafif noktalar; düz beyaz yüzey yerine defter sayfası hissi. */
+.interior-paper {
+  background-image: radial-gradient(rgba(38, 43, 68, 0.055) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+/* Bantlanmış kağıt: kartların üst kenarına yapıştırılmış şerit. */
+.tape {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -2.2deg;
+  background: linear-gradient(180deg, rgba(255, 240, 200, 0.95), rgba(240, 214, 160, 0.85));
+  box-shadow: 0 1px 2px rgba(38, 43, 68, 0.12);
+  clip-path: polygon(2% 12%, 12% 0, 26% 10%, 40% 2%, 55% 11%, 70% 1%, 84% 12%, 98% 4%, 100% 90%, 86% 99%, 70% 90%, 55% 100%, 40% 91%, 25% 100%, 11% 90%, 0 98%);
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interior-paper * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------------------------------------------------------- hesap kartları */
+/* Sinematik kart: tam kadraj görsel, üstünde karartma ve iki yönlü degrade;
+   bilgiler üstte ve altta, aradaki alan görsele bırakılıyor. */
+/* "Bana yaz" sahnesi: kedi sandığın yanında bekler, sandık arada bir açılıp mektup salar.
+   Kareler scripts/village/build_message_scene.py ile köyün kendi sprite'larından üretildi.
+   Kedi ile sandık ayrı şeritler: kedinin beklemesi hiç durmaz, sandık turlar arası mola verir. */
+.msg-scene {
+  --s: 3; /* büyütme */
+  display: flex;
+  align-items: flex-end;
+  gap: calc(3px * var(--s));
+}
+.msg-scene > span {
+  display: block;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+/* Oyundaki 'idle-down' ile aynı: iki kare, saniyede dört */
+.msg-cat {
+  width: calc(14px * var(--s));
+  height: calc(16px * var(--s));
+  background-image: url('/assets/accounts/message-cat.png?v=7');
+  background-size: calc(28px * var(--s)) calc(16px * var(--s));
+}
+
+.msg-chest {
+  --cw: 22px; /* bir karenin genişliği */
+  --cn: 16; /* şeritteki kare sayısı */
+  width: calc(var(--cw) * var(--s));
+  height: calc(34px * var(--s));
+  background-image: url('/assets/accounts/message-chest.png?v=7');
+  background-size: calc(var(--cw) * var(--cn) * var(--s)) calc(34px * var(--s));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .msg-cat {
+    animation: msg-cat 0.5s steps(2) infinite;
+  }
+  .msg-chest {
+    animation: msg-chest 7s linear infinite;
+  }
+}
+@keyframes msg-cat {
+  to {
+    background-position-x: calc(-28px * var(--s));
+  }
+}
+/* Turun ilk dörtte üçü kapalı sandıkta bekler, kalanı 16 kareyi saniyede ona yakın oynatır */
+@keyframes msg-chest {
+  0% {
+    background-position-x: 0;
+  }
+  76% {
+    background-position-x: 0;
+    animation-timing-function: steps(16, jump-none);
+  }
+  100% {
+    background-position-x: calc(var(--cw) * (1 - var(--cn)) * var(--s));
+  }
+}
+
+.acc-card {
+  position: relative;
+  /* Kartin icindeki z-index'ler karttan disari tasmasin: yoksa yapiskan baslik altinda kaliyor */
+  isolation: isolate;
+  z-index: 0;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b0d14;
+  box-shadow:
+    0 1px 2px rgba(11, 13, 20, 0.5),
+    0 18px 36px -18px rgba(11, 13, 20, 0.75);
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s;
+}
+.acc-card:hover,
+.acc-card:focus-within {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 2px 4px rgba(11, 13, 20, 0.5),
+    0 30px 50px -22px rgba(11, 13, 20, 0.85);
+}
+.acc-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.66) contrast(1.05) saturate(1.04);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.5s;
+}
+.acc-card:hover .acc-photo,
+.acc-card:focus-within .acc-photo {
+  transform: scale(1.045);
+  filter: brightness(0.76) contrast(1.05) saturate(1.08);
+}
+/* Alttan yukarı ve soldan sağa iki degrade: yazı her görselde okunur kalsın */
+.acc-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(5, 6, 10, 0.92) 0%, rgba(5, 6, 10, 0.62) 22%, rgba(5, 6, 10, 0.1) 52%, rgba(5, 6, 10, 0.42) 100%),
+    linear-gradient(to right, rgba(5, 6, 10, 0.55), rgba(5, 6, 10, 0) 48%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acc-card,
+  .acc-photo {
+    transition: none;
+  }
+  .acc-card:hover .acc-photo {
+    transform: none;
+  }
+}

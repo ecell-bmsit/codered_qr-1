@@ -5693,7 +5693,7 @@ export const villageMap = {
   ],
   "spawn": {
     "x": 768,
-    "y": 528
+    "y": 480
   },
   "chickens": {
     "x": 744,
@@ -5719,8 +5719,8 @@ export const villageMap = {
     }
   ],
   "chest": {
-    "x": 888,
-    "y": 588
+    "x": 840,
+    "y": 426
   },
   "flowers": [
     [

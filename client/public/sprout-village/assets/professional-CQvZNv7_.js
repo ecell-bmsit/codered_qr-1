@@ -1,0 +1,1 @@
+import{j as t,k as s,m as e}from"./PixelBanner-DFddnrxX.js";import{P as a}from"./ProfessionalPage-vJgDusUL.js";const o=document.getElementById("pro-root");if(!o)throw new Error("pro-root bulunamadı");const r=t.jsx(s.StrictMode,{children:t.jsx(a,{mode:"page"})});o.firstElementChild?e.hydrateRoot(o,r):e.createRoot(o).render(r);

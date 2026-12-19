@@ -56,7 +56,6 @@ export class VillageScene extends Phaser.Scene {
   private wasd!: Record<'W' | 'A' | 'S' | 'D', Phaser.Input.Keyboard.Key>;
   private animals!: Phaser.Physics.Arcade.Group;
   private chest!: Phaser.GameObjects.Image;
-  private chestExtra?: Phaser.GameObjects.Image;
   private playerShadow?: Phaser.GameObjects.Ellipse;
   private doorDebug?: Phaser.GameObjects.Graphics;
   private nightOverlay?: Phaser.GameObjects.RenderTexture;
@@ -191,7 +190,36 @@ export class VillageScene extends Phaser.Scene {
 
   private applyZoom() {
     const w = this.scale.width;
-    this.cameras.main.setZoom(w < 500 ? 1.2 : w < 900 ? 1.5 : 2);
+    // The reference viewport spans 16 tiles, each 120 screen pixels at 1920px.
+    const tilePixels = Phaser.Math.Clamp(Math.round(w / 16), 48, 144);
+    this.cameras.main.setZoom(tilePixels / villageMap.tile);
+  }
+
+  // Replace the shared turf palette without changing tile edges or path geometry.
+  private snowTiles(key: string) {
+    const winter = `${key}-winter`;
+    if (this.textures.exists(winter)) return winter;
+    const source = this.textures.get(key).getSourceImage() as HTMLImageElement;
+    const texture = this.textures.createCanvas(winter, source.width, source.height);
+    if (!texture) return key;
+    const ctx = texture.getContext();
+    ctx.drawImage(source, 0, 0);
+    const pixels = ctx.getImageData(0, 0, source.width, source.height);
+    const palette: Record<number, number[]> = {
+      0xc0d470: [213, 233, 249], 0xa4c263: [177, 211, 237],
+      0x78a158: [109, 154, 201], 0x8db15d: [143, 184, 219],
+      0xd2e077: [236, 249, 255], 0xe8eeaa: [255, 255, 255],
+      0xeae178: [247, 253, 255],
+    };
+    const data = pixels.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const color = palette[(data[i] << 16) | (data[i + 1] << 8) | data[i + 2]];
+      if (color) data.set(color, i);
+    }
+    ctx.putImageData(pixels, 0, 0);
+    texture.refresh();
+    texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    return winter;
   }
 
   private buildGround() {
@@ -199,6 +227,7 @@ export class VillageScene extends Phaser.Scene {
       .tileSprite(0, 0, WORLD_W / MAP_SCALE, WORLD_H / MAP_SCALE, 'water', 0)
       .setOrigin(0)
       .setScale(MAP_SCALE)
+      .setTint(0xa9eaff)
       .setDepth(-20);
 
     let frame = 0;
@@ -222,13 +251,11 @@ export class VillageScene extends Phaser.Scene {
     ];
 
     for (const [name, tilesetKey, data, depth] of layers) {
-      const tileset = map.addTilesetImage(name, tilesetKey, 16, 16, 0, 0);
+      const tileset = map.addTilesetImage(name, this.snowTiles(tilesetKey), 16, 16, 0, 0);
       if (!tileset) continue;
       const layer = map.createBlankLayer(name, tileset);
       if (!layer) continue;
       layer.setScale(MAP_SCALE).setDepth(depth);
-      if (name === 'grass') layer.setTint(0xdbeafe);
-      if (name === 'hills') layer.setTint(0xe2e8f0);
       for (let i = 0; i < data.length; i++) {
         if (data[i] >= 0) {
           layer.putTileAt(data[i], i % villageMap.width, Math.floor(i / villageMap.width));
@@ -237,11 +264,26 @@ export class VillageScene extends Phaser.Scene {
     }
   }
 
+  private drawPlaza() {
+    // Stepped, pixel-rounded shoulders around the east bridge approach.
+    const paths = this.add.graphics().setDepth(-9);
+    paths.fillStyle(0xe8cfa6);
+    const lane = (x: number, y: number, width: number, height: number) => {
+      paths.fillRect(x + 9, y, width - 18, height);
+      paths.fillRect(x + 3, y + 3, width - 6, height - 6);
+      paths.fillRect(x, y + 9, width, height - 18);
+    };
+    lane(504, 432, 540, 96);
+    lane(648, 384, 288, 192);
+    lane(696, 336, 192, 288);
+  }
+
   private addShadow(x: number, y: number, w: number, h: number, alpha = 0.22) {
     return this.add.ellipse(x, y, w, h, 0x0f172a, alpha).setDepth(-6);
   }
 
   private buildObjects() {
+    this.drawPlaza();
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     villageMap.objects.forEach((obj, idx) => {
       if (obj.f === 'tree' || obj.f === 'tree_fruit' || obj.f === 'tree_tall') {
@@ -368,9 +410,9 @@ export class VillageScene extends Phaser.Scene {
 
       if (obj.f === 'bridge_h') {
         this.add
-          .image(obj.x, obj.y, 'xmas-bridge')
+          .image(obj.x, obj.y, 'village', 'bridge_h')
           .setOrigin(0.5, 1)
-          .setScale(1.0)
+          .setScale(MAP_SCALE)
           .setDepth(-5);
         return;
       }
@@ -420,9 +462,20 @@ export class VillageScene extends Phaser.Scene {
   private buildBuildings() {
     for (const b of villageMap.buildings) {
       this.addShadow(b.doorX, b.doorY - 2, 154, 28, 0.24);
-      const sprite = this.add.image(b.doorX, b.doorY, `xmas-building-${b.key}`);
-      sprite.setOrigin(0.5, 152 / 170);
+      const sprite = this.add.image(b.doorX, b.doorY, b.key);
+      sprite.setScale(BUILDING_SCALE);
+      sprite.setOrigin(0.5, DOOR_TOP_OFFSETS[b.key] / sprite.height);
       sprite.setDepth(b.doorY);
+
+      const lights = this.add.graphics().setDepth(b.doorY + 1);
+      for (let i = -7; i <= 7; i++) {
+        const x = b.doorX + i * 11;
+        const y = b.doorY - 68 + Math.round(5 * Math.cos(i * Math.PI / 4));
+        const bulb = [0xffcc58, 0xff7566, 0xffe993, 0x72efcf][i + 7 & 3];
+        lights.fillStyle(bulb, 0.24).fillCircle(x, y, 6);
+        lights.fillStyle(bulb).fillRect(x - 2, y - 2, 4, 5);
+        lights.fillStyle(0xfff9df).fillRect(x - 1, y - 1, 2, 2);
+      }
 
       this.add
         .image(b.doorX, b.doorY - 46, 'xmas-wreath')
@@ -441,8 +494,9 @@ export class VillageScene extends Phaser.Scene {
         .setDepth(b.doorY + 6);
       this.addBlock(b.doorX + 42 - 12, b.doorY + 6 - 14, 24, 14);
 
-      const blockW = sprite.displayWidth * 0.86;
-      const blockH = sprite.displayHeight * 0.36;
+      // Keep the original collision footprint independent of the seasonal art.
+      const blockW = 180 * 0.86;
+      const blockH = 170 * 0.36;
       this.addBlock(b.doorX - blockW / 2, b.doorY - 2 - blockH, blockW, blockH);
 
       const zone = new Phaser.Geom.Rectangle(b.doorX - 20, b.doorY - 4, 40, 22);
@@ -488,18 +542,11 @@ export class VillageScene extends Phaser.Scene {
     const { x, y } = villageMap.chest;
     this.addShadow(x, y - 2, 38, 12, 0.24);
     this.chest = this.add
-      .image(x, y, 'xmas-present-red')
+      .image(x, y, 'village', 'chest_0')
       .setOrigin(0.5, 1)
-      .setScale(1.1)
+      .setScale(MAP_SCALE)
       .setDepth(y);
     this.addBlock(x - 18, y - 18, 36, 18);
-    this.addShadow(x + 26, y + 2, 28, 9, 0.22);
-    this.chestExtra = this.add
-      .image(x + 26, y + 4, 'xmas-present-green')
-      .setOrigin(0.5, 1)
-      .setScale(0.8)
-      .setDepth(y + 4);
-    this.addBlock(x + 26 - 13, y + 4 - 14, 26, 14);
   }
 
   private buildGates() {
@@ -794,37 +841,9 @@ export class VillageScene extends Phaser.Scene {
     const near = Phaser.Math.Distance.Between(this.player.x, body.bottom, this.chest.x, this.chest.y) < 80;
     if (near === this.chestOpen) return;
     this.chestOpen = near;
-    this.tweens.killTweensOf(this.chest);
-    if (this.chestExtra) this.tweens.killTweensOf(this.chestExtra);
-
+    this.chest.setFrame(near ? 'chest_4' : 'chest_0');
     if (near) {
-      this.tweens.add({
-        targets: this.chest,
-        scaleX: 1.22,
-        scaleY: 1.28,
-        angle: { from: -5, to: 5 },
-        duration: 220,
-        yoyo: true,
-        repeat: 1,
-        ease: 'Back.out',
-        onComplete: () => {
-          this.chest.setAngle(0).setScale(1.1);
-        },
-      });
-      if (this.chestExtra) {
-        this.tweens.add({
-          targets: this.chestExtra,
-          scaleY: 0.96,
-          angle: 6,
-          duration: 240,
-          yoyo: true,
-          ease: 'Back.out',
-        });
-      }
       this.emote(this.chest.x, this.chest.y - 60, 'emoji_star');
-    } else {
-      this.chest.setAngle(0).setScale(1.1);
-      this.chestExtra?.setAngle(0).setScale(0.8);
     }
   }
 
@@ -996,17 +1015,7 @@ export class VillageScene extends Phaser.Scene {
       addLight((br.x0 + br.x1) / 2, br.laneTop + 18, 0.5, true);
     }
 
-    // Codered'26 welcome banner at starting spawn crossroads
-    const bx = villageMap.spawn.x;
-    const by = villageMap.spawn.y - 36;
-    this.addShadow(bx - 71, by - 2, 18, 7, 0.24);
-    this.addShadow(bx + 71, by - 2, 18, 7, 0.24);
-    this.add
-      .image(bx, by, 'xmas-banner')
-      .setOrigin(0.5, 1)
-      .setDepth(by);
-    this.addBlock(bx - 84, by - 18, 168, 18);
-    addLight(bx, by - 36, 0.68, true);
+    // Keep the central crossing clear for the player.
 
     // Decorative festive lamp posts throughout the map
     const lampSpots: Array<[number, number]> = [
@@ -1058,7 +1067,7 @@ export class VillageScene extends Phaser.Scene {
     if (!this.nightOverlay || !this.lightStamp || this.nightAlpha <= 0.01) return;
 
     this.nightOverlay.clear();
-    this.nightOverlay.fill(0x0a1026, this.nightAlpha);
+    this.nightOverlay.fill(0x163b85, this.nightAlpha * 0.56);
 
     // Player personal lantern halo
     this.lightStamp.setScale(0.6);

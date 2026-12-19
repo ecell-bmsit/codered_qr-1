@@ -1,0 +1,179 @@
+/* Üstteki piksel manzara şeridi. Manzara scripts/village/build_banner.py ile üretildi;
+   yürüyenler köyün sprite sayfalarından geliyor. Hepsi 32 piksel yüksekliğinde çizildi,
+   --s kadar büyütülüyor. Bir tur karakter+inek sağdan sola, sonraki tur karakter+tavuk
+   soldan sağa. Hareket yalnızca kullanıcı istiyorsa oynar. */
+
+.pixel-banner {
+  --s: 3;
+  /* Bir geçişin süresi; tam tur iki geçiş (gidiş ve dönüş). Negatif gecikme sayesinde
+     sayfa açılır açılmaz karakter ekranda: kenardan girmesini beklemek gerekmiyor. */
+  --cross: 30s;
+  /* Tur: bir geçiş (%47) + boşluk, sonra ters yönde aynısı */
+  --loop: calc(var(--cross) * 2.128);
+  --lead0: -10s;
+  --lead: var(--lead0);
+  position: relative;
+  height: calc(32px * var(--s));
+  overflow: hidden;
+  background: linear-gradient(#bfe3ec 0%, #d6ecea 55%, #e4f0df 100%);
+  isolation: isolate;
+}
+
+.pixel-banner > i {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-repeat: repeat-x;
+  background-size: calc(256px * var(--s)) calc(32px * var(--s));
+  image-rendering: pixelated;
+}
+
+/* ART:START — scripts/village/build_banner.py yazar, elle değiştirme.
+   Üç katman da birkaç yüz bayt; ayrı istek beklemesin diye CSS'in içine gömülü. */
+.pixel-banner-hills {
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAABdElEQVR42u3cvVXDMBQGUJmTmjFgsGzgCagpvAFbsAyMwQJJBSfxwZg4tvUk3VslKWxH0vssKT8pAQAAAAAAAAAAAAAF6vY82XHoT5fP3/qh0wWQz0Ou4p96DagsAP4qdCEADcwAgHgOmiAfeyIIAMV/9ZoQEOgp6qcAW6zXWxzwc+0YtU222q+pYQxMtU3099ZF3pyrNRxKCAD9X3+gXy0Bbunw56fHxSf8+Pz6Ocb34yUNa6pcX8Hr/wwBMNXI9xT5GkFyTzi4Y5Vb9C1ce6Q27I5Df9qj2NcyFwxRjcMhx5pR0bR9c/it/7vX95cqBkWpwbDVIFHsbYfDuP+nbvLVBEDkYPjPUueWWVgNYUee8dbc9wCWLG8uCyzi8mjumgREytZ/40Dfoi/WfE++CJR50Gxxrqlj1hoMkfewou+vCYDGg620UIheUCVtqAsAws4WSiuk5LcAtDKtXiscFLkAoNI195JPN0j+DwAwA8DOPDs4A/BvqewarFBNAAAAAElFTkSuQmCC');
+}
+.pixel-banner-clouds {
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAAA7klEQVR42u3YvQ6CMBQGUJowueiCq9H3fyaNqyy6uOLk5gAF079zZiDhtnz3ltAlNk3TOPfaEMLQAZvplSD/4GspCOfURSOoIABiPoDvPTYANQV7yv3cpyzAbXy9lz7/POx3rXb+moNwSV00goaPADUsekzwlRaEMUG3pC65vf+aYE8ZaH3KAsxdxJqSPoQwXB/PuyCs7/3XBHuqQAs5jbY2e9s/N0vfF2uC/XI8nIoPgC1G21/JKAAEgMaQ+RFgq9HWIpfvH42gtp/B2RyllICcRuHcR2YAAAAAAAAAAAAAAAAAAAAAAAAAAACAOB/Oi3Oe+XJL/wAAAABJRU5ErkJggg==');
+}
+.pixel-banner-ground {
+  background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAABzElEQVR42u3aPUjDQACG4UspdBAEcREFwc3VvTrq7KZSJ6EOdrcOTu6d6tCCiFgcunTQpYuU1l0QB50aRUVEu6iIIMQpJVpjk+bvkrwPBNqQO3LfXY5cEiEAAAAAAAAAAAAAAAAAAAAAAAAAhIJCBMF6PD/S9N9jMyuK3+URb0kiCFazeizGp0YDK494SxABwB0AJHBWzmmkACYAF63vZHouqtJ2hbUyedJ+EfGHgHpnLSzOdvfVay2pOq26tazpa/h0tqj4XT5qedJ+JgDTzpKx04wXsFNeTgBhyZP2i8EfAuYPliyvQcN2rB1hO18Z2ha2fDnW5C1ApblmubAfxz7d5DUn9eqzs9l/q/Vel8ua1zmks0VF305Sz0Kd/vix76/tof1i+wJ0ku9/eco2dvr1n5167YwnN9tm7B8vMkv8LpCZ21OsVu7HsYWGOlC9xtuxeq3V3fo9uDGrdz91GmgObnCSb788Rya/pBs7Zv03SL1WxpMXbSs0VE/HjnKhbkb61dPu4X3Pvo3VCWnO76p02/2QZ3h+yPfyUcuT9tsT+QkAgLlk5+2TFADBp8AAmAAAxGYJcNd5JQUgrhPAZfudFACWAACYAADExjelDXncgC3mvQAAAABJRU5ErkJggg==');
+}
+/* ART:END */
+
+/* Sayfanın altındaki kopya turun öbür yarısından başlar: üstte inek geçerken altta tavuk olur. */
+.pixel-banner-alt {
+  --lead: calc(var(--lead0) - var(--cross));
+}
+
+/* Yürüyenler: hepsi köyün kendi sprite sayfalarından kare kare.
+   Bir tur boyunca önce karakter+inek sağdan sola geçer, ikinci turda karakter+tavuk
+   soldan sağa döner. Her biri turun yarısında yürür, kalan yarıda ekran dışında bekler. */
+.pixel-banner-walker,
+.pixel-banner-walker-back,
+.pixel-banner-cow,
+.pixel-banner-chicken {
+  position: absolute;
+  left: 0;
+  image-rendering: pixelated;
+  will-change: transform;
+  transform: translateX(var(--x0)) scaleX(var(--flip));
+}
+
+.pixel-banner-walker,
+.pixel-banner-walker-back {
+  --step: -192px; /* iki kare ileri: steps(2) aradaki kareyi gösterir */
+  width: calc(48px * var(--s));
+  height: calc(48px * var(--s));
+  top: calc(-8px * var(--s));
+  background-image: url('/assets/characters/player.png?v=7');
+  background-size: calc(192px * var(--s)) calc(192px * var(--s));
+}
+.pixel-banner-walker {
+  --flip: 1;
+  /* Turun başı ve sonu: ikisi de 100vw + 360px yol gider, yani aynı hızda yürürler. */
+  --x0: calc(100vw + 140px);
+  --x1: -220px;
+  /* sola yürüyüş karesi (sprite sayfasının üçüncü satırı) */
+  background-position: calc(-96px * var(--s)) calc(-96px * var(--s));
+}
+.pixel-banner-walker-back {
+  --flip: 1;
+  --x0: -220px;
+  --x1: calc(100vw + 140px);
+  /* sağa yürüyüş karesi (dördüncü satır) */
+  background-position: calc(-96px * var(--s)) calc(-144px * var(--s));
+}
+
+.pixel-banner-cow {
+  --step: -64px; /* iki kare ileri: steps(2) aradaki kareyi gösterir */
+  /* İnek sayfada sağa bakıyor; sola yürüdüğü için yatayda aynalanıyor. */
+  --flip: -1;
+  --x0: calc(100vw + 260px);
+  --x1: -100px;
+  width: calc(32px * var(--s));
+  height: calc(32px * var(--s));
+  top: calc(-4px * var(--s));
+  background-image: url('/assets/sprout-lands/Characters/Free Cow Sprites.png?v=7');
+  background-size: calc(96px * var(--s)) calc(64px * var(--s));
+  background-position: 0 calc(-32px * var(--s));
+}
+.pixel-banner-chicken {
+  --step: -32px; /* iki kare ileri: steps(2) aradaki kareyi gösterir */
+  /* Tavuk sayfada zaten sağa bakıyor; sağa yürürken aynalanmıyor. */
+  --flip: 1;
+  --x0: -140px;
+  --x1: calc(100vw + 220px);
+  width: calc(16px * var(--s));
+  height: calc(16px * var(--s));
+  top: calc(12px * var(--s));
+  background-image: url('/assets/sprout-lands/Characters/Free Chicken Sprites.png?v=7');
+  background-size: calc(64px * var(--s)) calc(32px * var(--s));
+  background-position: 0 calc(-16px * var(--s));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-banner-clouds {
+    animation: banner-drift 150s linear infinite;
+  }
+  .pixel-banner-walker,
+  .pixel-banner-walker-back,
+  .pixel-banner-cow,
+  .pixel-banner-chicken {
+    animation-name: banner-step, banner-cross;
+    animation-duration: 0.5s, var(--loop);
+    animation-timing-function: steps(2), linear;
+    animation-iteration-count: infinite, infinite;
+  }
+  .pixel-banner-walker {
+    animation-delay: 0s, var(--lead);
+  }
+  /* İnek karakterin biraz arkasında kalsın */
+  .pixel-banner-cow {
+    animation-duration: 0.7s, var(--loop);
+    animation-delay: 0s, calc(var(--lead) + 2.6s);
+  }
+  /* İkinci ikili yarım tur sonra, ters yönde geçer */
+  .pixel-banner-walker-back {
+    animation-delay: 0s, calc(var(--lead) - var(--cross));
+  }
+  .pixel-banner-chicken {
+    animation-duration: 0.4s, var(--loop);
+    animation-delay: 0s, calc(var(--lead) - var(--cross) + 2.2s);
+  }
+}
+
+@keyframes banner-drift {
+  to {
+    background-position-x: calc(256px * var(--s));
+  }
+}
+/* Yürüyüş: her sayfada iki kare yan yana; hangi kareden başlanacağını taban kural söyler */
+@keyframes banner-step {
+  to {
+    background-position-x: calc(var(--step, -96px) * var(--s));
+  }
+}
+/* Turun ilk %47'sinde karşıya yürür, kalanında başlangıç kenarında sırasını bekler.
+   İkinci ikili yarım tur gecikmeli olduğu için ikisi asla aynı anda ekranda olmaz. */
+@keyframes banner-cross {
+  0% {
+    transform: translateX(var(--x0)) scaleX(var(--flip));
+  }
+  47% {
+    transform: translateX(var(--x1)) scaleX(var(--flip));
+  }
+  47.001%,
+  100% {
+    transform: translateX(var(--x0)) scaleX(var(--flip));
+  }
+}
+
+@media (max-width: 640px) {
+  .pixel-banner {
+    --s: 2;
+    /* Dar ekranda yol kısa; tur da kısalsın ki yürüyüş aynı hızda görünsün */
+    --cross: 19s;
+    --lead0: -7s;
+  }
+}
