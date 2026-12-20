@@ -175,7 +175,7 @@ export function BadgeStation(){
     if(mode!=='write'||!target?.tag)return;
     if(phase==='verifying'){
       if(url===target.tag.url)return succeed(target.member,target.tag);
-      return fail('The tag does not contain the expected link after writing. Try again or use another tag.');
+      return setNotice('Still reading the old content. Lift the tag away and tap it again to verify.');
     }
     if(phase!=='waiting')return;
     if(!event.message?.records?.length)return writeTag({blank:true});
