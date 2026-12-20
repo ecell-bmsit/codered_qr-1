@@ -10,6 +10,16 @@ import { playAnimalSound } from '../UI/music';
 // Bina görsellerinde (doğal çözünürlük, piksel) kapı eşiğinin alt kenarı.
 const BUILDING_DOOR_BOTTOM: Record<string, number> = { projeler: 76, sosyal: 89, galeri: 78 };
 const BUILDING_SCALE = 2;
+const portal = import.meta.env.MODE === 'portal';
+const buildings = WORLD.buildings.map(b => {
+  const destinations = {
+    projeler: { target: '/winter-challenges', label: 'CHALLENGES', signY: 40 },
+    sosyal: { target: '/quests', label: 'QUESTS', signY: 57 },
+    galeri: { target: '/timer', label: 'STANDINGS', signY: 36 },
+  };
+  return { ...b, ...destinations[b.key], target: portal ? destinations[b.key].target : b.target };
+});
+const returnKey = portal ? 'codered-village-door' : 'lastView';
 const S = WORLD.scale;
 const WORLD_W = WORLD.width * WORLD.tile;
 const WORLD_H = WORLD.height * WORLD.tile;
@@ -92,11 +102,11 @@ export class GameScene extends Phaser.Scene {
     this.buildTownSign(WORLD.spawn.x - 60, WORLD.spawn.y - 54);
 
     // Başlangıç: bir binadan dönüldüyse o binanın kapısının önü, yoksa meydan.
-    const lastView = sessionStorage.getItem('lastView');
+    const lastView = sessionStorage.getItem(returnKey);
     let spawn: { x: number; y: number } = WORLD.spawn;
-    const door = WORLD.buildings.find((b) => b.target === lastView);
+    const door = buildings.find((b) => b.target === lastView);
     if (door) spawn = { x: door.doorX, y: door.doorY + 70 };
-    sessionStorage.removeItem('lastView');
+    sessionStorage.removeItem(returnKey);
 
     this.player = this.physics.add.sprite(spawn.x, spawn.y, 'player');
     this.player.setScale(2.5);
@@ -118,6 +128,7 @@ export class GameScene extends Phaser.Scene {
     cam.startFollow(this.player, true, 0.12, 0.12);
     this.applyZoom();
     this.scale.on('resize', this.applyZoom, this);
+    this.game.events.emit('village-ready');
 
     // Hata ayıklama: adres ?debug içerirse ya da F2'ye basılınca çarpışma kutuları kırmızı, kapı alanları yeşil çizilir.
     if (new URLSearchParams(window.location.search).has('debug')) this.setDebug(true);
@@ -198,11 +209,18 @@ export class GameScene extends Phaser.Scene {
   }
 
   private buildBuildings() {
-    for (const b of WORLD.buildings) {
+    for (const b of buildings) {
       const img = this.add.image(b.doorX, b.doorY, winterTexture(this,b.key,true)).setScale(BUILDING_SCALE);
       garland(this,b.doorX,b.doorY,img.displayWidth*.82);
       img.setOrigin(0.5, BUILDING_DOOR_BOTTOM[b.key] / img.height);
       img.setDepth(b.doorY);
+      if (portal) {
+        // The source sprites include lettering. Draw a new nameplate in the same depth layer.
+        const y = b.doorY + (b.signY - BUILDING_DOOR_BOTTOM[b.key]) * BUILDING_SCALE;
+        this.add.rectangle(b.doorX, y, 106, 22, 0x452b39).setStrokeStyle(2, 0xe7ac61).setDepth(b.doorY);
+        this.add.text(b.doorX, y + 1, b.label, { fontFamily: 'PressStart2P, monospace', fontSize: '9px', color: '#fff1bb' })
+          .setOrigin(0.5).setDepth(b.doorY);
+      }
 
       // Duvarlar: görselin alt kısmı engel; çatı bölgesinde karakter binanın arkasından geçebilir.
       const bw = img.displayWidth * 0.9;
@@ -436,7 +454,7 @@ export class GameScene extends Phaser.Scene {
       }
       if (!this.entering && movingUp && d.zone.contains(feetX, feetY)) {
         this.entering = true;
-        sessionStorage.setItem('lastView', d.target);
+        sessionStorage.setItem(returnKey, d.target);
         this.player.setVelocity(0, 0);
         this.tweens.add({
           targets: this.player,

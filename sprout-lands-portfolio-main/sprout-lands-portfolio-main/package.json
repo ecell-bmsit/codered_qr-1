@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:portal": "vite build --mode portal --base /sprout-village/ --outDir ../../client/public/sprout-village",
+    "build:portal": "vite build --mode portal --emptyOutDir --base /sprout-village/ --outDir ../../client/public/sprout-village",
     "build": "vite build && vite build --ssr professional/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p worker/tsconfig.json",
     "preview": "vite preview",
