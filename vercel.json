@@ -3,7 +3,7 @@
   "framework": null,
   "installCommand": "cd backend && npm install && cd ../client && npm install",
   "buildCommand": "cd client && npm run build",
-  "functions": {"api/index.js": {"includeFiles": "{backend/src/otpEmail.html,client/public/email/flower.gif,client/public/email/ribbon.png}"}},
+  "functions": {"api/index.js": {"includeFiles": "{backend/src/otpEmail.html,client/public/email/codered26.png,client/public/email/flower.gif,client/public/email/ribbon.png}"}},
   "outputDirectory": "client/dist",
   "routes": [
     {"src": "/api/(.*)", "dest": "/api/index.js?route=$1"},
