@@ -1,4 +1,4 @@
--- CODERED 4.0 participant game layer
+-- Codered'26 participant game layer
 -- Run after supabase_schema.sql in the Supabase SQL editor.
 
 ALTER TABLE participants

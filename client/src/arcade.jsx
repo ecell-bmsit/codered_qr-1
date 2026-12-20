@@ -32,9 +32,11 @@ export const EVENT_TOOLS=[
   {to:'/operations',icon:'help',label:'Announcements & Help',short:'Help'}
 ];
 
+export const eventName="Codered'26";
+
 export function ArcadeBar({logout}){
   return <header className="arc-bar">
-    <Link className="arc-brand" to="/" aria-label="CodeRed participant home"><span className="arc-brand-mark" aria-hidden="true">CR</span><span className="arc-brand-name">CodeRed 4.0</span></Link>
+    <Link className="arc-brand" to="/" aria-label={eventName+" participant home"}><span className="arc-brand-mark" aria-hidden="true">CR</span><span className="arc-brand-name">{eventName}</span></Link>
     <nav className="arc-nav" aria-label="Event tools">
       {EVENT_TOOLS.map(tool=><NavLink key={tool.to} to={tool.to} className="arc-nav-btn"><Icon name={tool.icon}/><span className="arc-nav-full">{tool.label}</span><span className="arc-nav-short" aria-hidden="true">{tool.short}</span></NavLink>)}
     </nav>

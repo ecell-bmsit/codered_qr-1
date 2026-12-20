@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link,NavLink} from 'react-router-dom';
-import {Icon} from './arcade';
+import {eventName,Icon} from './arcade';
 import {ArcadeCabinet} from './artwork/ArcadeCabinet';
 import {TubeFinish} from './artwork/TubeFinish';
 import './arcade.css';
@@ -97,7 +97,7 @@ export function Television({children,program=false,ready=false,onBack}){
       <TubeFinish phone={phone}/>
       <div className="tv-screen" data-program={program}>
         {!program&&<nav className="cab-nav" aria-label="Cabinet">
-          <strong>CodeRed<span> 4.0</span></strong>
+          <strong>{eventName}</strong>
           {ready&&<Link to="/profile"><Icon name="edit"/> Profile</Link>}
           <button className="cab-pause" aria-label={stopped?'Play animation':'Pause animation'}
             title={stopped?'Play animation':'Pause animation'} onClick={()=>setPaused(!stopped)}>

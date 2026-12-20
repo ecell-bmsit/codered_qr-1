@@ -140,7 +140,7 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
     sign.add(scene.add.text(0,dy,label,{ fontFamily:'PressStart2P, monospace', fontSize:`${size}px`, color })
       .setOrigin(.5).setResolution(2).setShadow(0,2,'#2c0b18',0,false,true));
   text('WELCOME TO',-66,8,'#ffd166');
-  text("CODERED '26",-47,12,'#fff7e0');
+  text("Codered'26",-47,12,'#fff7e0');
 
   return {
     block: [x-23*SIGN_PX, y-4*SIGN_PX, 46*SIGN_PX, 4*SIGN_PX] as const,

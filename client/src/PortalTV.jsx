@@ -1,6 +1,7 @@
 import {useLayoutEffect,useRef,useState} from 'react';
 import {Link,Routes,useLocation,useNavigate,useNavigationType} from 'react-router-dom';
 import {useAuth} from './auth';
+import {eventName} from './arcade';
 import {Television} from './Television';
 import {ErrorBoundary} from './ErrorBoundary';
 import './tv-pages.css';
@@ -103,7 +104,7 @@ function Cabinet({location,children}){
   }
   return <Television program={program} ready={ready} onBack={back}>
     {program&&<nav className="tv-toolbar" data-ready={ready} aria-label="Portal" onKeyDown={event=>event.stopPropagation()}>
-      <strong>CodeRed<span> 4.0</span></strong>
+      <strong>{eventName}</strong>
       {ready&&<>
         <button onClick={back}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2"/></svg>Back

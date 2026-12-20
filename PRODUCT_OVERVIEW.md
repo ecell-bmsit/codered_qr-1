@@ -585,7 +585,7 @@ These are documented verification steps, not a claim that they were executed whi
 - The leaderboard is team-based; a separate individual XP or level system should not be inferred from game planning documents.
 - Campus maps are configured venue diagrams, not live positioning or turn-by-turn navigation.
 - Repository validation checks public GitHub availability, not project quality or commit authenticity.
-- Pixel-game components and CodeRed 4.0 planning artifacts exist, but their presence does not establish a released game or historical game adoption.
+- Pixel-game components and Codered'26 planning artifacts exist, but their presence does not establish a released game or historical game adoption.
 - Historical performance improvements and financial savings need telemetry or event records before publication as measured outcomes.
 
 ### 16.2 Recommended next milestones

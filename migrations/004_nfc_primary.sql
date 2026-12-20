@@ -1,4 +1,4 @@
--- CODERED 4.0 NFC-primary identity and networking layer.
+-- Codered'26 NFC-primary identity and networking layer.
 -- Run after 002_codered_4_game_layer.sql and 003_networking_scans.sql.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;

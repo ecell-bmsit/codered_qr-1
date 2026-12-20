@@ -1,4 +1,4 @@
-# CODERED 4.0 NFC-Primary Tracking and Networking
+# Codered'26 NFC-Primary Tracking and Networking
 
 Status: implementation-ready MVP plan  
 Target test: tomorrow  

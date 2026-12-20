@@ -29,7 +29,7 @@ CODE RED 3.0 Final Round Registration (Responses) - Form Responses 1.csv
 
 ## Migration Steps
 
-### CODERED 4.0 incremental migrations
+### Codered'26 incremental migrations
 
 For an existing Supabase deployment, run these files in numeric order after the base schema:
 

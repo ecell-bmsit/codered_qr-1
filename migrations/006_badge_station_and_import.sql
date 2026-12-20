@@ -1,4 +1,4 @@
--- CODERED 4.0 sheet import, participant removal and volunteer badge station.
+-- Codered'26 sheet import, participant removal and volunteer badge station.
 -- Run after 005_fix_transaction_participant_fk.sql.
 
 ALTER TABLE participants

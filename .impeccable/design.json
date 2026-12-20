@@ -208,7 +208,7 @@
       "kind": "nav",
       "refersTo": "toolbar-key",
       "description": "Navigation stays above the program scroll area, with a dark active Menu link.",
-      "html": "<div class=\"ds-portal\"><nav aria-label=\"Portal\"><strong>CodeRed 4.0</strong><button type=\"button\">Back</button><a href=\"/\">Home</a><a href=\"/menu\" aria-current=\"page\">Menu</a></nav></div>",
+      "html": "<div class=\"ds-portal\"><nav aria-label=\"Portal\"><strong>Codered'26</strong><button type=\"button\">Back</button><a href=\"/\">Home</a><a href=\"/menu\" aria-current=\"page\">Menu</a></nav></div>",
       "css": ".ds-portal{container-type:inline-size;background:#ddfbd6}.ds-portal nav{display:flex;align-items:center;gap:4px;padding:0 2% 4px;border-bottom:2px solid #377d6559}.ds-portal strong{margin-right:auto;text-transform:uppercase;color:#84154c;font:400 clamp(12px,3.35cqw,20px) 'Bowlby One','Rubik Variable',system-ui,sans-serif}.ds-portal :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;background:transparent;color:#211535;border:none;border-radius:5px;font:700 clamp(14px,3cqw,17px) 'Rubik Variable',system-ui,sans-serif;text-decoration:none}.ds-portal [aria-current]{background:#211535;color:#e4ffd8}.ds-portal :is(button,a):hover{background:#98fec4;color:#211535}.ds-portal :focus-visible{outline:3px solid #801752;outline-offset:-3px}@container(max-width:480px){.ds-portal nav{gap:0}.ds-portal :is(button,a){padding:0 6px}}"
     },
     {

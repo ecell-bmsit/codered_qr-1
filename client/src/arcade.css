@@ -30,7 +30,7 @@ body:has(.arc-world){background:#34187c}
 .arc-world .arc-bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:flex-start;gap:12px 20px;margin:0;padding:12px clamp(14px,3vw,36px);background:var(--void);border-bottom:4px solid var(--pink)}
 .arc-brand{display:flex;align-items:center;gap:12px;color:#fff;margin-right:auto}
 .arc-brand-mark{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:12px;background:var(--pink);color:var(--void);font:400 17px/1 var(--display);box-shadow:0 4px 0 var(--pink-lo)}
-.arc-brand-name{font:400 19px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.arc-brand-name{font:400 19px/1 var(--display);text-transform:none;letter-spacing:.02em;white-space:nowrap}
 .arc-nav{display:flex;gap:10px}
 .arc-nav-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--screen-rim);background:var(--screen-lo);color:#fff;font:700 13px/1.1 var(--body);letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 0 #10307a,0 10px 16px rgb(5 2 25/.4);transition:transform .14s var(--ease),box-shadow .14s var(--ease),background-color .14s}
 .arc-nav-btn:hover{background:var(--screen);transform:translateY(-2px);box-shadow:0 6px 0 #10307a,0 14px 20px rgb(5 2 25/.45)}
