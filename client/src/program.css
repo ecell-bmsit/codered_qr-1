@@ -139,7 +139,7 @@
 .tv-world .tv-content .winter-challenges.program-fit > header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .tv-world .tv-content .winter-challenges.program-fit h1{margin:0;font:400 clamp(18px,4.6cqi,30px)/1.2 var(--display)}
 .tv-world .tv-content .winter-links{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
-.tv-world .tv-content .winter-task{border-top:0;padding:0}
+.tv-world .tv-content .winter-challenges .winter-task{border-top:0;padding:0;margin:0;overflow-y:auto}
 .tv-world .tv-content .winter-task-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tv-world .tv-content .winter-task-head h2{margin:0;font:400 18px/1.2 var(--display)}
 .tv-world .tv-content .winter-task form{display:grid;gap:8px;margin:0}
@@ -163,7 +163,7 @@
 .tv-world .tv-content .quest-step{gap:8px}
 .tv-world .tv-content .quest-step p{margin:0}
 
-.tv-world .tv-content .winter-task > p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0}
+.tv-world .tv-content .winter-task > p{margin:6px 0}
 .tv-world .tv-content .winter-task form{flex:1;min-height:0;grid-template-rows:minmax(84px,1fr) auto}
 .tv-world .tv-content .winter-proof-field{display:flex;flex-direction:column;min-height:0}
 .tv-world .tv-content .winter-proof-field textarea{flex:1;min-height:44px}
@@ -172,7 +172,7 @@
 }
 @container (max-height:420px){
   .tv-world .tv-content .winter-task-head h2{font-size:15px}
-  .tv-world .tv-content .winter-task > p{-webkit-line-clamp:2;font-size:14px;line-height:1.35}
+  .tv-world .tv-content .winter-task > p{font-size:14px;line-height:1.35}
   .tv-world .tv-content .winter-challenges.program-fit > header{margin-bottom:6px}
   .tv-world .tv-content .winter-challenges .program-tabs{margin-bottom:6px}
   .tv-world .tv-content .winter-task form{grid-template-rows:minmax(72px,1fr) auto;gap:6px}

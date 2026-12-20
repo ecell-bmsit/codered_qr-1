@@ -1,3 +1,4 @@
+import {useNavigate} from 'react-router-dom';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
 import {SET,drawSet} from '../artwork/winterSet';
@@ -29,6 +30,12 @@ function pixelPath(text){
 }
 
 export function WinterTimer(){
+ const navigate=useNavigate();
+ function back(){
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  if(window.history.state?.idx)navigate(-1);
+  else navigate('/',{replace:true});
+ }
  const video=useRef(null),set=useRef(null);
  const [event,setEvent]=useState(null),[now,setNow]=useState(Date.now());
  const [offset,setOffset]=useState(0),[failed,setFailed]=useState(false),[ready,setReady]=useState(false);
@@ -72,6 +79,9 @@ export function WinterTimer(){
    </div>
   </div>
   {award&&<div key={award.id} className="winter-award-note" role="status"><b>+{award.points}</b><span><strong>{award.name}</strong><small>{award.title}</small></span></div>}
+  <button type="button" className="winter-back" onClick={back} onDoubleClick={e=>e.stopPropagation()}>
+   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back
+  </button>
   <button className="winter-fullscreen" aria-label="Toggle fullscreen" onClick={toggleFullscreen}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
  </main>;
 }

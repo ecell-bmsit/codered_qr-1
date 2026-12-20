@@ -1,8 +1,21 @@
+import {useEffect,useRef} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {Icon} from '../arcade';
 
 export function WinterVillageGame(){
   const navigate=useNavigate();
+  const frame=useRef(null);
+  useEffect(()=>{
+    function enter(event){
+      if(event.origin!==window.location.origin||event.source!==frame.current?.contentWindow)return;
+      const {type,house}=event.data||{};
+      if(type==='winter-house'&&['1','2','3','4'].includes(house)){
+        navigate('/winter-challenges?house='+house);
+      }
+    }
+    window.addEventListener('message',enter);
+    return ()=>window.removeEventListener('message',enter);
+  },[navigate]);
   function back(){
     if(window.history.state?.idx)navigate(-1);
     else navigate('/',{replace:true});
@@ -25,6 +38,6 @@ export function WinterVillageGame(){
         </div>
       </details>
     </nav>
-    <iframe title="Winter Village" src="/sprout-village/index.html" allow="fullscreen" />
+    <iframe ref={frame} title="Winter Village" src="/sprout-village/index.html" allow="fullscreen" />
   </main>;
 }

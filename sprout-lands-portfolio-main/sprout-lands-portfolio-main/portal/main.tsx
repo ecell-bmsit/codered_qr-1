@@ -8,10 +8,12 @@ import './game.css';
 
 const touch = matchMedia('(pointer: coarse)').matches;
 const controls = createRoot(document.getElementById('controls')!);
-const scene = new GameScene(route => {
-  // A restored page would otherwise resume with the player hidden mid-transition.
-  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); }, { once: true });
-  window.parent.location.assign(route);
+const scene = new GameScene(house => {
+  if (window.parent === window) {
+    location.assign('/winter-challenges?house=' + house);
+    return;
+  }
+  window.parent.postMessage({ type: 'winter-house', house }, location.origin);
 });
 
 async function start() {

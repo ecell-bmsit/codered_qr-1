@@ -11,13 +11,14 @@ import { playAnimalSound } from '../UI/music';
 const BUILDING_DOOR_BOTTOM: Record<string, number> = { projeler: 76, sosyal: 89, galeri: 78 };
 const BUILDING_SCALE = 2;
 const portal = import.meta.env.MODE === 'portal';
+const destinations = {
+  projeler: { house: 1, label: 'MEET', signY: 40 },
+  sosyal: { house: 2, label: 'BUILD', signY: 57 },
+  galeri: { house: 3, label: 'FEEDBACK', signY: 36 },
+};
 const buildings = WORLD.buildings.map(b => {
-  const destinations = {
-    projeler: { target: '/winter-challenges', label: 'CHALLENGES', signY: 40 },
-    sosyal: { target: '/quests', label: 'QUESTS', signY: 57 },
-    galeri: { target: '/timer', label: 'STANDINGS', signY: 36 },
-  };
-  return { ...b, ...destinations[b.key], target: portal ? destinations[b.key].target : b.target };
+  const destination = destinations[b.key];
+  return { ...b, ...destination, target: portal ? String(destination.house) : b.target };
 });
 const returnKey = portal ? 'codered-village-door' : 'lastView';
 const S = WORLD.scale;
@@ -104,8 +105,8 @@ export class GameScene extends Phaser.Scene {
     // Başlangıç: bir binadan dönüldüyse o binanın kapısının önü, yoksa meydan.
     const lastView = sessionStorage.getItem(returnKey);
     let spawn: { x: number; y: number } = WORLD.spawn;
-    const door = buildings.find((b) => b.target === lastView);
-    if (door) spawn = { x: door.doorX, y: door.doorY + 70 };
+    const door = this.doors.find((b) => b.target === lastView);
+    if (door) spawn = { x: door.x, y: door.y + 70 };
     sessionStorage.removeItem(returnKey);
 
     this.player = this.physics.add.sprite(spawn.x, spawn.y, 'player');
@@ -197,6 +198,11 @@ export class GameScene extends Phaser.Scene {
   private buildObjects() {
     let trees = 0;
     for (const o of WORLD.objects) {
+      if (portal && o.f === 'chicken_house') {
+        const y = o.y - this.textures.getFrame('village', o.f).height * S;
+        this.taskSign(o.x, y - 12, '4 BUG HUNT', o.y);
+        this.addDoor('4', o.x, o.y, y - 40);
+      }
       if (o.f.startsWith('tree')) {
         fir(this,o.x,o.y,this.textures.getFrame('village',o.f).height*S,trees++%3===0);
         continue;
@@ -217,9 +223,7 @@ export class GameScene extends Phaser.Scene {
       if (portal) {
         // The source sprites include lettering. Draw a new nameplate in the same depth layer.
         const y = b.doorY + (b.signY - BUILDING_DOOR_BOTTOM[b.key]) * BUILDING_SCALE;
-        this.add.rectangle(b.doorX, y, 106, 22, 0x452b39).setStrokeStyle(2, 0xe7ac61).setDepth(b.doorY);
-        this.add.text(b.doorX, y + 1, b.label, { fontFamily: 'PressStart2P, monospace', fontSize: '9px', color: '#fff1bb' })
-          .setOrigin(0.5).setDepth(b.doorY);
+        this.taskSign(b.doorX, y, b.house + ' ' + b.label, b.doorY);
       }
 
       // Duvarlar: görselin alt kısmı engel; çatı bölgesinde karakter binanın arkasından geçebilir.
@@ -227,17 +231,22 @@ export class GameScene extends Phaser.Scene {
       const bh = img.displayHeight * 0.4;
       this.addBlock(b.doorX - bw / 2, b.doorY - 2 - bh, bw, bh);
 
-      // Giriş alanı: kapının hemen dibi, kapı genişliği kadar.
-      const zone = new Phaser.Geom.Rectangle(b.doorX - 20, b.doorY - 4, 40, 22);
-      const hint = this.add
-        // Çatının hemen üstünde: tabela yazısını kapatmasın.
-        .image(b.doorX, b.doorY - BUILDING_DOOR_BOTTOM[b.key] * BUILDING_SCALE - 14, 'village', 'emoji_excl')
-        .setScale(1.5)
-        .setDepth(100000)
-        .setAlpha(0);
-      this.tweens.add({ targets: hint, y: hint.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
-      this.doors.push({ target: b.target, x: b.doorX, y: b.doorY, zone, hint, hintShown: false });
+      this.addDoor(b.target, b.doorX, b.doorY, b.doorY - BUILDING_DOOR_BOTTOM[b.key] * BUILDING_SCALE - 14);
     }
+  }
+
+  private taskSign(x: number, y: number, label: string, depth: number) {
+    this.add.rectangle(x, y, 106, 22, 0x452b39).setStrokeStyle(2, 0xe7ac61).setDepth(depth);
+    this.add.text(x, y + 1, label, { fontFamily: 'PressStart2P, monospace', fontSize: '9px', color: '#fff1bb' })
+      .setOrigin(0.5).setDepth(depth);
+  }
+
+  private addDoor(target: string, x: number, y: number, hintY: number) {
+    const zone = new Phaser.Geom.Rectangle(x - 20, y - 4, 40, 22);
+    const hint = this.add.image(x, hintY, 'village', 'emoji_excl')
+      .setScale(1.5).setDepth(100000).setAlpha(0);
+    this.tweens.add({ targets: hint, y: hint.y - 6, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.doors.push({ target, x, y, zone, hint, hintShown: false });
   }
 
   private buildColliders() {
