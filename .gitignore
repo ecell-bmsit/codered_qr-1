@@ -46,3 +46,11 @@ coverage/
 .cache/
 temp/
 tmp/
+
+# Local environment overrides and deployment settings
+.env.*
+!.env.example
+.vercel/
+
+# Participant imports, exports
+*.csv
