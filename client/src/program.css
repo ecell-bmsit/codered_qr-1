@@ -147,13 +147,10 @@
 
 /* Quests */
 .tv-world .tv-content .quest-world.program-fit{width:min(100%,960px)}
-.tv-world .tv-content .quest-town:not([hidden]),
+.tv-world .tv-content .quest-list:not([hidden]),
 .tv-world .tv-content .quest-step{display:flex;flex-direction:column;flex:1;min-height:0}
-.tv-world .tv-content .quest-town header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
-.tv-world .tv-content .quest-town h1{margin:0;font-size:clamp(18px,4.6cqi,30px)}
-.tv-world .tv-content .quest-town-stage:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;align-items:center}
-.tv-world .tv-content .quest-town-stage .pixel-town-game{flex:1;min-height:0;aspect-ratio:3/2;max-width:100%;height:auto}
-.tv-world .tv-content .quest-town-stage .pixel-town-game canvas{width:100%;height:100%;object-fit:contain}
+.tv-world .tv-content .quest-list header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.tv-world .tv-content .quest-list h1{margin:0;font-size:clamp(18px,4.6cqi,30px)}
 .tv-world .tv-content .quest-route{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}
 .tv-world .tv-content .quest-route-list{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
 .tv-world .tv-content .quest-route-list > button[class]{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;background:var(--crt-field);color:var(--void)}
@@ -180,7 +177,6 @@
   .tv-world .tv-content .winter-challenges .program-tabs{margin-bottom:6px}
   .tv-world .tv-content .winter-task form{grid-template-rows:minmax(72px,1fr) auto;gap:6px}
 }
-.tv-world .tv-content .quest-town-stage .pixel-town-game{background:transparent;border:0}
 
 /* Pass */
 .tv-world .tv-content:has(.tv-pass){overflow:hidden}

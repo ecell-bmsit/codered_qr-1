@@ -101,7 +101,7 @@
   }
   & ::placeholder { color: var(--crt-muted) }
   & textarea { resize: vertical }
-  & :is(button:not(.pixel-town-game *), .links a, .login-link) {
+  & :is(button, .links a, .login-link) {
     min-height: 44px;
     max-width: 100%;
     padding: 9px 14px;
@@ -115,7 +115,7 @@
     white-space: normal;
   }
   & :is(button.secondary, .links a, .login-link) { background: transparent; color: var(--void) }
-  & :is(button:not(.pixel-town-game *):enabled:hover, .links a:hover, .login-link:hover, .floor-switch button.active) {
+  & :is(button:enabled:hover, .links a:hover, .login-link:hover, .floor-switch button.active) {
     background: var(--ground);
     color: var(--crt-field);
   }
@@ -152,11 +152,9 @@
 .tv-content .winter-challenges > section { border-top: 1px solid var(--crt-rule); padding: 18px 0 0 }
 .tv-content .winter-challenges section > div { gap: 6px }
 
-/* Keep the town's overlaid movement controls independent of form controls. */
-.tv-content .quest-town header {display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.tv-content .quest-town .quest-score {padding:8px;flex:none;font-size:13px}
-.tv-content .quest-town .quest-score strong {font-size:16px}
-.tv-content .quest-world .pixel-town-game { box-shadow: none; border: 2px solid var(--void) }
+.tv-content .quest-list header {display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.tv-content .quest-list .quest-score {padding:8px;flex:none;font-size:13px}
+.tv-content .quest-list .quest-score strong {font-size:16px}
 .tv-content .quest-world .quest-route { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)) }
 .tv-content .quest-world .quest-route > button { background: var(--crt-field); color: var(--void) }
 .tv-content .quest-world .quest-route > button.complete { background: var(--mint) }
@@ -167,7 +165,7 @@
 .tv-content .quest-step form { margin:0 }
 
 @container program (max-width: 610px) {
-  .tv-content .quest-town header {display:block}
+  .tv-content .quest-list header {display:block}
   .tv-content :is(.connection-grid, .grid, .quest-route) { grid-template-columns: minmax(0, 1fr) }
   .tv-content .shell .leaderboard li { grid-template-columns: 48px 1fr; gap: 4px 10px }
   .tv-content .leaderboard li > span:last-child { grid-column: 2; text-align: left }

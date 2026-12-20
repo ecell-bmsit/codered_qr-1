@@ -8,7 +8,7 @@ Participant and staff sign-in; participant profile and pass; public/NFC profile;
 
 ## Stale or review-needed pages
 
-`ParticipantDashboard.jsx` is active through `Dashboard.jsx` at `/`. `PixelTownGame.jsx` is active inside `/quests`; it is a component, not a standalone route. No unused page was proven by the route and import check. Older migration documents and duplicate scripts describe earlier architecture; verify them against the current React/Express/Supabase stack before using operationally. The repository submission page is intentionally locked while `submissionsOpen` is false; verify the event-specific setting before launch. No live URL audit was run, so deployed stale pages are unconfirmed.
+`ParticipantDashboard.jsx` is active through `Dashboard.jsx` at `/`. `/quests` opens the quest list directly. No unused page was proven by the route and import check. Older migration documents and duplicate scripts describe earlier architecture; verify them against the current React/Express/Supabase stack before using operationally. The repository submission page is intentionally locked while `submissionsOpen` is false; verify the event-specific setting before launch. No live URL audit was run, so deployed stale pages are unconfirmed.
 
 ## Remaining work
 

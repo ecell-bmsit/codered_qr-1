@@ -36,12 +36,13 @@ export function Paged({items,render,label,className='',listClass=''}){
     if(!node)return;
     function compute(){
       const room=node.clientHeight;
+      const gap=parseFloat(getComputedStyle(measure.current).rowGap)||0;
       const heights=[...measure.current.children].map(child=>child.getBoundingClientRect().height);
       const next=[];
       let start=0,used=0;
       heights.forEach((height,index)=>{
-        if(index>start&&used+height>room+.5){next.push([start,index]);start=index;used=0;}
-        used+=height;
+        if(index>start&&used+gap+height>room+.5){next.push([start,index]);start=index;used=0;}
+        used+=height+(index>start?gap:0);
       });
       next.push([start,heights.length]);
       setPages(current=>JSON.stringify(current)===JSON.stringify(next)?current:next);
@@ -49,6 +50,7 @@ export function Paged({items,render,label,className='',listClass=''}){
     compute();
     const observer=new ResizeObserver(compute);
     observer.observe(node);
+    observer.observe(measure.current);
     return ()=>observer.disconnect();
   },[items]);
   const current=Math.min(page,pages.length-1);

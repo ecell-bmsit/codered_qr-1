@@ -1,7 +1,6 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api} from '../api';
-import {PixelTownGame} from './PixelTownGame';
-import {Paged,ProgramPanel,ProgramTabs} from '../Program';
+import {Paged} from '../Program';
 
 export function Quests(){
   const [quests,setQuests]=useState([]);
@@ -9,14 +8,12 @@ export function Quests(){
   const [proof,setProof]=useState(false);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
-  const [view,setView]=useState('town');
+  const [loading,setLoading]=useState(true);
   const title=useRef(null);
   const previous=useRef(null);
-  const load=useCallback(()=>api('/api/quests').then(r=>setQuests(r.quests)).catch(e=>setNotice(e.message)),[]);
+  const load=useCallback(()=>api('/api/quests').then(r=>setQuests(r.quests)).catch(e=>setNotice(e.message)).finally(()=>setLoading(false)),[]);
   useEffect(()=>{load();},[load]);
 
-  // Quest details replace the map in the CRT, not in a viewport-sized modal.
-  // Keep the town mounted so the player returns to the same tile.
   useLayoutEffect(()=>{
     if(focused){
       title.current.focus({preventScroll:true});
@@ -74,33 +71,25 @@ export function Quests(){
       </form>:status==='approved'?<p className="success">Quest cleared</p>:
         status==='pending'?<p className="notice">Proof under review</p>:
         <button onClick={()=>setProof(true)}>Start quest</button>}
-      <button className="secondary" onClick={close} disabled={busy}>{proof?'Back to quest':'Back to town'}</button>
+      <button className="secondary" onClick={close} disabled={busy}>{proof?'Back to quest':'Back to quests'}</button>
     </section>}
-    <div hidden={!!focused} className="quest-town">
+    <div hidden={!!focused} className="quest-list">
       <header>
-        <div><h1>Quest town</h1></div>
+        <h1>Quests</h1>
         <div className="quest-score"><strong>{points} XP</strong><span>{states.filter(s=>s==='complete').length}/{quests.length} cleared</span></div>
       </header>
-      {!quests.length&&!notice?<p role="status">Drawing the town…</p>:<>
-        <ProgramTabs label="Quest views" value={view} onChange={setView}
-          tabs={[{id:'town',label:'Town'},{id:'route',label:'Quest route'}]}/>
-        <ProgramPanel id="town" className="quest-town-panel">
-          <div hidden={view!=='town'} className="quest-town-stage">
-            <PixelTownGame quests={quests.slice(0,6)} states={states.slice(0,6)} onInteract={select}/>
-            <p className="program-caption">Walk with WASD or arrows, then press E at a highlighted keeper.</p>
-          </div>
-          {view==='route'&&<div className="quest-route" onKeyDown={event=>event.stopPropagation()}>
-            <Paged label="Quest route" items={quests} listClass="quest-route-list" render={(quest,index)=>{
-              const state=states[index];
-              return <button key={quest.id} disabled={state==='locked'} onClick={()=>select(quest)} className={state}>
-                <i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i>
-                <span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span>
-                <b>+{quest.points} XP</b>
-              </button>;
-            }}/>
-          </div>}
-        </ProgramPanel>
-      </>}
+      {loading?<p role="status">Loading quests...</p>:!quests.length?
+        !notice&&<p role="status">No quests available yet.</p>:
+        <div className="quest-route">
+          <Paged label="Quest route" items={quests} listClass="quest-route-list" render={(quest,index)=>{
+            const state=states[index];
+            return <button key={quest.id} disabled={state==='locked'} onClick={()=>select(quest)} className={state}>
+              <i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i>
+              <span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span>
+              <b>+{quest.points} XP</b>
+            </button>;
+          }}/>
+        </div>}
     </div>
   </main>;
 }
