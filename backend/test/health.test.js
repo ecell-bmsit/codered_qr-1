@@ -65,9 +65,9 @@ test('Vercel API rewrite preserves POST methods and nested auth routes',async()=
 
 test('OTP verification accepts six to eight digits but rejects shorter and longer input',async()=>{
   const db=require('../src/db');
-  const previous=db.auth.verifyOtp;
+  const previous=db.createOtpAuth;
   const seen=[];
-  db.auth.verifyOtp=async({token})=>{seen.push(token);return {error:new Error('Invalid test code')};};
+  db.createOtpAuth=()=>({verifyOtp:async({token})=>{seen.push(token);return {error:new Error('Invalid test code')};}});
   const server=createApp().listen(0);
   try{
     const {port}=server.address();
@@ -76,7 +76,7 @@ test('OTP verification accepts six to eight digits but rejects shorter and longe
       assert.equal(response.status,status);
     }
     assert.deepEqual(seen,['123456','12345678']);
-  }finally{db.auth.verifyOtp=previous;await new Promise(resolve=>server.close(resolve));}
+  }finally{db.createOtpAuth=previous;await new Promise(resolve=>server.close(resolve));}
 });
 
 test('unknown routes return structured JSON',async()=>{

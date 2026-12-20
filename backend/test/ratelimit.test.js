@@ -11,7 +11,7 @@ const {createApp}=require('../src/app');
 
 function stubDb({participant=null}={}){
   db.from=()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:participant,error:null}),single:async()=>({data:null,error:{message:'x'}})})})});
-  db.auth={signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:{message:'bad'}})};
+  db.createOtpAuth=()=>({signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:{message:'bad'}})});
 }
 async function withServer(fn){
   const server=createApp().listen(0);

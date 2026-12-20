@@ -39,3 +39,41 @@ test('player card saves and missing participant records',async t=>{
   await save('demo',[row,null,[]],401);
   await save('demo',[row,[]],401);
 });
+test('OTP login keeps participant sessions off the shared database client',async t=>{
+  const request=global.fetch;
+  const server=createApp().listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const base='http://127.0.0.1:'+server.address().port;
+  const participant={id:'demo-login',email:'login@example.com',onboarding_completed:false};
+  const authHeaders=[];
+  t.mock.method(global,'fetch',async (url,options)=>{
+    const path=new URL(url).pathname;
+    if(path==='/auth/v1/verify')return Response.json({
+      access_token:'fake-user-session',refresh_token:'fake-refresh',expires_in:3600,
+      token_type:'bearer',user:{id:'auth-user',email:participant.email}
+    });
+    assert.equal(path,'/rest/v1/participants');
+    const headers=new Headers(options.headers);
+    authHeaders.push(headers.get('authorization'));
+    if(options.method==='PATCH'){
+      if(headers.get('authorization')!=='Bearer test-only')return Response.json({
+        code:'PGRST116',details:'The result contains 0 rows'
+      },{status:406});
+      return Response.json({...participant,...JSON.parse(options.body)});
+    }
+    return Response.json(headers.get('accept')?.includes('object')?participant:[participant]);
+  });
+  const login=await request(base+'/api/auth/otp/verify',{
+    method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({email:participant.email,otp:'123456'})
+  });
+  assert.equal(login.status,200);
+  const profile=await request(base+'/api/participants/me',{
+    method:'PATCH',headers:{'content-type':'application/json',cookie:login.headers.get('set-cookie').split(';')[0]},
+    body:JSON.stringify({username:'demo-login',github_profile:'https://github.com/example'})
+  });
+  assert.equal(profile.status,200);
+  assert.equal((await profile.json()).participant.onboarding_completed,true);
+  assert.ok(authHeaders.length>=4&&authHeaders.every(value=>value==='Bearer test-only'));
+});
