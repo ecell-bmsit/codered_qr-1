@@ -29,11 +29,10 @@ export function Login(){
     return ()=>clearInterval(timer);
   },[sent,resendAt]);
 
-  if(loading)return <p role="status">Loading session…</p>;
   if(user)return <Navigate to="/" replace/>;
 
   async function request(action){
-    if(busy)return;
+    if(loading||busy)return;
     setPending(action);
     setError('');
     try{
@@ -68,7 +67,7 @@ export function Login(){
   }
 
   return <main className="channel tv-login">
-    <form aria-labelledby="login-title" onSubmit={event=>{
+    <form aria-labelledby="login-title" aria-busy={loading||busy} onSubmit={event=>{
       event.preventDefault();
       request(sent?'verify':'send');
     }}>
@@ -93,7 +92,7 @@ export function Login(){
             placeholder="you@college.edu" aria-describedby="login-hint"/>
         </span>
       </label>}
-      <button className="screen-key" type="submit" disabled={busy}>
+      <button className="screen-key" type="submit" disabled={loading||busy}>
         {pending==='verify'?'Verifying…':pending==='send'?'Sending…':sent?'Verify and enter':'Send login code'}
         <Icon name="arrow"/>
       </button>

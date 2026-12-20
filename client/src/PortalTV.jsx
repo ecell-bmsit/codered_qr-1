@@ -20,9 +20,9 @@ export function PortalTV({children}){
   const location=useLocation();
   const path=routePath(location);
   const staffPath=/^\/(staff|admin|volunteer|timer\/control)/.test(path);
-  const role=user?.role||(loading?shell:'');
+  const role=user?.role||(loading&&path!=='/login'?shell:'');
   if(staffPath||role==='admin'||role==='volunteer')return <Routes>{children}</Routes>;
-  if(loading&&role!=='participant')return <main className="center"><div className="panel" role="status">Loading session…</div></main>;
+  if(loading&&!role&&path!=='/login'&&path!=='/')return <main className="center"><div className="panel" role="status">Loading session…</div></main>;
   return <PortalStage location={location}>{children}</PortalStage>;
 }
 
@@ -85,7 +85,7 @@ function Cabinet({location,children}){
   const lastMenu=useRef(null);
   useLayoutEffect(()=>{
     const screen=content.current;
-    if(!screen||loading)return;
+    if(!screen||loading||(path==='/login'&&screen.contains(document.activeElement)))return;
     const restore=path==='/menu'&&navigation==='POP'&&lastMenu.current?.key===key;
     const target=restore&&screen.querySelector(`[href="${lastMenu.current.href}"]`);
     screen.scrollTop=restore?lastMenu.current.top:0;
@@ -115,7 +115,7 @@ function Cabinet({location,children}){
     </nav>}
     <div className="tv-content" key={pathname} ref={content} tabIndex={-1}
       onClickCapture={path==='/menu'?rememberMenu:undefined}>
-      <ErrorBoundary>{loading?<p role="status">Loading session…</p>:children}</ErrorBoundary>
+      <ErrorBoundary>{loading&&path!=='/login'?<p role="status">Loading session…</p>:children}</ErrorBoundary>
     </div>
   </Television>;
 }

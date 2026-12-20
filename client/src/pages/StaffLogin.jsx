@@ -13,7 +13,6 @@ export function StaffLogin(){
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
 
-  if(loading)return <main className="center"><div className="panel" role="status">Loading session…</div></main>;
   if(user)return <Navigate to="/" replace/>;
 
   function chooseRole(next){
@@ -26,6 +25,7 @@ export function StaffLogin(){
 
   async function submit(e){
     e.preventDefault();
+    if(loading||busy)return;
     setBusy(true);
     setError('');
     try{
@@ -48,11 +48,11 @@ export function StaffLogin(){
         <button type="button" aria-pressed={role==='volunteer'} onClick={()=>chooseRole('volunteer')}>Volunteer</button>
         <button type="button" aria-pressed={role==='admin'} onClick={()=>chooseRole('admin')}>Admin</button>
       </div>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} aria-busy={loading||busy}>
         <label>Email<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="username"/></label>
         <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>
         {error&&<p className="error" role="alert">{error}</p>}
-        <button disabled={busy}>{busy?'SIGNING IN…':`SIGN IN AS ${role==='admin'?'ADMIN':'VOLUNTEER'}`}</button>
+        <button disabled={loading||busy}>{busy?'SIGNING IN…':`SIGN IN AS ${role==='admin'?'ADMIN':'VOLUNTEER'}`}</button>
       </form>
     </section>
   </main>;
