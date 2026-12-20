@@ -4,7 +4,7 @@ const nodemailer=require('nodemailer');
 const config=require('./config');
 
 let template;
-const artwork=['codered26.png','flower.gif','ribbon.png'].map(filename=>({
+const artwork=['flower.gif','ribbon.png'].map(filename=>({
   filename,
   path:path.join(__dirname,'../../client/public/email',filename),
   contentType:filename.endsWith('.gif')?'image/gif':'image/png',

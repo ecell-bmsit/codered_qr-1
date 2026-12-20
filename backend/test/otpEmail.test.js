@@ -18,7 +18,9 @@ test('login mail has one selectable code and matching plain text',async t=>{
     assert.equal(mail.html.split(code).length,2);
     assert.ok(mail.html.includes('>'+code+'</td>'));
     assert.ok(mail.text.includes(code));
-    assert.deepEqual(mail.attachments.map(a=>a.filename),['codered26.png','flower.gif','ribbon.png']);
+    assert.deepEqual(mail.attachments.map(a=>a.filename),['flower.gif','ribbon.png']);
+    assert.doesNotMatch(mail.html,/codered26\.png/);
+    assert.match(mail.html,/class="wordmark"[^>]*'Valentine'[^>]*>CODE<br><span[^>]*>RED<sup[^>]*>'26<\/sup>/);
     for(const image of mail.attachments){
       const gif=image.filename==='flower.gif';
       assert.equal(image.contentDisposition,'inline');
