@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T09:03:51.247Z",
-  "title": "Design System: CodeRed participant cabinet",
+  "generatedAt": "2026-12-20T12:10:00.000Z",
+  "title": "Design System: CodeRed",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -47,6 +47,90 @@
       "field": {
         "role": "neutral", "displayName": "Field",
         "tonalRamp": ["oklch(15% 0.0303 125.16)", "oklch(26% 0.0303 125.16)", "oklch(38% 0.0303 125.16)", "oklch(49% 0.0303 125.16)", "oklch(61% 0.0303 125.16)", "oklch(72% 0.0303 125.16)", "oklch(84% 0.0303 125.16)", "oklch(95% 0.0303 125.16)"]
+      },
+      "staff-primary": {
+        "role": "primary", "displayName": "Staff red", "canonical": "oklch(64.8% 0.196 22.11)",
+        "tonalRamp": ["oklch(15% 0.1959 22.11)", "oklch(26% 0.1959 22.11)", "oklch(38% 0.1959 22.11)", "oklch(49% 0.1959 22.11)", "oklch(61% 0.1959 22.11)", "oklch(72% 0.1959 22.11)", "oklch(84% 0.1959 22.11)", "oklch(95% 0.1959 22.11)"]
+      },
+      "staff-select": {
+        "role": "secondary", "displayName": "Staff yellow", "canonical": "oklch(87.2% 0.166 90.21)",
+        "tonalRamp": ["oklch(15% 0.166 90.21)", "oklch(26% 0.166 90.21)", "oklch(38% 0.166 90.21)", "oklch(49% 0.166 90.21)", "oklch(61% 0.166 90.21)", "oklch(72% 0.166 90.21)", "oklch(84% 0.166 90.21)", "oklch(95% 0.166 90.21)"]
+      },
+      "staff-select-hover": {
+        "role": "secondary", "displayName": "Yellow hover", "canonical": "oklch(93.2% 0.118 96.68)",
+        "tonalRamp": ["oklch(15% 0.118 96.68)", "oklch(26% 0.118 96.68)", "oklch(38% 0.118 96.68)", "oklch(49% 0.118 96.68)", "oklch(61% 0.118 96.68)", "oklch(72% 0.118 96.68)", "oklch(84% 0.118 96.68)", "oklch(95% 0.118 96.68)"]
+      },
+      "staff-select-wash": {
+        "role": "secondary", "displayName": "Row wash", "canonical": "oklch(96.0% 0.076 97.95)",
+        "tonalRamp": ["oklch(15% 0.0763 97.95)", "oklch(26% 0.0763 97.95)", "oklch(38% 0.0763 97.95)", "oklch(49% 0.0763 97.95)", "oklch(61% 0.0763 97.95)", "oklch(72% 0.0763 97.95)", "oklch(84% 0.0763 97.95)", "oklch(95% 0.0763 97.95)"]
+      },
+      "staff-ink": {
+        "role": "neutral", "displayName": "Staff ink", "canonical": "oklch(24.5% 0.039 264.35)",
+        "tonalRamp": ["oklch(15% 0.0388 264.35)", "oklch(26% 0.0388 264.35)", "oklch(38% 0.0388 264.35)", "oklch(49% 0.0388 264.35)", "oklch(61% 0.0388 264.35)", "oklch(72% 0.0388 264.35)", "oklch(84% 0.0388 264.35)", "oklch(95% 0.0388 264.35)"]
+      },
+      "staff-cream": {
+        "role": "neutral", "displayName": "Staff cream", "canonical": "oklch(97.7% 0.041 96.58)",
+        "tonalRamp": ["oklch(15% 0.041 96.58)", "oklch(26% 0.041 96.58)", "oklch(38% 0.041 96.58)", "oklch(49% 0.041 96.58)", "oklch(61% 0.041 96.58)", "oklch(72% 0.041 96.58)", "oklch(84% 0.041 96.58)", "oklch(95% 0.041 96.58)"]
+      },
+      "staff-cream-hi": {
+        "role": "neutral", "displayName": "Light cream", "canonical": "oklch(99.3% 0.013 97.44)",
+        "tonalRamp": ["oklch(15% 0.0133 97.44)", "oklch(26% 0.0133 97.44)", "oklch(38% 0.0133 97.44)", "oklch(49% 0.0133 97.44)", "oklch(61% 0.0133 97.44)", "oklch(72% 0.0133 97.44)", "oklch(84% 0.0133 97.44)", "oklch(95% 0.0133 97.44)"]
+      },
+      "staff-paper": {
+        "role": "neutral", "displayName": "Staff paper", "canonical": "oklch(100% 0 0)",
+        "tonalRamp": ["oklch(15% 0 0)", "oklch(26% 0 0)", "oklch(38% 0 0)", "oklch(49% 0 0)", "oklch(61% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(95% 0 0)"]
+      },
+      "staff-ground": {
+        "role": "neutral", "displayName": "Checker blue", "canonical": "oklch(81.6% 0.097 247.33)",
+        "tonalRamp": ["oklch(15% 0.0974 247.33)", "oklch(26% 0.0974 247.33)", "oklch(38% 0.0974 247.33)", "oklch(49% 0.0974 247.33)", "oklch(61% 0.0974 247.33)", "oklch(72% 0.0974 247.33)", "oklch(84% 0.0974 247.33)", "oklch(95% 0.0974 247.33)"]
+      },
+      "staff-ground-lo": {
+        "role": "neutral", "displayName": "Checker blue low", "canonical": "oklch(78.4% 0.099 246.61)",
+        "tonalRamp": ["oklch(15% 0.0993 246.61)", "oklch(26% 0.0993 246.61)", "oklch(38% 0.0993 246.61)", "oklch(49% 0.0993 246.61)", "oklch(61% 0.0993 246.61)", "oklch(72% 0.0993 246.61)", "oklch(84% 0.0993 246.61)", "oklch(95% 0.0993 246.61)"]
+      },
+      "staff-muted": {
+        "role": "neutral", "displayName": "Staff muted", "canonical": "oklch(39.3% 0.033 264.09)",
+        "tonalRamp": ["oklch(15% 0.0328 264.09)", "oklch(26% 0.0328 264.09)", "oklch(38% 0.0328 264.09)", "oklch(49% 0.0328 264.09)", "oklch(61% 0.0328 264.09)", "oklch(72% 0.0328 264.09)", "oklch(84% 0.0328 264.09)", "oklch(95% 0.0328 264.09)"]
+      },
+      "staff-alert": {
+        "role": "tertiary", "displayName": "Staff alert", "canonical": "oklch(41.9% 0.152 21.39)",
+        "tonalRamp": ["oklch(15% 0.1515 21.39)", "oklch(26% 0.1515 21.39)", "oklch(38% 0.1515 21.39)", "oklch(49% 0.1515 21.39)", "oklch(61% 0.1515 21.39)", "oklch(72% 0.1515 21.39)", "oklch(84% 0.1515 21.39)", "oklch(95% 0.1515 21.39)"]
+      },
+      "staff-error": {
+        "role": "neutral", "displayName": "Error wash", "canonical": "oklch(93.9% 0.031 17.71)",
+        "tonalRamp": ["oklch(15% 0.0309 17.71)", "oklch(26% 0.0309 17.71)", "oklch(38% 0.0309 17.71)", "oklch(49% 0.0309 17.71)", "oklch(61% 0.0309 17.71)", "oklch(72% 0.0309 17.71)", "oklch(84% 0.0309 17.71)", "oklch(95% 0.0309 17.71)"]
+      },
+      "staff-error-line": {
+        "role": "tertiary", "displayName": "Error line", "canonical": "oklch(50.7% 0.181 21.21)",
+        "tonalRamp": ["oklch(15% 0.1811 21.21)", "oklch(26% 0.1811 21.21)", "oklch(38% 0.1811 21.21)", "oklch(49% 0.1811 21.21)", "oklch(61% 0.1811 21.21)", "oklch(72% 0.1811 21.21)", "oklch(84% 0.1811 21.21)", "oklch(95% 0.1811 21.21)"]
+      },
+      "staff-low": {
+        "role": "neutral", "displayName": "Low stock wash", "canonical": "oklch(94.9% 0.025 17.60)",
+        "tonalRamp": ["oklch(15% 0.0252 17.60)", "oklch(26% 0.0252 17.60)", "oklch(38% 0.0252 17.60)", "oklch(49% 0.0252 17.60)", "oklch(61% 0.0252 17.60)", "oklch(72% 0.0252 17.60)", "oklch(84% 0.0252 17.60)", "oklch(95% 0.0252 17.60)"]
+      },
+      "staff-ok": {
+        "role": "tertiary", "displayName": "Staff green", "canonical": "oklch(59.4% 0.133 154.80)",
+        "tonalRamp": ["oklch(15% 0.1325 154.80)", "oklch(26% 0.1325 154.80)", "oklch(38% 0.1325 154.80)", "oklch(49% 0.1325 154.80)", "oklch(61% 0.1325 154.80)", "oklch(72% 0.1325 154.80)", "oklch(84% 0.1325 154.80)", "oklch(95% 0.1325 154.80)"]
+      },
+      "staff-ok-wash": {
+        "role": "neutral", "displayName": "Clear wash", "canonical": "oklch(96.2% 0.026 158.21)",
+        "tonalRamp": ["oklch(15% 0.0255 158.21)", "oklch(26% 0.0255 158.21)", "oklch(38% 0.0255 158.21)", "oklch(49% 0.0255 158.21)", "oklch(61% 0.0255 158.21)", "oklch(72% 0.0255 158.21)", "oklch(84% 0.0255 158.21)", "oklch(95% 0.0255 158.21)"]
+      },
+      "staff-written": {
+        "role": "neutral", "displayName": "Written wash", "canonical": "oklch(93.0% 0.062 155.84)",
+        "tonalRamp": ["oklch(15% 0.0615 155.84)", "oklch(26% 0.0615 155.84)", "oklch(38% 0.0615 155.84)", "oklch(49% 0.0615 155.84)", "oklch(61% 0.0615 155.84)", "oklch(72% 0.0615 155.84)", "oklch(84% 0.0615 155.84)", "oklch(95% 0.0615 155.84)"]
+      },
+      "staff-issued": {
+        "role": "neutral", "displayName": "Issued wash", "canonical": "oklch(95.2% 0.085 96.86)",
+        "tonalRamp": ["oklch(15% 0.085 96.86)", "oklch(26% 0.085 96.86)", "oklch(38% 0.085 96.86)", "oklch(49% 0.085 96.86)", "oklch(61% 0.085 96.86)", "oklch(72% 0.085 96.86)", "oklch(84% 0.085 96.86)", "oklch(95% 0.085 96.86)"]
+      },
+      "staff-wait": {
+        "role": "neutral", "displayName": "Waiting wash", "canonical": "oklch(95.3% 0.027 233.96)",
+        "tonalRamp": ["oklch(15% 0.0266 233.96)", "oklch(26% 0.0266 233.96)", "oklch(38% 0.0266 233.96)", "oklch(49% 0.0266 233.96)", "oklch(61% 0.0266 233.96)", "oklch(72% 0.0266 233.96)", "oklch(84% 0.0266 233.96)", "oklch(95% 0.0266 233.96)"]
+      },
+      "staff-success-wash": {
+        "role": "neutral", "displayName": "Success wash", "canonical": "oklch(90.2% 0.067 159.40)",
+        "tonalRamp": ["oklch(15% 0.0673 159.40)", "oklch(26% 0.0673 159.40)", "oklch(38% 0.0673 159.40)", "oklch(49% 0.0673 159.40)", "oklch(61% 0.0673 159.40)", "oklch(72% 0.0673 159.40)", "oklch(84% 0.0673 159.40)", "oklch(95% 0.0673 159.40)"]
       }
     },
     "typographyMeta": {
@@ -56,23 +140,42 @@
       "body": { "displayName": "Program copy", "purpose": "Reading and instructions inside tools." },
       "label": { "displayName": "Login label", "purpose": "Left-aligned email and code prompts." },
       "input": { "displayName": "Login value", "purpose": "Email or numeric code." },
-      "navigation": { "displayName": "Navigation", "purpose": "Toolbar and event menu actions." }
+      "navigation": { "displayName": "Navigation", "purpose": "Toolbar and event menu actions." },
+      "staff-display": { "displayName": "Staff title", "purpose": "Page titles on the cream desk." },
+      "staff-headline": { "displayName": "Staff section", "purpose": "Named desk sections and inventory groups." },
+      "staff-title": { "displayName": "Staff row title", "purpose": "Tile names, queue rows, and tracking names." },
+      "staff-body": { "displayName": "Staff copy", "purpose": "Working instructions on staff screens." },
+      "staff-count": { "displayName": "Live count", "purpose": "Status-rail numbers and the event clock." },
+      "staff-label": { "displayName": "Staff field label", "purpose": "Monospace labels above inputs and selects." },
+      "staff-fact": { "displayName": "Fact key", "purpose": "Uppercase keys in event-number cells." },
+      "staff-key": { "displayName": "Staff key", "purpose": "Primary and secondary staff buttons." }
     },
     "shadows": [
       { "name": "screen-key", "value": "inset 0 2px 2px #ffffff36, 0 3px 2px #200d35aa, 0 6px 9px #30113925", "purpose": "Bevel and contact shade for channel keys." },
-      { "name": "login-field", "value": "inset 0 3px 4px #234d3227", "purpose": "Recess the editable area." }
+      { "name": "login-field", "value": "inset 0 3px 4px #234d3227", "purpose": "Recess the editable area." },
+      { "name": "staff-panel", "value": "8px 8px 0 #172033", "purpose": "Hard offset under cream panels, the status rail, and inventory groups." },
+      { "name": "staff-panel-phone", "value": "5px 5px 0 #172033", "purpose": "Shorter inventory-group offset at 800px and below." },
+      { "name": "staff-key", "value": "4px 4px 0 #172033", "purpose": "Offset under primary keys, BACK, section nav, and job links." },
+      { "name": "staff-key-pressed", "value": "1px 1px 0 #172033", "purpose": "Pressed staff keys after the 3px translate." },
+      { "name": "staff-table", "value": "6px 6px 0 #172033", "purpose": "Roster table and fast-issue confirm." },
+      { "name": "staff-hub", "value": "5px 5px 0 #172033", "purpose": "Inventory hub tiles and yellow repository stats." }
     ],
     "motion": [
       { "name": "cabinet-loop", "value": "6s", "purpose": "Stepped village player, block and joystick motion. Start still for reduced motion; replace the opening scene on navigation." },
       { "name": "village-idle", "value": ".5s steps(2)", "purpose": "Keep the raspberry scarf aligned with both village idle frames." },
-      { "name": "key-feedback", "value": "background-color .14s, transform .14s", "purpose": "Channel and toolbar transitions, removed for reduced motion." }
+      { "name": "key-feedback", "value": "background-color .14s, transform .14s", "purpose": "Channel and toolbar transitions, removed for reduced motion." },
+      { "name": "staff-press", "value": "translate(3px,3px)", "purpose": "Staff keys depress toward the hard offset. Reduced motion leaves volunteer-nav transitions off." }
     ],
     "breakpoints": [
       { "name": "portrait-cabinet", "value": "(max-aspect-ratio: 1/1)" },
       { "name": "short-viewport", "value": "(max-height: 500px)" },
       { "name": "short-glass", "value": "@container (max-height: 380px)" },
       { "name": "compact-menu", "value": "@container (max-width: 480px)" },
-      { "name": "single-column-program", "value": "@container program (max-width: 610px)" }
+      { "name": "single-column-program", "value": "@container program (max-width: 610px)" },
+      { "name": "staff-stack", "value": "800px" },
+      { "name": "staff-shell", "value": "700px" },
+      { "name": "roster-compact", "value": "850px" },
+      { "name": "audit-stack", "value": "650px" }
     ]
   },
   "components": [
@@ -123,26 +226,84 @@
       "description": "The retained bezel and grid behind program content.",
       "html": "<div class=\"ds-glass\"><div class=\"ds-program\"><h1>Schedule &amp; Seating</h1></div></div>",
       "css": ".ds-glass{container-type:inline-size;background:radial-gradient(ellipse,#edffe6,#d4ffcd 63%,#9eefad);color:#211535}.ds-program{container-type:inline-size;padding:clamp(12px,3cqw,24px)}.ds-program h1{margin:0;text-transform:uppercase;text-wrap:balance;font:400 clamp(22px,5cqi,34px)/1.2 'Bowlby One','Rubik Variable',system-ui,sans-serif}"
+    },
+    {
+      "name": "Staff primary key",
+      "kind": "button",
+      "refersTo": "staff-primary",
+      "description": "Red staff action such as Create resource or Create staff account.",
+      "html": "<button class=\"ds-staff-primary\" type=\"button\">Create resource</button>",
+      "css": ".ds-staff-primary{border:3px solid #172033;background:#ee4e55;color:#fff;font:900 16px 'Inter Variable',Inter,ui-sans-serif,system-ui,sans-serif;padding:13px 18px;box-shadow:4px 4px 0 #172033;cursor:pointer;min-height:48px}.ds-staff-primary:focus-visible{outline:4px solid #ffcf33;outline-offset:2px}.ds-staff-primary:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #172033}.ds-staff-primary:disabled{opacity:.6;cursor:wait}"
+    },
+    {
+      "name": "Staff BACK",
+      "kind": "nav",
+      "refersTo": "staff-back",
+      "description": "Cream BACK key on inner staff pages.",
+      "html": "<a class=\"ds-staff-back\" href=\"/\">BACK</a>",
+      "css": ".ds-staff-back{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:96px;padding:8px 16px;border:3px solid #172033;background:#fff8d9;box-shadow:4px 4px 0 #172033;text-decoration:none;font:800 16px 'Inter Variable',Inter,ui-sans-serif,system-ui,sans-serif;color:#172033}.ds-staff-back:hover,.ds-staff-back:focus-visible{background:#ffcf33}.ds-staff-back:focus-visible{outline:4px solid #ffcf33;outline-offset:2px}"
+    },
+    {
+      "name": "Staff field",
+      "kind": "input",
+      "refersTo": "staff-input",
+      "description": "White square field with a monospace label.",
+      "html": "<label class=\"ds-staff-field\">Search<input type=\"search\" placeholder=\"Name, email, team, or ID\"></label>",
+      "css": ".ds-staff-field{display:grid;gap:7px;font:800 12px ui-monospace,monospace;letter-spacing:.06em;color:#172033}.ds-staff-field input{width:100%;border:2px solid #172033;background:#fff;padding:13px;color:#172033;caret-color:#172033;font:400 16px 'Inter Variable',Inter,ui-sans-serif,system-ui,sans-serif}.ds-staff-field input:focus{outline:4px solid #ffcf33;outline-offset:2px}"
+    },
+    {
+      "name": "Staff panel",
+      "kind": "card",
+      "refersTo": "staff-panel",
+      "description": "Cream working panel with ink border and hard offset.",
+      "html": "<section class=\"ds-staff-panel\"><h2>Create resource</h2><p>New items appear in the matching volunteer section.</p></section>",
+      "css": ".ds-staff-panel{background:#fff8d9;border:3px solid #172033;box-shadow:8px 8px 0 #172033;padding:28px;color:#172033;font-family:'Inter Variable',Inter,ui-sans-serif,system-ui,sans-serif}.ds-staff-panel h2{margin:0 0 8px;font-size:clamp(24px,3vw,32px)}.ds-staff-panel p{margin:0;max-width:70ch}"
+    },
+    {
+      "name": "Staff badge",
+      "kind": "chip",
+      "refersTo": "staff-badge",
+      "description": "Yellow role or member-count chip.",
+      "html": "<span class=\"ds-staff-badge\">volunteer</span>",
+      "css": ".ds-staff-badge{display:inline-block;background:#ffcf33;border:2px solid #172033;padding:6px 10px;color:#172033;font:800 12px ui-monospace,monospace}"
+    },
+    {
+      "name": "Status rail cell",
+      "kind": "custom",
+      "refersTo": "staff-status",
+      "description": "One live count in the admin status rail.",
+      "html": "<div class=\"ds-staff-status\"><a href=\"/admin/participants\"><strong>7</strong><span>Participants</span></a><a class=\"is-hot\" href=\"#proofs\"><strong>0</strong><span>Proofs waiting</span></a></div>",
+      "css": ".ds-staff-status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid #172033;background:#fff8d9;box-shadow:8px 8px 0 #172033;color:#172033;font-family:'Inter Variable',Inter,ui-sans-serif,system-ui,sans-serif}.ds-staff-status a{display:grid;gap:4px;min-height:88px;padding:14px 16px;text-decoration:none;color:#172033;border-right:3px solid #172033}.ds-staff-status a:last-child{border-right:0}.ds-staff-status a:hover,.ds-staff-status a:focus-visible{background:#ffcf33}.ds-staff-status a:focus-visible{outline:4px solid #ffcf33;outline-offset:2px}.ds-staff-status strong{font-size:clamp(22px,3.2vw,36px);line-height:1;font-variant-numeric:tabular-nums}.ds-staff-status span{font-weight:800}.ds-staff-status a.is-hot{background:#ffe8e8}.ds-staff-status a.is-hot:hover,.ds-staff-status a.is-hot:focus-visible{background:#ffcf33}"
     }
   ],
   "narrative": {
     "northStar": "One cabinet, changing programs",
-    "overview": "The participant stays at one arcade cabinet. Code draws the angular purple and fuchsia paint, blue instruments, curved mint glass, joystick and keys. All live information and controls sit inside the glass. The instruments and deck are decorative.\n\nThe cabinet stays in place. Opening Menu or any participant tool replaces the character and blocks inside the same curved glass. Only the content below navigation scrolls. Staff screens and the winter timer artwork have separate rules.",
+    "overview": "The participant stays at one arcade cabinet. Code draws the angular purple and fuchsia paint, blue instruments and curved mint glass. Piece carries the CR mark and Menu, Signal opens announcements and help, and Matrix provides Pass, Scan, Map and Village on desktop or Pass, Home, Back and Village on phones.\n\nOpening Menu or a tool replaces the character and blocks inside the same curved glass. Only the content below navigation scrolls. Winter Village and the countdown leave the cabinet: it collapses to a line, goes dark, and reopens on the full-viewport game or the Christmas room. Back reverses the switch. Reduced motion uses a brief fade.\n\nStaff screens sit on a blue checker ground. Cream panels, ink borders, yellow selection, and red primary keys carry the working desk. Inter is the working face. Admin `/` keeps every live count on the first screens so an organizer can act without opening a menu first. Inner staff pages keep a BACK control. Participant cabinet materials stay on participant screens.",
     "keyCharacteristics": [
       "Two native compositions with controls aligned to the artwork.",
       "Bowlby One for cabinet lettering and Rubik for working text.",
-      "Tactile keys on a single scrollable screen."
+      "A pixel cursor for Home and a ruled, two-section index for Menu.",
+      "Staff cream panels, 3px ink borders, hard offset shadows, and yellow selection.",
+      "Inter for staff working text, with tabular live counts on the desk."
     ],
     "rules": [
-      { "name": "The Single Glass Rule", "body": "Give depth to the bezel, keys and recessed fields. Keep program lists on the glass with thin rules between rows.", "section": "elevation" }
+      { "name": "The Two Worlds Rule", "body": "Keep cabinet raspberry, mint, Bowlby, and curved glass on participant screens. Keep staff cream, ink, yellow, red, and the blue checker on staff screens.", "section": "colors" },
+      { "name": "The Staff Face Rule", "body": "Staff working text is Inter. Bowlby One stays on the participant cabinet.", "section": "typography" },
+      { "name": "The Single Glass Rule", "body": "Give depth to the bezel, keys and recessed fields. Keep program lists on the glass with thin rules between rows.", "section": "elevation" },
+      { "name": "The Hard Offset Rule", "body": "Staff panels and keys keep a solid ink shadow with no blur. Phone inventory groups shorten the panel offset.", "section": "elevation" }
     ],
     "dos": [
       "Do align live controls to the matching landscape or portrait artwork.",
-      "Do keep actions and recovery messages available when the glass gets short."
+      "Do keep actions and recovery messages available when the glass gets short.",
+      "Do keep staff panels on cream with 3px ink borders and a hard ink offset.",
+      "Do keep every live admin count on the home desk, with yellow for selection and red for the primary key.",
+      "Do keep BACK on inner staff pages, at least 48px high."
     ],
     "donts": [
       "Don't crop the landscape cabinet to manufacture a phone layout.",
-      "Don't bake participant data or the local clock into the artwork."
+      "Don't bake participant data or the local clock into the artwork.",
+      "Don't put Bowlby lettering or the participant cabinet on staff screens.",
+      "Don't round staff panels, keys, or fields."
     ]
   }
 }

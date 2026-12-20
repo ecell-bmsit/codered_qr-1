@@ -16,10 +16,13 @@ const powerOff=[
 ];
 
 export function PortalTV({children}){
-  const {user}=useAuth();
+  const {user,loading,shell}=useAuth();
   const location=useLocation();
-  const staff=/^\/(staff|admin|volunteer|timer\/control)/.test(routePath(location))||user&&user.role!=='participant';
-  if(staff)return <Routes>{children}</Routes>;
+  const path=routePath(location);
+  const staffPath=/^\/(staff|admin|volunteer|timer\/control)/.test(path);
+  const role=user?.role||(loading?shell:'');
+  if(staffPath||role==='admin'||role==='volunteer')return <Routes>{children}</Routes>;
+  if(loading&&role!=='participant')return <main className="center"><div className="panel" role="status">Loading session…</div></main>;
   return <PortalStage location={location}>{children}</PortalStage>;
 }
 

@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
+import {BackButton} from '../BackButton';
 import {Paged} from '../Program';
 import '../operations.css';
 
@@ -17,10 +17,16 @@ function titleCase(value){
   return value?value.charAt(0).toUpperCase()+value.slice(1):'';
 }
 
+function Feed({paged,label,items,render}){
+  if(paged)return <Paged label={label} className="operations-feed" listClass="review-list" items={items} render={render}/>;
+  return <div className="operations-feed review-list" aria-label={label}>{items.map(item=>render(item))}</div>;
+}
+
 export function Operations(){
   const {user}=useAuth();
   const participant=user.role==='participant';
   const admin=user.role==='admin';
+  const staff=!participant;
   const [pane,setPane]=useState('announcements');
   const [announcements,setAnnouncements]=useState([]);
   const [requests,setRequests]=useState([]);
@@ -75,12 +81,12 @@ export function Operations(){
 
   const helpLabel=participant?'Request help':'Help queue';
 
-  return <main className="shell operations-desk" data-pane={pane}>
+  return <main className={`shell operations-desk${staff?' volunteer-shell':''}`} data-pane={pane}>
     <header>
+      <BackButton to="/"/>
       <div>
         <h1>Radio and help desk</h1>
       </div>
-      <Link to="/">Back to hub</Link>
     </header>
 
     {error&&<p className="error" role="alert">{error}</p>}
@@ -96,7 +102,7 @@ export function Operations(){
         <h2>Announcements</h2>
         {loading?<p className="operations-empty" role="status">Tuning the radio…</p>
           :announcements.length===0?<p className="operations-empty">No announcements yet.</p>
-          :<Paged label="Announcements" className="operations-feed" listClass="review-list" items={announcements} render={item=><article key={item.id}>
+          :<Feed paged={participant} label="Announcements" items={announcements} render={item=><article key={item.id}>
             <p className="operations-meta"><span className={`operations-priority is-${item.priority}`}>{titleCase(item.priority)}</span><span>{titleCase(item.audience)}</span></p>
             <h3>{item.title}</h3>
             <p>{item.message}</p>
@@ -126,7 +132,7 @@ export function Operations(){
         <h2>{participant?'My requests':'Help queue'}</h2>
         {loading?<p className="operations-empty" role="status">Loading requests…</p>
           :requests.length===0?<p className="operations-empty">{participant?'No help requests yet.':'The help queue is empty.'}</p>
-          :<Paged label={participant?'My requests':'Help queue'} className="operations-feed" listClass="review-list" items={requests} render={item=><article key={item.id}>
+          :<Feed paged={participant} label={participant?'My requests':'Help queue'} items={requests} render={item=><article key={item.id}>
             <p className="operations-meta"><span className={`operations-priority is-${item.priority}`}>{titleCase(item.priority)}</span><span>{titleCase(item.category)}</span><span className="operations-status">{item.status}</span></p>
             <h3>{item.participants?.name||'Your request'}</h3>
             <p>{item.description}</p>

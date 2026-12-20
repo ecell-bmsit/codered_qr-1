@@ -5,5 +5,48 @@ router.get('/help',async(req,res,next)=>{try{let query=db.from('help_requests').
 router.post('/help',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const description=String(req.body.description||'').trim().slice(0,1000);const category=['general','technical','food','accommodation','medical'].includes(req.body.category)?req.body.category:'general';const priority=['low','medium','high','urgent'].includes(req.body.priority)?req.body.priority:'medium';if(description.length<10)return res.status(400).json({message:'Describe the issue in at least 10 characters'});const result=await db.from('help_requests').insert({user_id:req.user.userId,description,category,priority,status:'pending'}).select().single();if(result.error)throw result.error;res.status(201).json({message:'Help request sent',helpRequest:result.data});}catch(error){next(error);}});
 router.patch('/help/:id/resolve',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid request ID'});const result=await db.from('help_requests').update({status:'resolved',resolved_by:req.user.userId,resolved_at:new Date().toISOString()}).eq('id',req.params.id).eq('status','pending').select().maybeSingle();if(result.error)throw result.error;if(!result.data)return res.status(409).json({message:'Request was already resolved'});res.json({message:'Help request resolved',helpRequest:result.data});}catch(error){next(error);}});
 router.get('/resources',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});const {data,error}=await db.from('resources').select('id,name,category,total_quantity,distributed_quantity').order('name');if(error)throw error;res.json({resources:data||[]});}catch(error){next(error);}});
-router.get('/resources/:id/activity',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid resource ID'});const [resource,transactions]=await Promise.all([db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id).maybeSingle(),db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id).order('timestamp',{ascending:false}).limit(3000)]);if(resource.error)throw resource.error;if(!resource.data)return res.status(404).json({message:'Resource not found'});if(transactions.error)throw transactions.error;const people=new Map();let claims=0,returns=0;for(const item of transactions.data||[]){if(item.action==='claim')claims+=1;if(item.action==='return')returns+=1;const participant=Array.isArray(item.participants)?item.participants[0]:item.participants;if(!participant)continue;const record=people.get(item.user_id)||{participant,claims:0,returns:0,lastActivity:item.timestamp,lastVolunteer:null};if(item.action==='claim')record.claims+=1;if(item.action==='return')record.returns+=1;if(item.timestamp>=record.lastActivity){record.lastActivity=item.timestamp;record.lastVolunteer=(Array.isArray(item.volunteers)?item.volunteers[0]:item.volunteers)?.name||null;}people.set(item.user_id,record);}const holders=[...people.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.lastActivity).localeCompare(String(a.lastActivity)));res.json({resource:resource.data,stats:{claims,returns,outstanding:holders.reduce((sum,item)=>sum+item.outstanding,0),uniqueParticipants:holders.length},participants:holders});}catch(error){next(error);}});
+function related(value){return Array.isArray(value)?value[0]||null:value||null;}
+router.get('/resources/:id/activity',async(req,res,next)=>{try{
+  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+  if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid resource ID'});
+  const [resource,transactions]=await Promise.all([
+    db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id).maybeSingle(),
+    db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id).order('timestamp',{ascending:false}).limit(3000)
+  ]);
+  if(resource.error)throw resource.error;
+  if(!resource.data)return res.status(404).json({message:'Resource not found'});
+  if(transactions.error)throw transactions.error;
+  const people=new Map();
+  const events=[];
+  let claims=0,returns=0;
+  for(const item of transactions.data||[]){
+    if(item.action==='claim')claims+=1;
+    if(item.action==='return')returns+=1;
+    const participant=related(item.participants);
+    const volunteer=related(item.volunteers);
+    const volunteerName=volunteer?.name||null;
+    events.push({id:item.id,action:item.action,timestamp:item.timestamp,volunteer:volunteerName,participant:participant?{id:participant.id,name:participant.name,participant_id:participant.participant_id,team_id:participant.team_id}:null});
+    if(!participant)continue;
+    const record=people.get(item.user_id)||{participant,claims:0,returns:0,issuedAt:null,issuedBy:null,returnedAt:null,returnedBy:null,lastActivity:item.timestamp,lastVolunteer:null,events:[]};
+    record.events.push({id:item.id,action:item.action,timestamp:item.timestamp,volunteer:volunteerName});
+    if(item.action==='claim'){
+      record.claims+=1;
+      if(!record.issuedAt||item.timestamp>=record.issuedAt){record.issuedAt=item.timestamp;record.issuedBy=volunteerName;}
+    }
+    if(item.action==='return'){
+      record.returns+=1;
+      if(!record.returnedAt||item.timestamp>=record.returnedAt){record.returnedAt=item.timestamp;record.returnedBy=volunteerName;}
+    }
+    if(item.timestamp>=record.lastActivity){record.lastActivity=item.timestamp;record.lastVolunteer=volunteerName;}
+    people.set(item.user_id,record);
+  }
+  const holders=[...people.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
+  const remaining=Math.max(0,(resource.data.total_quantity||0)-(resource.data.distributed_quantity||0));
+  res.json({
+    resource:{...resource.data,remaining},
+    stats:{claims,returns,outstanding:holders.reduce((sum,item)=>sum+item.outstanding,0),uniqueParticipants:holders.length,remaining},
+    participants:holders,
+    events:events.slice(0,120)
+  });
+}catch(error){next(error);}});
 module.exports=router;

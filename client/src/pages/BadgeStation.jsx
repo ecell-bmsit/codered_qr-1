@@ -2,6 +2,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import QRCode from 'react-qr-code';
 import {api,ApiError} from '../api';
+import {BackButton} from '../BackButton';
 
 const QUEUE_KEY='codered:badge-write-queue';
 const hasNfc=()=>typeof window!=='undefined'&&'NDEFReader' in window;
@@ -209,15 +210,13 @@ export function BadgeStation(){
   function confirmReissue(member){if(confirm(`Mark ${member.name}'s current tag as lost? Their old tag will stop working and a new link will be created.`))arm(member,{reissue:true});}
   async function copy(url){try{await navigator.clipboard.writeText(url);setNotice('Link copied.');}catch{setNotice('Select the link and copy it manually.');}}
 
-  if(!station)return <main className="center"><section className="panel"><p className="eyebrow">BADGE WRITING STATION</p><h1>{loadError||'Loading teams…'}</h1>{loadError&&<button onClick={load}>RETRY</button>}<Link to="/">Back to dashboard</Link></section></main>;
+  if(!station)return <main className="center"><section className="panel"><h1>{loadError||'Loading teams…'}</h1>{loadError&&<button onClick={load}>RETRY</button>}<BackButton to="/"/></section></main>;
 
-  return <main className="shell badge-station">
+  return <main className="shell volunteer-shell badge-station">
     <header>
-      <div><p className="eyebrow">BADGE WRITING STATION</p><h1>{writtenTotal} / {memberTotal} written</h1></div>
-      <div className="header-actions">
-        {queueSize>0&&<span className="badge-sync">{queueSize} waiting to sync</span>}
-        <Link to="/">Dashboard</Link>
-      </div>
+      {team?<button type="button" className="back-btn" onClick={()=>openTeam(null)}>BACK</button>:<BackButton to="/"/>}
+      <div><h1>Badge writing</h1><p>{writtenTotal} / {memberTotal} written</p></div>
+      {queueSize>0&&<span className="badge-sync">{queueSize} waiting to sync</span>}
     </header>
 
     {!hasNfc()&&<p className="notice">This browser cannot write NFC tags. Use Chrome on an Android phone with NFC switched on. You can still copy each link or show its QR and write it with another app.</p>}
@@ -237,7 +236,7 @@ export function BadgeStation(){
     {!target&&phase!=='team-complete'&&notice&&<p className="notice" role="status">{notice}</p>}
 
     {team
-      ?<TeamView team={team} activeId={target?.member.id} onBack={()=>openTeam(null)} onWrite={m=>arm(m)} onReissue={confirmReissue} canWrite={scanning||!hasNfc()}/>
+      ?<TeamView team={team} activeId={target?.member.id} onWrite={m=>arm(m)} onReissue={confirmReissue} canWrite={scanning||!hasNfc()}/>
       :<section>
         <div className="station-filters">
           <label>Search<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Team, member or CR- ID"/></label>
@@ -252,7 +251,7 @@ function WritePrompt({target,phase,notice,overwriteOwner,onOverwrite,onRetry,onC
   const {member,tag}=target;
   const headline={preparing:'Preparing link…',waiting:hasNfc()?'Hold a tag to the phone':'Write this link with an NFC app, then check it',writing:'Writing… keep the tag still','confirm-overwrite':'This tag belongs to someone else',success:'Written',error:'Not written'}[phase]||'';
   return <section className={`panel write-prompt phase-${phase}`} aria-live="assertive">
-    <p className="eyebrow">{headline}</p>
+    <p className="write-phase">{headline}</p>
     <h2>{member.name}</h2>
     <p className="write-meta">{member.participantId} · {member.teamId}{member.teamRole==='leader'?' · Leader':''}</p>
     {phase==='confirm-overwrite'&&overwriteOwner&&<p className="error">This tag is currently {overwriteOwner.name}'s ({overwriteOwner.participantId}, {overwriteOwner.teamId}). Overwriting it means {overwriteOwner.name}'s badge needs rewriting later.</p>}
@@ -266,10 +265,10 @@ function WritePrompt({target,phase,notice,overwriteOwner,onOverwrite,onRetry,onC
   </section>;
 }
 
-function TeamView({team,activeId,onBack,onWrite,onReissue,canWrite}){
+function TeamView({team,activeId,onWrite,onReissue,canWrite}){
   const done=teamProgress(team);
   return <section>
-    <div className="section-heading"><div><p className="eyebrow">TEAM · {done} / {team.members.length} WRITTEN</p><h2>{team.teamId}</h2></div><button className="secondary compact" onClick={onBack}>ALL TEAMS</button></div>
+      <div className="section-heading"><div><h2>{team.teamId}</h2><p>{done} / {team.members.length} written</p></div></div>
     <div className="member-list">{team.members.map(m=>{const state=memberState(m);return <article key={m.id} className={`panel member-row state-${state}${m.id===activeId?' active':''}`}>
       <div><strong>{m.name}</strong><small>{m.participantId}{m.teamRole==='leader'?' · Leader':''}</small></div>
       <span className="state-chip">{STATE_LABEL[state]}</span>

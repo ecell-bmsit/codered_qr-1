@@ -43,7 +43,7 @@ export function WinterControl(){
  const status=!data?'Connecting':final?'Results locked':ended?'Time is up':started?'Countdown running':'Not started';
  const pending=data?.pending||0;
  return <main className="winter-screen winter-ctl-page">
-  <header className="winter-nav"><Link to="/">CODERED / TIMER CONTROL</Link><nav><Link to="/">Dashboard</Link><a href="/timer" target="_blank" rel="noreferrer">Open timer display</a></nav></header>
+  <header className="winter-nav"><Link to="/">CODERED / TIMER CONTROL</Link><nav><Link to="/">Back</Link><a href="/timer" target="_blank" rel="noreferrer">Open timer display</a></nav></header>
   <div className="winter-ctl">
    <div className="winter-ctl-main">
     <section className="winter-ctl-panel" aria-labelledby="winter-ctl-event">

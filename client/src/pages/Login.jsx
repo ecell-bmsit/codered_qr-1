@@ -7,7 +7,7 @@ import {Icon} from '../arcade';
 const resendDelay=60;
 
 export function Login(){
-  const {user,setUser}=useAuth();
+  const {user,loading,setUser}=useAuth();
   const navigate=useNavigate();
   const input=useRef(null);
   const [email,setEmail]=useState('');
@@ -29,6 +29,7 @@ export function Login(){
     return ()=>clearInterval(timer);
   },[sent,resendAt]);
 
+  if(loading)return <p role="status">Loading session…</p>;
   if(user)return <Navigate to="/" replace/>;
 
   async function request(action){
