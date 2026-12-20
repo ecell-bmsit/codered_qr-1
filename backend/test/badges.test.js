@@ -131,6 +131,24 @@ test('marking a tag written needs a request ID so retries stay idempotent',async
   });
 });
 
+test('volunteer badge check requires staff, a valid token, and a resource',async()=>{
+  await withServer(async base=>{
+    const token=createToken();
+    const resourceId='00000000-0000-4000-8000-000000000001';
+    const anonymous=await fetch(`${base}/api/nfc/tags/${token}/check?resourceId=${resourceId}`);
+    assert.equal(anonymous.status,401);
+    const stub=stubDb(table=>table==='participants'?[{id:'00000000-0000-4000-8000-0000000000cc'}]:[]);
+    try{
+      const participant=await fetch(`${base}/api/nfc/tags/${token}/check?resourceId=${resourceId}`,{headers:{cookie:cookie('participant','00000000-0000-4000-8000-0000000000cc')}});
+      assert.equal(participant.status,403);
+    }finally{stub.restore();}
+    const invalid=await fetch(`${base}/api/nfc/tags/not-a-token/check?resourceId=${resourceId}`,{headers:{cookie:cookie('volunteer')}});
+    assert.equal(invalid.status,400);
+    const missing=await fetch(`${base}/api/nfc/tags/${token}/check`,{headers:{cookie:cookie('volunteer')}});
+    assert.equal(missing.status,400);
+  });
+});
+
 test('logged-out visitors opening a tag link get no participant data',async()=>{
   const stub=stubDb(()=>{throw new Error('database should not be queried');});
   try{

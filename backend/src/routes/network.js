@@ -1,7 +1,7 @@
 const express=require('express');
 const db=require('../db');
 const {requireAuth}=require('../auth');
-const {safeUrl}=require('../nfc');
+const {safeUrl,pair,UUID,connectionStatus}=require('../nfc');
 const router=express.Router();
 const participantOnly=(req,res,next)=>req.user.role==='participant'?next():res.status(403).json({message:'Participant access required'});
 
@@ -31,8 +31,30 @@ router.get('/connections',requireAuth,participantOnly,async(req,res,next)=>{try{
   if(!otherIds.length)return res.json({connections:[]});
   const profiles=await db.from('participants').select('id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url').in('id',otherIds);
   if(profiles.error)throw profiles.error;const byId=new Map((profiles.data||[]).map(p=>[p.id,p]));
-  const connections=rows.map(row=>{const selfLow=row.participant_low_id===id;const profile=byId.get(selfLow?row.participant_high_id:row.participant_low_id);return profile?{...publicProfile(profile),mutual:Boolean(row.low_tapped_high_at&&row.high_tapped_low_at),connectedAt:row.first_connected_at}:null;}).filter(Boolean);
+  const connections=rows.map(row=>{const selfLow=row.participant_low_id===id;const profile=byId.get(selfLow?row.participant_high_id:row.participant_low_id);return profile?{...publicProfile(profile),id:profile.id,status:connectionStatus(row,id),mutual:Boolean(row.low_tapped_high_at&&row.high_tapped_low_at),connectedAt:row.first_connected_at}:null;}).filter(Boolean);
   res.json({connections});
+}catch(error){next(error);}});
+
+async function pendingRequest(req,res){
+  const otherId=String(req.params.id||'');if(!UUID.test(otherId)){res.status(400).json({message:'Invalid request'});return null;}
+  const ids=pair(req.user.userId,otherId);
+  const row=await db.from('participant_connections').select('*').eq('participant_low_id',ids.low).eq('participant_high_id',ids.high).maybeSingle();
+  if(row.error)throw row.error;
+  if(!row.data||connectionStatus(row.data,req.user.userId)!=='received'){res.status(404).json({message:'No pending friend request from this player'});return null;}
+  return {ids,row:row.data};
+}
+
+router.post('/requests/:id/accept',requireAuth,participantOnly,async(req,res,next)=>{try{
+  const found=await pendingRequest(req,res);if(!found)return;
+  const tap=found.ids.actorIsLow?'low_tapped_high_at':'high_tapped_low_at';
+  const saved=await db.from('participant_connections').update({[tap]:new Date().toISOString()}).eq('participant_low_id',found.ids.low).eq('participant_high_id',found.ids.high);
+  if(saved.error)throw saved.error;res.json({message:'You are now friends!',status:'friends'});
+}catch(error){next(error);}});
+
+router.post('/requests/:id/decline',requireAuth,participantOnly,async(req,res,next)=>{try{
+  const found=await pendingRequest(req,res);if(!found)return;
+  const removed=await db.from('participant_connections').delete().eq('participant_low_id',found.ids.low).eq('participant_high_id',found.ids.high);
+  if(removed.error)throw removed.error;res.json({message:'Request declined'});
 }catch(error){next(error);}});
 
 router.post('/profiles/:username/scan',requireAuth,participantOnly,async(req,res,next)=>{try{

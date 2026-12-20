@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {api} from '../api';
 import {PixelTownGame} from './PixelTownGame';
+import {Paged,ProgramPanel,ProgramTabs} from '../Program';
 
 export function Quests(){
   const [quests,setQuests]=useState([]);
@@ -8,6 +9,7 @@ export function Quests(){
   const [proof,setProof]=useState(false);
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
+  const [view,setView]=useState('town');
   const title=useRef(null);
   const previous=useRef(null);
   const load=useCallback(()=>api('/api/quests').then(r=>setQuests(r.quests)).catch(e=>setNotice(e.message)),[]);
@@ -18,7 +20,6 @@ export function Quests(){
   useLayoutEffect(()=>{
     if(focused){
       title.current.focus({preventScroll:true});
-      title.current.scrollIntoView({block:'start'});
     }else if(previous.current){
       previous.current.focus();
       previous.current=null;
@@ -55,7 +56,7 @@ export function Quests(){
   const points=quests.reduce((sum,q)=>sum+(q.submission?.status==='approved'?q.points:0),0);
   const status=focused?.submission?.status;
 
-  return <main className="shell quest-world">
+  return <main className="shell quest-world program-fit">
     {notice&&<p className="notice" role="status">{notice}</p>}
     {focused&&<section className="quest-step" aria-labelledby="quest-title" onKeyDown={event=>{
       event.stopPropagation();
@@ -77,22 +78,28 @@ export function Quests(){
     </section>}
     <div hidden={!!focused} className="quest-town">
       <header>
-        <div><h1>Quest town</h1><p>Walk with WASD or arrow keys. Find the highlighted quest keeper and press E.</p></div>
+        <div><h1>Quest town</h1></div>
         <div className="quest-score"><strong>{points} XP</strong><span>{states.filter(s=>s==='complete').length}/{quests.length} cleared</span></div>
       </header>
-      {!quests.length&&!notice?<section className="panel" aria-busy="true">Drawing the town…</section>:<>
-        <PixelTownGame quests={quests.slice(0,6)} states={states.slice(0,6)} onInteract={select}/>
-        <section className="quest-route" onKeyDown={event=>event.stopPropagation()}>
-          <h2>Quest route</h2>
-          {quests.map((quest,index)=>{
-            const state=states[index];
-            return <button key={quest.id} disabled={state==='locked'} onClick={()=>select(quest)} className={state}>
-              <i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i>
-              <span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span>
-              <b>+{quest.points} XP</b>
-            </button>;
-          })}
-        </section>
+      {!quests.length&&!notice?<p role="status">Drawing the town…</p>:<>
+        <ProgramTabs label="Quest views" value={view} onChange={setView}
+          tabs={[{id:'town',label:'Town'},{id:'route',label:'Quest route'}]}/>
+        <ProgramPanel id="town" className="quest-town-panel">
+          <div hidden={view!=='town'} className="quest-town-stage">
+            <PixelTownGame quests={quests.slice(0,6)} states={states.slice(0,6)} onInteract={select}/>
+            <p className="program-caption">Walk with WASD or arrows, then press E at a highlighted keeper.</p>
+          </div>
+          {view==='route'&&<div className="quest-route" onKeyDown={event=>event.stopPropagation()}>
+            <Paged label="Quest route" items={quests} listClass="quest-route-list" render={(quest,index)=>{
+              const state=states[index];
+              return <button key={quest.id} disabled={state==='locked'} onClick={()=>select(quest)} className={state}>
+                <i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i>
+                <span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span>
+                <b>+{quest.points} XP</b>
+              </button>;
+            }}/>
+          </div>}
+        </ProgramPanel>
       </>}
     </div>
   </main>;

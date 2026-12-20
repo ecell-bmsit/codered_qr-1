@@ -1,0 +1,226 @@
+/* Fitted programs: the glass never scrolls; sections switch with keys and lists page. */
+.tv-world .tv-content:has(.program-fit){
+  overflow:hidden;
+  grid-template-rows:minmax(0,1fr);
+}
+.tv-world .tv-content .program-fit{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  padding:clamp(8px,2.2cqw,18px) clamp(10px,2.4cqw,20px) 8px;
+}
+.tv-world .tv-content .program-fit > header{margin:0 0 10px;flex:none}
+.tv-world .tv-content .program-fit > header h1{font-size:clamp(18px,4.6cqi,30px);margin:0}
+.tv-world .tv-content .program-fit > header p{margin:4px 0 0;font-size:14px}
+.tv-world .tv-content .program-fit > :is(.notice,.error,[role="status"]:not(:empty),[role="alert"]){
+  flex:none;
+  margin:0 0 8px;
+  padding:6px 8px;
+  font-size:13px;
+}
+.tv-world .tv-content .program-fit .program-panel{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+}
+.tv-world .tv-content .program-fit .program-panel > h2{font-size:16px;margin:0 0 6px}
+
+.tv-world .tv-content .program-tabs{
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(var(--tab-count),minmax(0,1fr));
+  gap:6px;
+  margin:0 0 10px;
+}
+.tv-world .tv-content .program-tabs button[role=tab]{
+  min-height:44px;
+  min-width:0;
+  padding:6px 4px;
+  border:2px solid var(--void);
+  border-radius:5px;
+  background:transparent;
+  color:var(--void);
+  box-shadow:none;
+  font:700 13px/1.1 var(--body);
+  overflow:hidden;
+  white-space:normal;
+}
+.tv-world .tv-content .program-tabs button[role=tab][aria-selected="true"],
+.tv-world .tv-content .program-tabs button[role=tab][aria-selected="true"]:hover{
+  background:var(--void);
+  color:var(--mint-hi);
+}
+.tv-world .tv-content .program-tabs button[role=tab][aria-selected="false"]:hover{
+  background:#f1ffe8;
+  color:var(--void);
+}
+
+.tv-world .tv-content .program-chips{
+  flex:none;
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin:0 0 8px;
+}
+.tv-world .tv-content .program-chips button[aria-pressed]{
+  min-height:36px;
+  padding:4px 10px;
+  border:1px solid var(--ground);
+  border-radius:4px;
+  background:transparent;
+  color:var(--ground);
+  font:700 13px/1.1 var(--body);
+}
+.tv-world .tv-content .program-chips button[aria-pressed][aria-pressed="true"]{background:var(--ground);color:var(--crt-field)}
+.tv-world .tv-content .program-caption{flex:none;margin:0 0 6px;font:700 13px/1.3 var(--body);color:var(--ground)}
+.tv-world .tv-content .program-empty{padding:12px 0;border-top:1px solid var(--crt-rule)}
+.tv-world .tv-content .program-empty p{margin:4px 0 0}
+
+/* Menu: one section at a time */
+.tv-world .tv-options.program-fit{width:min(100%,780px);margin:0 auto}
+.tv-world .tv-options.program-fit header{display:flex;align-items:center;justify-content:space-between}
+.tv-world .tv-options.program-fit nav{display:block;flex:1;min-height:0;margin:0}
+.tv-world .tv-options.program-fit nav section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%}
+.tv-world .tv-options.program-fit nav section[hidden]{display:none}
+.tv-world .tv-options.program-fit nav a{min-height:clamp(44px,9cqh,60px)}
+@container (max-width:520px){
+  .tv-world .tv-options.program-fit nav section{grid-template-columns:minmax(0,1fr)}
+}
+@container (max-height:420px){
+  .tv-world .tv-options.program-fit nav a{min-height:44px;padding-block:2px}
+}
+
+/* Schedule & seating */
+.tv-world .tv-content .event-program .assignment dl{margin:0}
+.tv-world .tv-content .schedule-list{display:block}
+.tv-world .tv-content .schedule-row{
+  display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;
+  padding:9px 2px;border-bottom:1px solid var(--crt-rule)
+}
+.tv-world .tv-content .schedule-row span{display:grid;gap:2px}
+
+/* Leaderboard */
+.tv-world .tv-content .program-fit .leaderboard{display:block;margin:0;padding:0}
+.tv-world .tv-content .leaderboard-row{
+  display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:9px 4px;border-bottom:1px solid var(--crt-rule);font-variant-numeric:tabular-nums
+}
+.tv-world .tv-content .leaderboard-row.is-you{background:var(--mint)}
+.tv-world .tv-content .leaderboard-row > span{display:grid;gap:2px}
+.tv-world .tv-content .leaderboard-row > span:last-child{text-align:right}
+
+/* Repository */
+.tv-world .tv-content .repository-panel form{margin-top:12px}
+
+/* Campus map */
+.tv-world .tv-content .campus-map-page .map-panel{padding:0}
+.tv-world .tv-content .map-frame{
+  flex:1;min-height:0;display:flex;
+  border:2px solid var(--void);border-radius:4px;background:#f8fbff
+}
+.tv-world .tv-content .map-frame .campus-map{width:100%;height:100%;min-width:0}
+.tv-world .tv-content .campus-map-page .map-legend{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin:0;padding:8px 0
+}
+.tv-world .tv-content .campus-map-page .map-legend span{font:600 14px var(--body)}
+
+/* Scanner */
+.tv-world .tv-content .scanner-program .scanner-panel{gap:10px}
+.tv-world .tv-content .scanner-program .qr-reader{flex:1;min-height:0}
+.tv-world .tv-content .scanner-program .qr-reader video{max-height:100%}
+.tv-world .tv-content .scanner-program .resource-actions{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Winter challenges */
+.tv-world .tv-content .winter-challenges.program-fit{max-width:none;min-height:0;width:min(100%,780px)}
+.tv-world .tv-content .winter-challenges.program-fit > header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tv-world .tv-content .winter-challenges.program-fit h1{margin:0;font:400 clamp(18px,4.6cqi,30px)/1.2 var(--display)}
+.tv-world .tv-content .winter-links{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.tv-world .tv-content .winter-task{border-top:0;padding:0}
+.tv-world .tv-content .winter-task-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tv-world .tv-content .winter-task-head h2{margin:0;font:400 18px/1.2 var(--display)}
+.tv-world .tv-content .winter-task form{display:grid;gap:8px;margin:0}
+.tv-world .tv-content .winter-task textarea{min-height:64px;margin:4px 0 0;resize:none}
+
+/* Quests */
+.tv-world .tv-content .quest-world.program-fit{width:min(100%,960px)}
+.tv-world .tv-content .quest-town:not([hidden]),
+.tv-world .tv-content .quest-step{display:flex;flex-direction:column;flex:1;min-height:0}
+.tv-world .tv-content .quest-town header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.tv-world .tv-content .quest-town h1{margin:0;font-size:clamp(18px,4.6cqi,30px)}
+.tv-world .tv-content .quest-town-stage:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:0;align-items:center}
+.tv-world .tv-content .quest-town-stage .pixel-town-game{flex:1;min-height:0;aspect-ratio:3/2;max-width:100%;height:auto}
+.tv-world .tv-content .quest-town-stage .pixel-town-game canvas{width:100%;height:100%;object-fit:contain}
+.tv-world .tv-content .quest-route{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}
+.tv-world .tv-content .quest-route-list{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+.tv-world .tv-content .quest-route-list > button[class]{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;background:var(--crt-field);color:var(--void)}
+.tv-world .tv-content .quest-route-list > button.complete[class]{background:var(--mint)}
+.tv-world .tv-content .quest-route-list > button.pending[class]{background:#ffefac}
+.tv-world .tv-content .quest-route-list > button.current[class]{background:var(--void);color:var(--mint-hi)}
+.tv-world .tv-content .quest-route-list > button[class]:enabled:hover{background:var(--ground);color:var(--crt-field)}
+.tv-world .tv-content .quest-route-list > button span{display:grid}
+.tv-world .tv-content .quest-route-list > button small{color:inherit;opacity:.85}
+.tv-world .tv-content .quest-step{gap:8px}
+.tv-world .tv-content .quest-step p{margin:0}
+
+.tv-world .tv-content .winter-task > p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:6px 0}
+.tv-world .tv-content .winter-task form{flex:1;min-height:0;grid-template-rows:minmax(84px,1fr) auto}
+.tv-world .tv-content .winter-proof-field{display:flex;flex-direction:column;min-height:0}
+.tv-world .tv-content .winter-proof-field textarea{flex:1;min-height:44px}
+@container (max-height:560px){
+  .tv-world .tv-content .winter-challenges.program-fit > header p{display:none}
+}
+@container (max-height:420px){
+  .tv-world .tv-content .winter-task-head h2{font-size:15px}
+  .tv-world .tv-content .winter-task > p{-webkit-line-clamp:2;font-size:14px;line-height:1.35}
+  .tv-world .tv-content .winter-challenges.program-fit > header{margin-bottom:6px}
+  .tv-world .tv-content .winter-challenges .program-tabs{margin-bottom:6px}
+  .tv-world .tv-content .winter-task form{grid-template-rows:minmax(72px,1fr) auto;gap:6px}
+}
+.tv-world .tv-content .quest-town-stage .pixel-town-game{background:transparent;border:0}
+
+/* Pass */
+.tv-world .tv-content:has(.tv-pass){overflow:hidden}
+.tv-world .tv-pass{height:100%;display:flex;flex-direction:column;justify-content:center}
+.tv-world .tv-pass .arc-pass{gap:10px}
+.tv-world .tv-pass .program-tabs{margin:0}
+@container (max-height:420px){
+  .tv-world .tv-pass .arc-qr svg{width:112px;height:112px}
+  .tv-world .tv-pass .arc-qr{padding:8px}
+}
+
+.paged{display:flex;flex-direction:column;flex:1;min-height:0}
+.paged-frame{position:relative;flex:1;min-height:0;overflow:hidden}
+.paged-measure{
+  position:absolute;
+  inset:0 0 auto;
+  visibility:hidden;
+  pointer-events:none;
+}
+.paged-list{display:block}
+.tv-world .tv-content .paged-controls{
+  flex:none;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:8px;
+  padding-top:6px;
+  border-top:1px solid var(--crt-rule);
+}
+.tv-world .tv-content .paged-controls span{
+  font:700 13px/1 var(--body);
+  color:var(--ground);
+  font-variant-numeric:tabular-nums;
+}
+.tv-world .tv-content .paged-controls button[type=button]{
+  min-height:40px;
+  padding:6px 8px;
+  font-size:13px;
+  background:transparent;
+  color:var(--void);
+}
+.tv-world .tv-content .paged-controls button[type=button]:enabled:hover{background:var(--void);color:var(--mint-hi)}
+.tv-world .tv-content .paged-controls button[type=button]:disabled{background:transparent;border-color:#68776e}

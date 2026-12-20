@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
+import {ProgramPanel,ProgramTabs} from '../Program';
 
 const common=floor=>[
   [`${floor}-left`,floor===2?'BSN AUDITORIUM':'TEACHERS CABIN',floor===2?'common':'office',20,150,80,300,true],[`${floor}-bottom`,floor===2?'BSN AUDITORIUM':'TEACHERS CABIN',floor===2?'common':'office',100,370,280,80],
@@ -14,6 +15,25 @@ const rooms={
 };
 const fills={lab:'#ffd0cf',classroom:'#d8ebff',washroom:'#bfeef3',stairs:'#e6e9ef',lift:'#d9dce4',office:'#ffe8a7',common:'#e5d6ff',storage:'#d6d8dc',water:'#8edcf3'};
 
-function FloorPlan({floor}){const data=[...common(floor),...rooms[floor]];return <div className="map-scroll" tabIndex="0" aria-label={`${floor} floor map; scroll horizontally on small screens`}><svg className="campus-map" viewBox="0 0 1350 560" role="img" aria-labelledby="map-title map-description"><title id="map-title">CodeRed venue, floor {floor}</title><desc id="map-description">Room, lift, washroom, water and stair locations. A red cross marks blocked stairs.</desc><defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c8d4e2" strokeWidth="1"/></pattern><pattern id="stairs" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H12M0 9H12" stroke="#8893a3" strokeWidth="1"/></pattern></defs><rect width="1350" height="560" fill="url(#map-grid)"/><path className="map-corridor" d="M180 230H1150V370H180z"/><text className="corridor-label" x="665" y="307">MAIN CORRIDOR</text>{data.map(([id,label,type,x,y,w,h,vertical,mark])=><g key={id} className="map-room"><rect x={x} y={y} width={w} height={h} rx="3" fill={type==='stairs'?'url(#stairs)':fills[type]||'#edf0f4'}/><foreignObject x={x} y={y} width={w} height={h}><div className={vertical?'vertical':''}>{label}</div></foreignObject>{mark&&<text className="blocked" x={x+w/2} y={y+h/2+14}>{mark}</text>}</g>)}</svg></div>}
+const views=[['all','Whole floor','0 0 1350 560'],['west','West wing','0 40 520 520'],['centre','Centre','400 40 560 520'],['east','East wing','860 40 490 520'],['key','Key']];
+const ordinal=floor=>floor===2?'nd':floor===3?'rd':'th';
 
-export function CampusMap(){const [floor,setFloor]=useState(2);return <main className="shell campus-map-page"><header><div><p className="eyebrow">VENUE NAVIGATION</p><h1>Campus map</h1><p>Find evaluation rooms, labs, lifts, washrooms, and accessible routes.</p></div><Link to="/">Back to hub</Link></header><section className="floor-switch" aria-label="Choose floor">{[2,3,4].map(value=><button className={floor===value?'active secondary':'secondary'} aria-pressed={floor===value} onClick={()=>setFloor(value)} key={value}>{value}{value===2?'ND':value===3?'RD':'TH'} FLOOR</button>)}</section><section className="panel map-panel"><div className="map-heading"><div><p className="eyebrow">CURRENT VIEW</p><h2>{floor}{floor===2?'nd':floor===3?'rd':'th'} floor</h2></div><span className="badge">SWIPE TO EXPLORE</span></div><FloorPlan floor={floor}/></section><section className="map-legend" aria-label="Map legend">{Object.entries({classroom:'Classroom / hall',lab:'Lab',common:'Common room',office:'Office',washroom:'Washroom',water:'Water',stairs:'Stairs'}).map(([type,label])=><span key={type}><i style={{background:fills[type]}}/>{label}</span>)}<span><b>×</b>Blocked access</span></section></main>}
+function FloorPlan({floor,viewBox}){const data=[...common(floor),...rooms[floor]];return <div className="map-frame"><svg className="campus-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="map-title map-description"><title id="map-title">CodeRed venue, floor {floor}</title><desc id="map-description">Room, lift, washroom, water and stair locations. A red cross marks blocked stairs.</desc><defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c8d4e2" strokeWidth="1"/></pattern><pattern id="stairs" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H12M0 9H12" stroke="#8893a3" strokeWidth="1"/></pattern></defs><rect width="1350" height="560" fill="url(#map-grid)"/><path className="map-corridor" d="M180 230H1150V370H180z"/><text className="corridor-label" x="665" y="307">MAIN CORRIDOR</text>{data.map(([id,label,type,x,y,w,h,vertical,mark])=><g key={id} className="map-room"><rect x={x} y={y} width={w} height={h} rx="3" fill={type==='stairs'?'url(#stairs)':fills[type]||'#edf0f4'}/><foreignObject x={x} y={y} width={w} height={h}><div className={vertical?'vertical':''}>{label}</div></foreignObject>{mark&&<text className="blocked" x={x+w/2} y={y+h/2+14}>{mark}</text>}</g>)}</svg></div>}
+
+export function CampusMap(){
+  const [floor,setFloor]=useState(2);
+  const [view,setView]=useState(()=>matchMedia('(max-aspect-ratio: 1/1)').matches?'west':'all');
+  const active=views.find(([id])=>id===view);
+  return <main className="shell campus-map-page program-fit">
+    <header><div><h1>Campus map</h1></div><Link to="/">Back to hub</Link></header>
+    <ProgramTabs label="Choose floor" value={String(floor)} onChange={value=>setFloor(Number(value))}
+      tabs={[2,3,4].map(value=>({id:String(value),label:`${value}${ordinal(value)} floor`}))}/>
+    <ProgramPanel id={String(floor)} className="map-panel">
+      <div className="program-chips" role="group" aria-label="Map view">
+        {views.map(([id,label])=><button key={id} type="button" aria-pressed={id===view} onClick={()=>setView(id)}>{label}</button>)}
+      </div>
+      {view==='key'?<section className="map-legend" aria-label="Map legend">{Object.entries({classroom:'Classroom / hall',lab:'Lab',common:'Common room',office:'Office',washroom:'Washroom',water:'Water',stairs:'Stairs'}).map(([type,label])=><span key={type}><i style={{background:fills[type]}}/>{label}</span>)}<span><b>×</b>Blocked access</span></section>
+        :<FloorPlan floor={floor} viewBox={active[2]}/>}
+    </ProgramPanel>
+  </main>;
+}

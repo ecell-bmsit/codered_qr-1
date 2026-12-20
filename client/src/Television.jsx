@@ -75,7 +75,7 @@ function Instruments({ready,phone,onBack}){
     <div className="instrument matrix">
       <span>Matrix</span>
       {ready?<nav className="readout" aria-label="Quick tools">
-        <NavLink to="/pass" aria-label="My event pass"><Icon name="pass"/>Pass</NavLink>
+        <NavLink to="/network" aria-label="Networking"><Icon name="people"/>Network</NavLink>
         {phone?<NavLink to="/" end><Icon name="home"/>Home</NavLink>
           :<NavLink to="/scan" aria-label="Scan player QR"><Icon name="scan"/>Scan</NavLink>}
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
@@ -86,7 +86,7 @@ function Instruments({ready,phone,onBack}){
   </div>;
 }
 
-export function Television({children,immersive=false,program=false,ready=false,onBack}){
+export function Television({children,program=false,ready=false,onBack}){
   const phone=useMedia('(max-aspect-ratio: 1/1)');
   const reduced=useMedia('(prefers-reduced-motion: reduce)');
   const [paused,setPaused]=useState(null);
@@ -95,7 +95,7 @@ export function Television({children,immersive=false,program=false,ready=false,o
     <div className="tv-shell" data-paused={stopped||program}>
       <ArcadeCabinet phone={phone} program={program} paused={stopped}/>
       <TubeFinish phone={phone}/>
-      <div className="tv-screen" data-program={program} data-immersive={immersive}>
+      <div className="tv-screen" data-program={program}>
         {!program&&<nav className="cab-nav" aria-label="Cabinet">
           <strong>CodeRed<span> 4.0</span></strong>
           {ready&&<Link to="/profile"><Icon name="edit"/> Profile</Link>}

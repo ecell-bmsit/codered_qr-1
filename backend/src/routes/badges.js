@@ -56,6 +56,29 @@ router.get('/station',async(_req,res,next)=>{try{
   });
 }catch(error){next(error);}});
 
+router.get('/registry',async(req,res,next)=>{try{
+  if(req.user.role!=='admin')return res.status(403).json({message:'Admin access required'});
+  const [participants,tags]=await Promise.all([
+    db.from('participants').select(PARTICIPANT_COLUMNS).limit(2000),
+    db.from('participant_tags').select(TAG_COLUMNS).eq('status','active').limit(2000),
+  ]);
+  if(participants.error)throw participants.error;
+  if(tags.error)throw tags.error;
+  const tagFor=new Map((tags.data||[]).map(tag=>[tag.participant_id,tag]));
+  const teams=new Map();
+  for(const p of [...(participants.data||[])].sort(byParticipantId)){
+    const tag=tagFor.get(p.id);
+    if(!tag)continue;
+    let dto;
+    try{dto=tagDto(tag,{withUrl:true});}catch{dto={...tagDto(tag),url:null};}
+    const teamId=p.team_id||'No team';
+    if(!teams.has(teamId))teams.set(teamId,{teamId,members:[]});
+    teams.get(teamId).members.push({...person(p),tag:dto});
+  }
+  for(const team of teams.values())team.members.sort((a,b)=>(b.teamRole==='leader')-(a.teamRole==='leader'));
+  res.set('Cache-Control','no-store').json({teams:[...teams.values()].sort((a,b)=>String(a.teamId).localeCompare(String(b.teamId),undefined,{numeric:true}))});
+}catch(error){next(error);}});
+
 router.post('/issue',async(req,res,next)=>{try{
   const participantId=req.body.participantId;
   if(!UUID.test(participantId||''))return res.status(400).json({message:'A valid participant ID is required'});

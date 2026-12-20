@@ -2,10 +2,12 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Navigate,Route} from 'react-router-dom';
 import {AuthProvider,useAuth} from './auth';
-import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {AdminOverview} from './pages/AdminOverview';import {Repository} from './pages/Repository';
+import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
+import {BadgeRegistry} from './pages/BadgeRegistry';
 import {ParticipantDetail} from './pages/ParticipantDetail';
+import {VolunteerFoodDay,VolunteerFoodDays,VolunteerInventoryHome,VolunteerInventorySection} from './pages/VolunteerInventory';
 import {ResourceTracking} from './pages/ResourceTracking';
 import {RepositoryAudit} from './pages/RepositoryAudit';
 import {QrScanner} from './pages/QrScanner';
@@ -17,7 +19,7 @@ import {WinterChallenges} from './pages/WinterChallenges';
 import {WinterVillageGame} from './pages/WinterVillageGame';
 import {ErrorBoundary} from './ErrorBoundary';
 import '@fontsource/bowlby-one/400.css';import '@fontsource-variable/rubik/wght.css';
-import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';
+import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';import './volunteer.css';
 import {PortalTV} from './PortalTV';
 import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
 const Loading=()=> <div className="arc-world arc-theme"><main className="center"><div className="panel" role="status">Loading session…</div></main></div>;
@@ -32,11 +34,19 @@ function App(){return <PortalTV>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>
   <Route path="/p/:username" element={<Arcade><PublicProfile/></Arcade>}/><Route path="/nfc/t/:token" element={<NfcProfile/>}/>
   <Route path="/volunteer/nfc/:token" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
+  <Route path="/volunteer/nfc/:token/food" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
+  <Route path="/volunteer/nfc/:token/food/:day" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
+  <Route path="/volunteer/nfc/:token/:section" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
+  <Route path="/volunteer/inventory" element={<StaffGuard><VolunteerInventoryHome/></StaffGuard>}/>
+  <Route path="/volunteer/inventory/food" element={<StaffGuard><VolunteerFoodDays/></StaffGuard>}/>
+  <Route path="/volunteer/inventory/food/:day" element={<StaffGuard><VolunteerFoodDay/></StaffGuard>}/>
+  <Route path="/volunteer/inventory/:section" element={<StaffGuard><VolunteerInventorySection/></StaffGuard>}/>
   <Route path="/volunteer/quests" element={<StaffGuard><QuestReview/></StaffGuard>}/>
   <Route path="/staff/resources" element={<StaffGuard><ResourceTracking/></StaffGuard>}/>
   <Route path="/volunteer/badges" element={<StaffGuard><BadgeStation/></StaffGuard>}/>
   <Route path="/admin/nfc" element={<Navigate to="/volunteer/badges" replace/>}/>
-  <Route path="/admin/overview" element={<RoleGuard role="admin"><AdminOverview/></RoleGuard>}/>
+  <Route path="/admin/overview" element={<Navigate to="/" replace/>}/>
+  <Route path="/admin/tags" element={<RoleGuard role="admin"><BadgeRegistry/></RoleGuard>}/>
   <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>
   <Route path="/admin/participants/:id" element={<RoleGuard role="admin"><ParticipantDetail/></RoleGuard>}/>
   <Route path="/admin/repositories" element={<RoleGuard role="admin"><RepositoryAudit/></RoleGuard>}/>
