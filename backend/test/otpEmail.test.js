@@ -18,12 +18,21 @@ test('login mail has one selectable code and matching plain text',async t=>{
     assert.equal(mail.html.split(code).length,2);
     assert.ok(mail.html.includes('>'+code+'</td>'));
     assert.ok(mail.text.includes(code));
-    assert.equal(mail.attachments.length,1);
-    const [image]=mail.attachments;
-    assert.equal(image.contentDisposition,'inline');
-    assert.equal(image.contentType,'image/png');
-    assert.ok(mail.html.includes('src="cid:'+image.cid+'"'));
-    assert.ok(fs.readFileSync(image.path).subarray(1,4).equals(Buffer.from('PNG')));
+    assert.deepEqual(mail.attachments.map(a=>a.filename),['codered26.png','flower.gif','ribbon.png']);
+    for(const image of mail.attachments){
+      const gif=image.filename==='flower.gif';
+      assert.equal(image.contentDisposition,'inline');
+      assert.equal(image.contentType,gif?'image/gif':'image/png');
+      if(image.filename==='ribbon.png'){
+        assert.ok(mail.html.includes('background="cid:'+image.cid+'"'));
+        assert.ok(mail.html.includes("background-image:url('cid:"+image.cid+"')"));
+      }else{
+        assert.ok(mail.html.includes('src="cid:'+image.cid+'"'));
+      }
+      const bytes=fs.readFileSync(image.path);
+      assert.equal(gif?bytes.toString('ascii',0,6):bytes.toString('ascii',1,4),gif?'GIF89a':'PNG');
+      if(gif)assert.ok(bytes.includes('NETSCAPE2.0'));
+    }
     const fonts=Array.from(mail.html.matchAll(/url\('https:\/\/codered-portal\.vercel\.app\/email\/fonts\/([\w-]+\.woff2)'\)/g));
     assert.deepEqual(fonts.map(match=>match[1]),['LilGrotesk-Regular.woff2','LilGrotesk-Bold.woff2','Valentine.woff2']);
     for(const [,file] of fonts){
