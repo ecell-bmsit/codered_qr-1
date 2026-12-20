@@ -166,18 +166,9 @@
 .tv-content .quest-step .proof-drop { background: var(--crt-field); border: 2px dashed var(--ground); padding:12px }
 .tv-content .quest-step form { margin:0 }
 
-/* The timer establishes its own size container for video and digit alignment. */
-.tv-content .winter-display {
-  position: relative;
-  inset: auto;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
 @container program (max-width: 610px) {
   .tv-content .quest-town header {display:block}
-  .tv-content :is(.operations-grid, .connection-grid, .grid, .quest-route) { grid-template-columns: minmax(0, 1fr) }
+  .tv-content :is(.connection-grid, .grid, .quest-route) { grid-template-columns: minmax(0, 1fr) }
   .tv-content .shell .leaderboard li { grid-template-columns: 48px 1fr; gap: 4px 10px }
   .tv-content .leaderboard li > span:last-child { grid-column: 2; text-align: left }
   .tv-content .schedule-day li { grid-template-columns: 76px 1fr; gap: 8px }

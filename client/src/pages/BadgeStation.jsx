@@ -144,8 +144,8 @@ export function BadgeStation(){
   }
   function fail(message){beep(false);setPhase('error');setNotice(message);}
 
-  async function writeTag(){
-    const {tag}=target;
+  async function writeTag({blank=false}={}){
+    const {member,tag}=target;
     setPhase('writing');setOverwriteOwner(null);
     const controller=new AbortController();writeAbort.current=controller;
     const timeout=setTimeout(()=>controller.abort(),15000);
@@ -158,6 +158,7 @@ export function BadgeStation(){
       return fail(`Write failed: ${e.message||e.name}. Hold the tag still, or use another tag if it is read-only.`);
     }
     clearTimeout(timeout);
+    if(blank)return succeed(member,tag);
     setPhase('verifying');
     verifyTimer.current=setTimeout(()=>setNotice('Lift the tag away and tap it again to verify.'),2500);
   }
@@ -177,6 +178,7 @@ export function BadgeStation(){
       return fail('The tag does not contain the expected link after writing. Try again or use another tag.');
     }
     if(phase!=='waiting')return;
+    if(!event.message?.records?.length)return writeTag({blank:true});
     if(url===target.tag.url)return succeed(target.member,target.tag);
     if(isBadgeLink(url)){
       try{

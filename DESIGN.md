@@ -107,7 +107,7 @@ components:
 
 The participant stays at one arcade cabinet. Code draws the angular purple and fuchsia paint, blue instruments and curved mint glass. Piece carries the CR mark and Menu, Signal opens announcements and help, and Matrix provides Pass, Scan, Map and Village on desktop or Pass, Home, Back and Village on phones.
 
-Opening Menu or a tool replaces the character and blocks inside the same curved glass. Only the content below navigation scrolls. Winter Village is the exception: the entire cabinet collapses to a line, goes dark and reopens on the full-viewport game. Back reverses the switch. Reduced motion uses a brief fade. Staff screens and the winter timer artwork have separate rules.
+Opening Menu or a tool replaces the character and blocks inside the same curved glass. Only the content below navigation scrolls. Winter Village and the countdown leave the cabinet: it collapses to a line, goes dark, and reopens on the full-viewport game or the Christmas room. Back reverses the switch. Reduced motion uses a brief fade. Staff screens have separate rules.
 
 **Key Characteristics:**
 - Two native compositions with controls aligned to the artwork.
@@ -138,7 +138,7 @@ Landscape uses a 1024×500 drawing space with the interactive area inset inside 
 
 Center the login form (up to 406px) and home action stack. On short glass hide routine network counts before compromising the actions. Keep alerts and retries available.
 
-The screen uses 44% × 79.6% of the landscape cabinet and 76.2% × 59.1% of the portrait cabinet. The menu switches from two columns to one at 480px of screen width; program grids collapse at 610px of content width. The timer fills the available height inside the tube.
+The screen uses 44% × 79.6% of the landscape cabinet and 76.2% × 59.1% of the portrait cabinet. The menu switches from two columns to one at 480px of screen width; program grids collapse at 610px of content width. The countdown is not a program inside the tube; it fills the viewport with the Christmas room.
 
 ## Elevation & Depth
 

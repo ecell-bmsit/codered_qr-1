@@ -98,7 +98,7 @@ async function open(browser,{signedIn,width,height,route}){
     for(const [route,ready] of Object.entries({
       repository:'form',event:'.assignment','campus-map':'.campus-map',operations:'.review-list article',
       scan:'.scanner-panel',leaderboard:'.leaderboard li',pass:'.arc-pass-actions',
-      'winter-challenges':'textarea',quests:'.quest-route button',timer:'.winter-clock'
+      'winter-challenges':'textarea',quests:'.quest-route button'
     })){
       await visit(route,ready);
       if(route==='pass'){
@@ -129,6 +129,23 @@ async function open(browser,{signedIn,width,height,route}){
       assert(await page.$(`.cab-instruments [aria-current="page"][href="/${route}"]`));
       await home();
     }
+    await press('.tv-screen a[href="/menu"], .piece a[href="/menu"]');
+    await page.waitForSelector('.tv-options');
+    await page.evaluate(()=>[...document.querySelectorAll('.tv-options [role="tab"]')].find(tab=>tab.textContent==='Player tools').click());
+    await page.waitForSelector('.tv-screen a[href="/timer"]',{visible:true});
+    await press('.tv-screen a[href="/timer"]');
+    await page.waitForFunction(()=>location.pathname==='/timer');
+    await page.waitForSelector('.winter-display .winter-clock',{visible:true});
+    await page.screenshot({path:path.join(out,`page-timer-${name}.png`),fullPage:true});
+    const timer=await page.evaluate(()=>{
+      const stage=document.querySelector('.winter-stage')?.getBoundingClientRect();
+      return !document.querySelector('.arc-world,.tv-toolbar')&&stage&&stage.left<=1&&stage.top<=1&&stage.right>=innerWidth-1&&stage.bottom>=innerHeight-1;
+    });
+    if(!timer)page.errors.push('timer: Christmas scene should fill the viewport without the cabinet');
+    await page.goBack();
+    await page.waitForSelector('.tv-options');
+    await press(`${navigation} a[href="/"]`);
+    await page.waitForSelector('.tv-home');
     await press('.village');
     await page.waitForSelector('.winter-game-page iframe');
     await page.waitForFunction(()=>document.querySelector('iframe').contentDocument?.querySelector('canvas'),{timeout:25000});

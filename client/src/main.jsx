@@ -5,6 +5,7 @@ import {AuthProvider,useAuth} from './auth';
 import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {AdminOverview} from './pages/AdminOverview';import {Repository} from './pages/Repository';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
+import {BadgeRegistry} from './pages/BadgeRegistry';
 import {ParticipantDetail} from './pages/ParticipantDetail';
 import {ResourceTracking} from './pages/ResourceTracking';
 import {RepositoryAudit} from './pages/RepositoryAudit';
@@ -37,7 +38,7 @@ function App(){return <PortalTV>
   <Route path="/volunteer/badges" element={<StaffGuard><BadgeStation/></StaffGuard>}/>
   <Route path="/admin/nfc" element={<Navigate to="/volunteer/badges" replace/>}/>
   <Route path="/admin/overview" element={<RoleGuard role="admin"><AdminOverview/></RoleGuard>}/>
-  <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>
+  <Route path="/admin/tags" element={<RoleGuard role="admin"><BadgeRegistry/></RoleGuard>}/>`n  <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>
   <Route path="/admin/participants/:id" element={<RoleGuard role="admin"><ParticipantDetail/></RoleGuard>}/>
   <Route path="/admin/repositories" element={<RoleGuard role="admin"><RepositoryAudit/></RoleGuard>}/>
   <Route path="/admin/participants" element={<RoleGuard role="admin"><ParticipantRoster/></RoleGuard>}/>

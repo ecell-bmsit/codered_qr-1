@@ -1,0 +1,195 @@
+.operations-desk{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.operations-tabs{display:none}
+.operations-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:0 28px;
+  min-height:0;
+  flex:1;
+}
+.operations-pane,
+.tv-world .tv-content .operations-grid > .operations-pane{
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  flex-wrap:nowrap;
+  overflow:hidden;
+}
+.operations-form{width:100%;margin-top:0}
+.operations-pane[data-pane="help"]{
+  padding-left:28px;
+  border-left:1px solid color-mix(in srgb, #211535 30%, transparent);
+}
+.operations-desk h2{
+  margin:0 0 10px;
+  font:400 clamp(16px,3.4cqi,22px)/1.2 'Bowlby One','Rubik Variable',system-ui,sans-serif;
+  letter-spacing:.01em;
+}
+.operations-form{display:grid;gap:10px;margin:0 0 18px}
+.operations-form h2{margin-bottom:2px}
+.operations-fields{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:10px;
+}
+.operations-form textarea{min-height:84px;resize:none}
+.operations-feed{flex:1;min-height:0}
+.operations-feed article{display:grid;gap:4px}
+.operations-feed h3{margin:0;font:700 17px/1.25 'Rubik Variable',system-ui,sans-serif}
+.operations-feed p{margin:0}
+.operations-feed time,.operations-status{
+  font:700 13px/1.3 'Rubik Variable',system-ui,sans-serif;
+  color:#4a2665;
+  font-variant-numeric:tabular-nums;
+}
+.operations-status{text-transform:capitalize;margin-left:auto}
+.operations-meta{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  font:700 13px/1.3 'Rubik Variable',system-ui,sans-serif;
+  color:#4a2665;
+}
+.operations-priority{
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:2px 7px;
+  border-radius:4px;
+  background:#211535;
+  color:#e4ffd8;
+  font:400 12px/1 'Bowlby One','Rubik Variable',system-ui,sans-serif;
+  letter-spacing:.02em;
+}
+.operations-priority.is-high,.operations-priority.is-urgent{background:#a81759;color:#fff7de}
+.operations-empty{
+  margin:0;
+  padding:14px 0;
+  color:#414361;
+  border-top:1px solid color-mix(in srgb, #211535 30%, transparent);
+}
+.operations-feed article button{justify-self:start;margin-top:8px}
+.tv-world .operations-desk p{margin-block:4px 8px}
+.tv-world .operations-feed article{padding:10px 2px}
+
+.tv-world .tv-content:has(.operations-desk){
+  overflow:hidden;
+  grid-template-rows:minmax(0,1fr);
+}
+.tv-world .operations-desk{
+  height:100%;
+  width:min(100%,960px);
+  padding:clamp(10px,2.2cqw,18px) clamp(10px,2.4cqw,20px) 8px;
+}
+.tv-world .operations-desk > header{margin-bottom:10px}
+.tv-world .operations-desk > header h1{
+  font-size:clamp(20px,4.6cqi,30px);
+}
+.tv-world .operations-feed{overflow:hidden}
+.tv-world .operations-form :is(input,select,textarea){
+  padding:8px 10px;
+}
+.tv-world .operations-form button{width:100%}
+
+@media (max-aspect-ratio:1/1){
+  .tv-world .operations-desk{
+    padding:8px 10px 6px;
+  }
+  .tv-world .operations-desk > header{margin-bottom:8px}
+  .tv-world .operations-desk > header h1{font-size:clamp(18px,6.2cqw,24px)}
+  .tv-world .operations-desk > :is(.notice,.error){
+    margin:0 0 8px;
+    padding:6px 8px;
+    font-size:13px;
+  }
+  .tv-world .operations-desk:has(> :is(.notice,.error)) .operations-pane[data-pane="help"] > h2,
+  .tv-world .operations-desk:has(> :is(.notice,.error)) .operations-pane[data-pane="help"] .operations-feed,
+  .tv-world .operations-desk:has(> :is(.notice,.error)) .operations-pane[data-pane="help"] .operations-empty{
+    display:none;
+  }
+  .tv-world .operations-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:6px;
+    margin:0 0 10px;
+  }
+  .tv-world .tv-content main.operations-desk .operations-tabs button.operations-tab{
+    min-height:44px;
+    padding:8px 4px;
+    border:2px solid #211535;
+    border-radius:5px;
+    background:transparent;
+    color:#211535;
+    box-shadow:none;
+    font:700 12px/1.15 'Rubik Variable',system-ui,sans-serif;
+    white-space:nowrap;
+  }
+  .tv-world .tv-content main.operations-desk .operations-tabs button.operations-tab[aria-selected="true"],
+  .tv-world .tv-content main.operations-desk .operations-tabs button.operations-tab[aria-selected="true"]:hover{
+    background:#211535;
+    color:#e4ffd8;
+  }
+  .tv-world .tv-content main.operations-desk .operations-tabs button.operations-tab[aria-selected="false"]:hover{
+    background:#f1ffe8;
+    color:#211535;
+  }
+  .tv-world .operations-pane[data-pane="announcements"] > h2,
+  .tv-world .operations-form h2{display:none}
+  .tv-world .operations-grid{
+    grid-template-columns:minmax(0,1fr);
+    flex:1;
+  }
+  .tv-world .tv-content .operations-grid > .operations-pane{display:none}
+  .tv-world .tv-content .operations-desk[data-pane="announcements"] .operations-grid > .operations-pane[data-pane="announcements"],
+  .tv-world .tv-content .operations-desk[data-pane="help"] .operations-grid > .operations-pane[data-pane="help"]{
+    display:flex;
+    height:100%;
+  }
+  .tv-world .operations-pane[data-pane="help"]{
+    padding-left:0;
+    border-left:0;
+  }
+  .tv-world .operations-form{gap:8px;margin-bottom:10px}
+  .tv-world .operations-form textarea{min-height:64px}
+  .tv-world .operations-pane[data-pane="help"] > h2{margin:4px 0 6px;font-size:16px}
+  .tv-world .operations-feed{overflow:hidden}
+  .tv-world .operations-feed article{padding:8px 2px;gap:2px}
+  .tv-world .operations-feed h3{font-size:16px}
+  .tv-world .operations-pane[data-pane="help"] .operations-feed h3{display:none}
+  .tv-world .operations-pane[data-pane="help"] .operations-feed p{
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .tv-world .operations-form textarea{min-height:56px}
+}
+@container program (max-width: 250px){
+  .operations-fields{grid-template-columns:minmax(0,1fr)}
+  .tv-world .operations-form textarea{min-height:56px}
+}
+@container (max-height: 430px){
+  .tv-world .operations-form{gap:6px;margin-bottom:8px}
+  .tv-world .operations-form textarea{min-height:52px}
+  .tv-world .operations-pane[data-pane="help"] > h2,
+  .tv-world .operations-pane[data-pane="help"] .operations-feed,
+  .tv-world .operations-pane[data-pane="help"] .operations-empty{display:none}
+}
+
+@media (max-width:800px){
+  body:not(:has(.tv-world)) .operations-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:24px;
+  }
+  body:not(:has(.tv-world)) .operations-pane[data-pane="help"]{
+    padding-left:0;
+    border-left:0;
+    padding-top:20px;
+    border-top:1px solid #172033;
+  }
+}

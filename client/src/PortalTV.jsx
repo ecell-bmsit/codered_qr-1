@@ -7,6 +7,7 @@ import './tv-pages.css';
 import './channels.css';
 
 const routePath=location=>location.pathname.replace(/\/+$/,'').toLowerCase()||'/';
+const fullViewport=path=>path==='/game'||path==='/timer';
 const powerOff=[
   {transform:'scale(1)',opacity:1,easing:'cubic-bezier(.6,0,.9,.55)'},
   {transform:'scale(1,.005)',opacity:1,offset:.54,easing:'ease-in'},
@@ -29,8 +30,8 @@ function PortalStage({location,children}){
   const stage=useRef(null);
   const flash=useRef(null);
   const opening=useRef(false);
-  const game=routePath(shown)==='/game';
-  const crossing=game!==(routePath(location)==='/game');
+  const open=fullViewport(routePath(shown));
+  const crossing=open!==fullViewport(routePath(location));
   const display=crossing?shown:location;
   useLayoutEffect(()=>{
     if(!crossing&&shown!==location){
@@ -65,7 +66,7 @@ function PortalStage({location,children}){
   const routes=<Routes location={display}>{children}</Routes>;
   return <div className="portal-stage">
     <div className="portal-picture" ref={stage} inert={crossing?'':undefined}>
-      {game?routes:<Cabinet location={display}>{routes}</Cabinet>}
+      {open?routes:<Cabinet location={display}>{routes}</Cabinet>}
       <div className="portal-beam" ref={flash} aria-hidden="true"/>
     </div>
   </div>;
@@ -97,7 +98,7 @@ function Cabinet({location,children}){
     if(window.history.state?.idx)navigate(-1);
     else navigate('/',{replace:true});
   }
-  return <Television program={program} ready={ready} immersive={path==='/timer'} onBack={back}>
+  return <Television program={program} ready={ready} onBack={back}>
     {program&&<nav className="tv-toolbar" data-ready={ready} aria-label="Portal" onKeyDown={event=>event.stopPropagation()}>
       <strong>CodeRed<span> 4.0</span></strong>
       {ready&&<>

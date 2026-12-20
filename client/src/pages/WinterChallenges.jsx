@@ -1,3 +1,37 @@
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';import {api} from '../api';import '../winter.css';
-export function WinterChallenges(){const [data,setData]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);async function load(){try{setData(await api('/api/winter'));}catch(e){setMessage(e.message);}}useEffect(()=>{load();},[]);async function submit(e,id){e.preventDefault();setBusy(true);try{await api('/api/winter/submit',{method:'POST',body:JSON.stringify({taskId:id,proof:new FormData(e.currentTarget).get('proof')})});setMessage('Proof sent. Points appear after volunteer approval.');await load();}catch(e){setMessage(e.message);}finally{setBusy(false);}}const open=data?.event.started_at&&Date.parse(data.event.ends_at)>Date.now()&&!data.event.finalized_at;return <main className="winter-challenges"><header><Link to="/game">Back to Winter Village</Link><Link to="/timer">Countdown & standings</Link></header><h1>Make the nice list.</h1><p>Three ways to bring a little magic to the hackathon. Every challenge earns individual points after volunteer approval.</p>{message&&<p role="status">{message}</p>}{!data&&!message&&<p>Loading challenges...</p>}{data&&!open&&<p>Submissions open when the admin starts the 24-hour timer and close when it ends.</p>}{data?.tasks.map(t=><section key={t.id}><div><h2>{t.title}</h2><strong>{t.points} points</strong></div><p>{t.description}</p>{t.submission?<p>Status: <strong>{t.submission.status}</strong>{t.submission.review_note&&<span> / {t.submission.review_note}</span>}</p>:<form onSubmit={e=>submit(e,t.id)}><label>Your proof<textarea name="proof" required maxLength="2000" placeholder="Share the requested public link, participant ID, or detailed note."/></label><button disabled={busy||!open}>Send for volunteer approval</button></form>}</section>)}</main>}
+import {Link} from 'react-router-dom';
+import {api} from '../api';
+import {ProgramPanel,ProgramTabs} from '../Program';
+import '../winter.css';
+
+export function WinterChallenges(){
+  const [data,setData]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[tab,setTab]=useState(null);
+  async function load(){try{setData(await api('/api/winter'));}catch(e){setMessage(e.message);}}
+  useEffect(()=>{load();},[]);
+  async function submit(e,id){e.preventDefault();setBusy(true);try{await api('/api/winter/submit',{method:'POST',body:JSON.stringify({taskId:id,proof:new FormData(e.currentTarget).get('proof')})});setMessage('Proof sent. Points appear after volunteer approval.');await load();}catch(e){setMessage(e.message);}finally{setBusy(false);}}
+  const open=data?.event.started_at&&Date.parse(data.event.ends_at)>Date.now()&&!data.event.finalized_at;
+  const tasks=data?.tasks||[];
+  const task=tasks.find(t=>t.id===tab)||tasks[0];
+  return <main className="winter-challenges program-fit">
+    <header>
+      <div><h1>Make the nice list.</h1><p>Each challenge earns individual points after volunteer approval.</p></div>
+      <nav className="winter-links"><Link to="/game">Winter Village</Link><Link to="/timer">Standings</Link></nav>
+    </header>
+    {message&&<p role="status">{message}</p>}
+    {!data&&!message&&<p role="status">Loading challenges…</p>}
+    {data&&!open&&<p className="notice">Submissions open when the 24-hour timer starts and close when it ends.</p>}
+    {task&&<>
+      <ProgramTabs label="Challenges" value={task.id} onChange={setTab}
+        tabs={tasks.map((t,i)=>({id:t.id,label:`${i+1}. ${t.title}`}))}/>
+      <ProgramPanel id={task.id} className="winter-task">
+        <div className="winter-task-head"><h2>{task.title}</h2><strong className="badge">{task.points} pts</strong></div>
+        <p>{task.description}</p>
+        {task.submission?<p className="winter-task-status">Status: <strong>{task.submission.status}</strong>{task.submission.review_note&&<span> / {task.submission.review_note}</span>}</p>
+          :<form key={task.id} onSubmit={e=>submit(e,task.id)}>
+            <label className="winter-proof-field">Your proof<textarea name="proof" required maxLength="2000" placeholder="Share the requested public link, participant ID, or detailed note."/></label>
+            <button disabled={busy||!open}>Send for volunteer approval</button>
+          </form>}
+      </ProgramPanel>
+    </>}
+  </main>;
+}

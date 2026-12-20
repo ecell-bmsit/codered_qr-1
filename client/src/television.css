@@ -128,8 +128,6 @@
 
 /* Only the program changes. The toolbar never participates in content scrolling. */
 .tv-screen[data-program=true]::after{opacity:.4}
-.tv-screen[data-immersive=true] .tv-content{display:block;overflow:clip;border-radius:6px}
-.tv-screen[data-immersive=true]::after{display:none}
 @media(max-aspect-ratio:1/1){
   .tv-shell{
     width:max(348px,106vw);height:100dvh;

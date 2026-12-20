@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
+import {ProgramTabs} from '../Program';
 import {Link,Navigate} from 'react-router-dom';
 import QRCode from 'react-qr-code';
 import {api} from '../api';
@@ -19,6 +20,7 @@ function useCheckpoint(path){
 
 function EventPass({tagState}){
   const [notice,setNotice]=useState('');
+  const [view,setView]=useState('qr');
   const tag=tagState.value?.tag;
   const badgePath=tag?.url?.match(/\/nfc\/t\/[a-zA-Z0-9_-]{32}\/?$/)?.[0];
   async function copy(){
@@ -28,17 +30,22 @@ function EventPass({tagState}){
   const status=tagState.status==='loading'?'Checking':tag?'Tag assigned':tagState.status==='error'?'Check failed':'Awaiting tag';
   return <section className="arc-pass" aria-labelledby="pass-title">
     <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${tag?' is-on':''}`}>{status}</span></div>
-    <div className="arc-qr">{tag?<div role="img" aria-label="Backup QR code for your NFC badge"><QRCode value={tag.url} size={148}/></div>:<div className="arc-qr-empty" aria-hidden="true"><span>CR</span></div>}</div>
-    <p className="arc-note">Tap your NFC badge at the volunteer desk for event resources. If a phone cannot read it, show this QR code.</p>
-    {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
-    {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
-    {tagState.status==='ready'&&!tag&&<p className="arc-note arc-note-warn">No NFC tag has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
-    {tag&&<div className="arc-pass-actions">
-      {badgePath?<Link className="arc-btn" to={badgePath}>Open my badge</Link>:<a className="arc-btn" href={tag.url}>Open my badge</a>}
-      <button type="button" className="arc-btn arc-btn-ghost" onClick={copy}>Copy link</button>
-    </div>}
-    {tag&&<label className="arc-field">Backup badge link<input readOnly value={tag.url} onFocus={event=>event.currentTarget.select()}/></label>}
-    {notice&&<p className="arc-note" role="status">{notice}</p>}
+    {tag&&<ProgramTabs label="Pass views" value={view} onChange={setView}
+      tabs={[{id:'qr',label:'QR code'},{id:'link',label:'Badge link'}]}/>}
+    {view==='qr'||!tag?<>
+      <div className="arc-qr">{tag?<div role="img" aria-label="Backup QR code for your NFC badge"><QRCode value={tag.url} size={148}/></div>:<div className="arc-qr-empty" aria-hidden="true"><span>CR</span></div>}</div>
+      <p className="arc-note">Tap your NFC badge at the volunteer desk. If a phone cannot read it, show this QR code.</p>
+      {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
+      {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
+      {tagState.status==='ready'&&!tag&&<p className="arc-note arc-note-warn">No NFC tag has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
+    </>:<>
+      <label className="arc-field">Backup badge link<input readOnly value={tag.url} onFocus={event=>event.currentTarget.select()}/></label>
+      <div className="arc-pass-actions">
+        {badgePath?<Link className="arc-btn" to={badgePath}>Open my badge</Link>:<a className="arc-btn" href={tag.url}>Open my badge</a>}
+        <button type="button" className="arc-btn arc-btn-ghost" onClick={copy}>Copy link</button>
+      </div>
+      {notice&&<p className="arc-note" role="status">{notice}</p>}
+    </>}
   </section>;
 }
 
@@ -63,25 +70,24 @@ const menuSections=[
   ]}
 ];
 
+let lastMenuSection=menuSections[0].title;
+
 export function PlayerMenu(){
   const {logout}=useAuth();
-  const extraTools=useRef(null);
-  function jumpToTools(){
-    extraTools.current.focus({preventScroll:true});
-    extraTools.current.scrollIntoView({block:'start'});
-  }
-  return <main className="channel tv-options">
+  const [section,setSection]=useState(lastMenuSection);
+  function choose(title){lastMenuSection=title;setSection(title);}
+  return <main className="channel tv-options program-fit">
     <header>
       <h1>Event menu</h1>
-      <button className="menu-jump" onClick={jumpToTools}>Player tools <Icon name="arrow"/></button>
+      <button className="menu-logout" onClick={logout}><Icon name="exit"/> Log out</button>
     </header>
+    <ProgramTabs label="Menu sections" value={section} onChange={choose}
+      tabs={menuSections.map(({title})=>({id:title,label:title}))}/>
     <nav aria-label="Event tools">{menuSections.map(({title,tools})=>
-      <section key={title}>
-        <h2>{title}</h2>
+      <section key={title} hidden={title!==section} id={`panel-${title}`} role="tabpanel" aria-labelledby={`tab-${title}`}>
         {tools.map(({to,label,icon})=>
-          <Link key={to} ref={to==='/scan'?extraTools:null} to={to}><Icon name={icon}/>{label}</Link>)}
+          <Link key={to} to={to}><Icon name={icon}/>{label}</Link>)}
       </section>)}</nav>
-    <button className="menu-logout" onClick={logout}><Icon name="exit"/> Log out</button>
   </main>;
 }
 
