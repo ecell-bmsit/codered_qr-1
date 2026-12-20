@@ -145,7 +145,7 @@ async function open(browser,{signedIn,width,height,route}){
     page=await open(browser,{signedIn:false,width,height,route:'/login'});
     await page.waitForSelector('.tv-login');
     await page.screenshot({path:path.join(out,`login-${name}.png`),fullPage:true});
-    await page.type('input[type=email]','aarav@example.com');await page.click('.arc-crt-form button');await page.waitForSelector('.arc-code');
+    await page.type('input[type=email]','aarav@example.com');await page.click('.tv-login button[type=submit]');await page.waitForSelector('.arc-code');
     await page.screenshot({path:path.join(out,`login-code-${name}.png`),fullPage:true});
     console.log(name,'login overflow',await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
     await page.close();
