@@ -1,6 +1,7 @@
 import {Link,NavLink} from 'react-router-dom';
 
 const ICONS={
+  wifi:<><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></>,
   mail:<><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></>,
   pass:<><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16q3-5 6 0M14 10h5m-5 4h3"/></>,
   home:<path d="M2 12 12 3l10 9M5 10v11h14V10M10 21v-7h4v7"/>,

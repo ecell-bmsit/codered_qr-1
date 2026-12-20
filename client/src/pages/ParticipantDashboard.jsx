@@ -60,7 +60,7 @@ export function PassScreen(){
 }
 
 const menuSections=[
-  {title:'Event essentials',tools:[...EVENT_TOOLS,{to:'/pass',label:'My event pass',icon:'pass'}]},
+  {title:'Event essentials',tools:[...EVENT_TOOLS,{to:'/wifi',label:'Wi-Fi ID & password',icon:'wifi'},{to:'/pass',label:'My event pass',icon:'pass'}]},
   {title:'Player tools',tools:[
     {to:'/scan',label:'Scan player QR',icon:'scan'},
     {to:'/winter-challenges',label:'Winter challenges',icon:'flag'},

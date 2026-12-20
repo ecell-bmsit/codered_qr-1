@@ -41,6 +41,8 @@ For an existing Supabase deployment, run these files in numeric order after the 
 
 6. `007_fix_help_request_participant_fk.sql` (links new help requests to participants and supports the form categories and priorities while preserving legacy requests)
 
+7. `008_event_wifi.sql` (enables admin edits under Wi-Fi settings. Participants see demo values until the first save.)
+
 The NFC migration creates tag assignment, mutual connections, audit events, and the atomic resource-action function used by Vercel serverless routes. Migration `005` repairs the legacy transaction relationships to participants and volunteers so both NFC and QR scanners can write participant resource transactions.
 
 ### Step 1: Create Supabase Database Schema

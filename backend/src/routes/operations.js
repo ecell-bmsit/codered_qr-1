@@ -1,4 +1,36 @@
 const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const router=express.Router();router.use(requireAuth);
+
+// Keep venue credentials out of public responses and shared caches.
+const demoWifi={ssid:'Codered26-Demo',password:'PixelPass26',demo:true};
+const missingWifiTable=error=>['PGRST205','42P01'].includes(error?.code);
+router.get('/wifi',async(req,res,next)=>{
+  res.set('Cache-Control','private, no-store');
+  if(!['participant','admin'].includes(req.user.role))return res.status(403).json({message:'Participant or admin access required'});
+  try{
+    const {data,error}=await db.from('event_wifi').select('ssid,password').eq('id',1).maybeSingle();
+    if(error&&!missingWifiTable(error))throw error;
+    const wifi=data?{...data,demo:false}:demoWifi;
+    res.json(req.user.role==='admin'?{...wifi,canSave:!error}:wifi);
+  }catch(error){next(error);}
+});
+router.put('/wifi',async(req,res,next)=>{
+  res.set('Cache-Control','private, no-store');
+  if(req.user.role!=='admin')return res.status(403).json({message:'Admin access required'});
+  const {ssid,password}=req.body||{};
+  if(typeof ssid!=='string'||!ssid.trim()||Buffer.byteLength(ssid)>32||/[\r\n\0]/.test(ssid)){
+    return res.status(400).json({message:'Enter a Wi-Fi ID of up to 32 bytes.'});
+  }
+  if(typeof password!=='string'||!password.trim()||password.length>64||/[\r\n\0]/.test(password)){
+    return res.status(400).json({message:'Enter a password of up to 64 characters.'});
+  }
+  try{
+    const {error}=await db.from('event_wifi').upsert({id:1,ssid,password},{onConflict:'id'});
+    if(missingWifiTable(error))return res.status(503).json({message:'Run migration 008 to enable Wi-Fi settings.'});
+    if(error)return res.status(500).json({message:'Could not save Wi-Fi settings. Try again.'});
+    res.json({ssid,password,demo:false,canSave:true});
+  }catch(error){next(error);}
+});
+
 router.get('/announcements',async(req,res,next)=>{try{let query=db.from('announcements').select('*').order('created_at',{ascending:false}).limit(50);if(req.user.role==='participant')query=query.in('audience',['all','participants']);if(req.user.role==='volunteer')query=query.in('audience',['all','volunteers']);const {data,error}=await query;if(error)throw error;res.json({announcements:data||[]});}catch(error){next(error);}});
 router.post('/announcements',async(req,res,next)=>{try{if(req.user.role!=='admin')return res.status(403).json({message:'Administrator access required'});const title=String(req.body.title||'').trim().slice(0,120);const message=String(req.body.message||'').trim().slice(0,1000);const priority=['low','medium','high'].includes(req.body.priority)?req.body.priority:'medium';const audience=['all','participants','volunteers'].includes(req.body.audience)?req.body.audience:'all';if(!title||!message)return res.status(400).json({message:'Title and message are required'});const result=await db.from('announcements').insert({title,message,priority,audience}).select().single();if(result.error)throw result.error;res.status(201).json({message:'Announcement published',announcement:result.data});}catch(error){next(error);}});
 router.get('/help',async(req,res,next)=>{try{let query=db.from('help_requests').select('*,participants:user_id(id,name,email,team_id)').order('created_at',{ascending:false});if(req.user.role==='participant')query=query.eq('user_id',req.user.userId);else if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Access denied'});const result=await query;if(result.error)throw result.error;res.json({helpRequests:result.data||[]});}catch(error){next(error);}});

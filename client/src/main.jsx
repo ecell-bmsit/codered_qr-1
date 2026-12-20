@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Navigate,Route} from 'react-router-dom';
 import {AuthProvider,useAuth} from './auth';
 import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
+import {Wifi} from './pages/Wifi';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
 import {BadgeRegistry} from './pages/BadgeRegistry';
@@ -29,6 +30,7 @@ function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)re
 function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
 function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
 function App(){return <PortalTV>
+  <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
   <Route path="/pass" element={<ParticipantGuard><PassScreen/></ParticipantGuard>}/>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>

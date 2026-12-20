@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api';
+import {WifiSettings} from './Wifi';
 import {InventoryBoard} from '../InventoryBoard';
 import {foodResourceName,groupResources,remaining} from '../resourceGroups';
 import '@fontsource-variable/inter/wght.css';
@@ -246,6 +247,7 @@ export function AdminHome({user,logout}){
     <nav className="admin-section-nav" aria-label="Desk sections">
       <a href="#create">Create resource</a>
       <a href="#find">Find participant</a>
+      <a href="#wifi">Wi-Fi settings</a>
       <a href="#proofs">Proofs waiting</a>
       <a href="#help">Help open</a>
       <a href="#repositories">Repositories</a>
@@ -292,6 +294,8 @@ export function AdminHome({user,logout}){
         {participants.length>0&&<div className="search-results">{participants.map(p=><Link className="participant-row" to={`/admin/participants/${p.id}`} key={p.id}><strong>{p.name}</strong><span>{p.participantId} · {p.teamId||'No team'}</span><small>{p.email}</small></Link>)}</div>}
         <p className="admin-inline-link"><Link to="/admin/participants">Open full roster</Link></p>
       </section>
+
+      <WifiSettings/>
 
       <section className="panel admin-section" id="proofs" aria-labelledby="proofs-heading">
         <div className="volunteer-section-head">

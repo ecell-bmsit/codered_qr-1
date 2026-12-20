@@ -54,3 +54,4 @@ tmp/
 
 # Participant imports, exports
 *.csv
+*.xlsx

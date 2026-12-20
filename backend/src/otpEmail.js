@@ -4,6 +4,8 @@ const nodemailer=require('nodemailer');
 const config=require('./config');
 
 let template;
+const bannerUrl='https://codered-portal.vercel.app/email/codered26.png';
+const bannerCid='codered26-header@codered-portal';
 
 function hasSmtp(){
   return Boolean(config.smtpHost&&config.smtpUser&&config.smtpPass&&config.smtpFrom);
@@ -25,7 +27,12 @@ async function sendOtp(email,code){
     to:email,
     subject:"Your Codered'26 login code",
     text:`Your Codered'26 login code is ${token}. Enter it on the player login screen. Keep this code private. If you did not request it, you can ignore this email.`,
-    html:template.replace('{{ .Token }}',token),
+    html:template.replace('{{ .Token }}',token).replace(bannerUrl,'cid:'+bannerCid),
+    attachments:[{
+      filename:'codered26.png',
+      path:path.join(__dirname,'../../client/public/email/codered26.png'),
+      contentType:'image/png',contentDisposition:'inline',cid:bannerCid,
+    }],
   });
 }
 

@@ -1,5 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 const nodemailer=require('nodemailer');
 process.env.SUPABASE_URL='https://example.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY='test-only';
@@ -17,7 +18,19 @@ test('login mail has one selectable code and matching plain text',async t=>{
     assert.equal(mail.html.split(code).length,2);
     assert.ok(mail.html.includes('>'+code+'</td>'));
     assert.ok(mail.text.includes(code));
-    assert.doesNotMatch(mail.html,/\{\{|<script|<img|https?:\/\//i);
+    assert.equal(mail.attachments.length,1);
+    const [image]=mail.attachments;
+    assert.equal(image.contentDisposition,'inline');
+    assert.equal(image.contentType,'image/png');
+    assert.ok(mail.html.includes('src="cid:'+image.cid+'"'));
+    assert.ok(fs.readFileSync(image.path).subarray(1,4).equals(Buffer.from('PNG')));
+    const fonts=Array.from(mail.html.matchAll(/url\('https:\/\/codered-portal\.vercel\.app\/email\/fonts\/([\w-]+\.woff2)'\)/g));
+    assert.deepEqual(fonts.map(match=>match[1]),['LilGrotesk-Regular.woff2','LilGrotesk-Bold.woff2','Valentine.woff2']);
+    for(const [,file] of fonts){
+      assert.equal(fs.readFileSync(require('node:path').join(__dirname,'../../client/public/email/fonts',file)).toString('ascii',0,4),'wOF2');
+    }
+    const withoutFonts=fonts.reduce((html,[url])=>html.replace(url,''),mail.html);
+    assert.doesNotMatch(withoutFonts,/\{\{|<script|https?:\/\//i);
   }
   assert.equal(messages.length,3);
 });
