@@ -1,0 +1,81 @@
+/* Arcade skin for participant pages that still use the shared .shell / .panel markup. */
+.arc-theme :is(.shell,.center){color:var(--lav);font-family:var(--body)}
+.arc-theme .shell{min-height:0;padding:clamp(20px,3vw,40px) clamp(14px,3vw,24px) 120px}
+.arc-theme .center{min-height:calc(100dvh - 76px)}
+.arc-theme .shell>header{align-items:flex-end;margin-bottom:26px}
+.arc-theme .shell>header h1{margin:0;color:#fff;font-size:clamp(28px,4.4vw,48px);overflow-wrap:anywhere}
+.arc-theme .shell>header p:not(.eyebrow){margin:10px 0 0;max-width:60ch}
+.arc-theme .shell h2{color:#fff;font-size:clamp(22px,3vw,30px);margin:0 0 12px}
+.arc-theme .shell>h2,.arc-theme .shell :is(.panel,.review-list)+h2{margin-top:34px}
+.arc-theme h3{margin:0 0 6px;font:700 20px/1.2 var(--body)}
+.arc-theme .eyebrow{margin:0 0 8px;color:#ff9bd6;font:700 12px/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase}
+.arc-theme .muted{color:var(--lav-dim)}
+.arc-theme :is(.shell>header>a,.shell>a){display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--lav-dim);border-radius:12px;color:#fff;font:700 13px/1.1 var(--body);letter-spacing:.03em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:background-color .14s}
+.arc-theme :is(.shell>header>a,.shell>a):hover{background:var(--deep)}
+.arc-theme .shell>a{margin-bottom:18px}
+
+/* Light screens */
+.arc-theme :is(.panel,.map-legend){border:4px solid var(--void);border-radius:22px;background:var(--mint-hi);color:var(--void);box-shadow:inset 0 0 0 3px #7fe39a,0 8px 0 var(--void),0 24px 40px rgb(8 3 30/.45)}
+.arc-theme .panel :is(h1,h2){color:var(--void)}
+.arc-theme .panel h1{font-size:clamp(26px,4.4vw,40px)}
+.arc-theme .panel .eyebrow{color:var(--pink-lo)}
+.arc-theme .panel :is(.muted,small){color:#42376b}
+.arc-theme .panel a{color:#4a1aa8;font-weight:600;text-underline-offset:3px;overflow-wrap:anywhere}
+.arc-theme .panel :where(a,button):focus-visible{outline-color:var(--void)}
+.arc-theme .notice{padding:12px 16px;border:3px solid var(--void);border-radius:14px;background:var(--mint-hi);color:var(--void);box-shadow:none;font-weight:500}
+.arc-theme .error{padding:10px 14px;border:2px solid var(--pink-lo);border-radius:12px;background:#ffd9ee;color:#560a39;font-weight:500}
+.arc-theme .success{color:#14613a}
+.arc-theme .badge{padding:7px 12px;border:0;border-radius:999px;background:var(--void);color:var(--mint);font:700 11px/1 var(--body);letter-spacing:.06em}
+
+/* Controls */
+.arc-theme :is(.shell,.center) label{font:700 12px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.arc-theme :is(.shell,.center) :is(input,textarea,select){width:100%;padding:12px;border:3px solid var(--void);border-radius:12px;background:#fff;color:var(--void);font:500 16px/1.3 var(--body);letter-spacing:0;text-transform:none}
+.arc-theme :is(.shell,.center) :is(input,textarea,select):focus{outline:3px solid var(--pink-lo);outline-offset:2px}
+.arc-theme :is(.shell,.center) :is(input,textarea,select):disabled{background:#e1f3e2;color:#3a2f63}
+.arc-theme :is(.shell,.center) ::placeholder{color:#5d5480}
+.arc-theme :is(.shell,.center) button{min-height:48px;padding:10px 18px;border:3px solid var(--void);border-radius:14px;background:var(--pink);color:var(--void);font:700 14px/1.1 var(--body);letter-spacing:.03em;text-transform:uppercase;box-shadow:0 5px 0 var(--pink-lo),0 12px 18px rgb(8 3 30/.3);transition:transform .14s var(--ease),box-shadow .14s var(--ease)}
+.arc-theme :is(.shell,.center) button:hover:not(:disabled){transform:translateY(-2px)}
+.arc-theme :is(.shell,.center) button:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--pink-lo)}
+.arc-theme :is(.shell,.center) button.secondary{background:#f1fff0;box-shadow:0 5px 0 #7cc894,0 12px 18px rgb(8 3 30/.3)}
+.arc-theme .shell .floor-switch button.active{background:var(--mint);transform:none;box-shadow:0 5px 0 var(--mint-lo),0 12px 18px rgb(8 3 30/.3)}
+.arc-theme .floor-switch{padding:2px 5px 14px}
+
+/* Network */
+.arc-theme .stats div{gap:6px;padding:16px;border:0;border-radius:16px;background:var(--void);box-shadow:none;text-align:center}
+.arc-theme .stats strong{color:var(--mint);font:400 38px/1 var(--display);font-variant-numeric:tabular-nums}
+.arc-theme .stats span{color:var(--lav);font:700 11px/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase}
+.arc-theme .connection{border:4px solid var(--void);border-radius:18px;background:var(--mint-hi);color:var(--void)}
+.arc-theme .connection span{color:#42376b}
+.arc-theme .mini-avatar{border:3px solid var(--void);border-radius:10px;background:var(--screen);color:var(--mint);font:400 20px/1 var(--display)}
+
+/* Event, leaderboard */
+.arc-theme .assignment dl div{border:3px solid var(--void);border-radius:12px;background:#fff}
+.arc-theme .assignment dt{color:#42376b;font:700 11px/1.2 var(--body);letter-spacing:.06em}
+.arc-theme .schedule-day h3{font-size:22px}
+.arc-theme .schedule-day time{font:700 14px/1.4 var(--body);font-variant-numeric:tabular-nums}
+.arc-theme .leaderboard li{border:4px solid var(--void);border-radius:16px;background:var(--mint-hi);color:var(--void);box-shadow:0 6px 0 var(--void)}
+.arc-theme .leaderboard li.is-you{background:var(--mint)}
+.arc-theme .leaderboard small{color:#42376b}
+.arc-theme .rank{font:400 22px/1 var(--display)}
+
+/* Map, scanner, player card */
+.arc-theme .map-scroll{border:3px solid var(--void);border-radius:12px}
+.arc-theme .map-scroll:focus-visible{outline:3px solid var(--pink-lo)}
+.arc-theme .map-legend{box-shadow:none;border-radius:16px}
+.arc-theme .map-legend span{font:700 12px/1.2 var(--body)}
+.arc-theme .map-legend i{border-radius:4px;border-color:var(--void)}
+.arc-theme .map-legend b{color:#c01a3c}
+.arc-theme .qr-reader{border-radius:12px;background:var(--void)}
+.arc-theme .upload-qr{border:3px dashed var(--void);border-radius:12px;background:#fff}
+.arc-theme .shell .upload-qr input{border:0;padding:0;background:none}
+.arc-theme .avatar{border:4px solid var(--void);border-radius:18px;background:var(--screen);color:var(--mint);font:400 40px/1 var(--display);box-shadow:inset 0 0 0 3px rgb(255 255 255/.14)}
+.arc-theme .handle{color:#42376b;font-family:var(--body);font-weight:600}
+.arc-theme .panel :is(.links a,.login-link){border:3px solid var(--void);border-radius:12px;background:#fff;color:var(--void);font-weight:700;text-decoration:none}
+
+@media(max-width:700px){
+  .arc-theme .shell>header{flex-wrap:wrap;gap:12px}
+  .arc-theme .shell>header>div{flex:1 1 100%}
+  .arc-theme .shell>header>a{order:-1}
+  .arc-theme .shell>header h1{overflow-wrap:break-word}
+}
+@media(prefers-reduced-motion:reduce){.arc-theme :is(.shell,.center) button{transition:none}}

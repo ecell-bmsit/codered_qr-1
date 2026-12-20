@@ -1,2 +1,99 @@
-import {useCallback,useEffect,useMemo,useState} from 'react';import {Link} from 'react-router-dom';import {api} from '../api';import {PixelTownGame} from './PixelTownGame';
-export function Quests(){const [quests,setQuests]=useState([]),[focused,setFocused]=useState(null),[submitting,setSubmitting]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);const load=useCallback(()=>api('/api/quests').then(r=>setQuests(r.quests)).catch(e=>setError(e.message)),[]);useEffect(()=>{load();},[load]);const firstOpen=useMemo(()=>{const index=quests.findIndex(quest=>quest.submission?.status!=='approved');return index<0?quests.length:index;},[quests]);const stateFor=(quest,index)=>quest.submission?.status==='approved'?'complete':quest.submission?.status==='pending'?'pending':index>firstOpen?'locked':'current';const states=quests.map(stateFor);const points=quests.reduce((sum,quest)=>sum+(quest.submission?.status==='approved'?quest.points:0),0);async function submit(event){event.preventDefault();setBusy(true);setError('');try{const form=new FormData(event.currentTarget);form.set('taskId',submitting.id);const result=await api('/api/quests/submit',{method:'POST',body:form});setError(result.message);setSubmitting(null);setFocused(null);await load();}catch(cause){setError(cause.message);}finally{setBusy(false);}}return <main className="shell quest-world"><header><div><p className="eyebrow">CODERED CAMPUS · SINGLE PLAYER</p><h1>Quest town</h1><p>Walk with WASD or arrow keys. Find the highlighted quest keeper and press E.</p></div><div className="quest-score"><strong>{points} XP</strong><span>{states.filter(state=>state==='complete').length}/{quests.length} cleared</span><Link to="/">Exit town</Link></div></header>{error&&<p className="notice" role="status">{error}</p>}{!quests.length&&!error?<section className="panel" aria-busy="true">Drawing the town…</section>:<><PixelTownGame quests={quests.slice(0,6)} states={states.slice(0,6)} onInteract={setFocused}/><section className="quest-route"><h2>Quest route</h2>{quests.map((quest,index)=>{const state=stateFor(quest,index);return <button key={quest.id} disabled={state==='locked'} onClick={()=>setFocused(quest)} className={state}><i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i><span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span><b>+{quest.points} XP</b></button>;})}</section></>}{focused&&<div className="game-modal" role="dialog" aria-modal="true" aria-labelledby="quest-title"><section className="panel quest-dialog"><button className="dialog-close secondary compact" onClick={()=>setFocused(null)} aria-label="Close">×</button><p className="eyebrow">{focused.category} · +{focused.points} XP</p><h2 id="quest-title">{focused.title}</h2><p>{focused.description}</p>{focused.submission?.review_note&&<p className="review-message"><strong>Volunteer:</strong> {focused.submission.review_note}</p>}{focused.submission?.status==='approved'?<p className="success">QUEST CLEARED</p>:focused.submission?.status==='pending'?<p className="notice">PROOF UNDER REVIEW</p>:<button onClick={()=>setSubmitting(focused)}>START QUEST</button>}</section></div>}{submitting&&<div className="game-modal" role="dialog" aria-modal="true" aria-labelledby="proof-title"><form className="panel quest-dialog" onSubmit={submit}><button type="button" className="dialog-close secondary compact" onClick={()=>setSubmitting(null)} aria-label="Close">×</button><p className="eyebrow">CHECKPOINT PROOF</p><h2 id="proof-title">{submitting.title}</h2>{submitting.proof_type==='image'?<label className="proof-drop">Choose screenshot or photo<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required/><small>JPG, PNG, or WebP · maximum 2 MB</small></label>:<label>{submitting.proof_type==='link'?'Proof URL':'Proof note'}<textarea name="proofText" required maxLength="500" placeholder={submitting.proof_type==='link'?'https://…':'What did you complete?'}/></label>}<button disabled={busy}>{busy?'UPLOADING…':'SEND TO VOLUNTEER'}</button></form></div>}</main>}
+import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {api} from '../api';
+import {PixelTownGame} from './PixelTownGame';
+
+export function Quests(){
+  const [quests,setQuests]=useState([]);
+  const [focused,setFocused]=useState(null);
+  const [proof,setProof]=useState(false);
+  const [notice,setNotice]=useState('');
+  const [busy,setBusy]=useState(false);
+  const title=useRef(null);
+  const previous=useRef(null);
+  const load=useCallback(()=>api('/api/quests').then(r=>setQuests(r.quests)).catch(e=>setNotice(e.message)),[]);
+  useEffect(()=>{load();},[load]);
+
+  // Quest details replace the map in the CRT, not in a viewport-sized modal.
+  // Keep the town mounted so the player returns to the same tile.
+  useLayoutEffect(()=>{
+    if(focused){
+      title.current.focus({preventScroll:true});
+      title.current.scrollIntoView({block:'start'});
+    }else if(previous.current){
+      previous.current.focus();
+      previous.current=null;
+    }
+  },[focused,proof]);
+  function select(quest){
+    if(focused)return;
+    previous.current=document.activeElement;
+    setNotice('');
+    setFocused(quest);
+  }
+  function close(){
+    if(proof)setProof(false);
+    else setFocused(null);
+  }
+  async function submit(event){
+    event.preventDefault();
+    setBusy(true);
+    setNotice('');
+    try{
+      const form=new FormData(event.currentTarget);
+      form.set('taskId',focused.id);
+      const result=await api('/api/quests/submit',{method:'POST',body:form});
+      setNotice(result.message);
+      setProof(false);
+      setFocused(null);
+      await load();
+    }catch(error){setNotice(error.message);}
+    finally{setBusy(false);}
+  }
+  const firstOpen=quests.findIndex(q=>q.submission?.status!=='approved');
+  const states=quests.map((q,i)=>q.submission?.status==='approved'?'complete':
+    q.submission?.status==='pending'?'pending':i>firstOpen?'locked':'current');
+  const points=quests.reduce((sum,q)=>sum+(q.submission?.status==='approved'?q.points:0),0);
+  const status=focused?.submission?.status;
+
+  return <main className="shell quest-world">
+    {notice&&<p className="notice" role="status">{notice}</p>}
+    {focused&&<section className="quest-step" aria-labelledby="quest-title" onKeyDown={event=>{
+      event.stopPropagation();
+      if(event.key==='Escape'&&!busy)close();
+    }}>
+      <h1 id="quest-title" tabIndex={-1} ref={title}>{focused.title}</h1>
+      <strong>{focused.category} · +{focused.points} XP</strong>
+      <p>{focused.description}</p>
+      {focused.submission?.review_note&&<p className="review-message"><strong>Volunteer:</strong> {focused.submission.review_note}</p>}
+      {proof?<form onSubmit={submit}>
+        {focused.proof_type==='image'
+          ?<label className="proof-drop">Choose screenshot or photo<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required/><small>JPG, PNG, or WebP · maximum 2 MB</small></label>
+          :<label>{focused.proof_type==='link'?'Proof URL':'Proof note'}<textarea name="proofText" required maxLength="500" placeholder={focused.proof_type==='link'?'https://…':'What did you complete?'}/></label>}
+        <button disabled={busy}>{busy?'Uploading…':'Send to volunteer'}</button>
+      </form>:status==='approved'?<p className="success">Quest cleared</p>:
+        status==='pending'?<p className="notice">Proof under review</p>:
+        <button onClick={()=>setProof(true)}>Start quest</button>}
+      <button className="secondary" onClick={close} disabled={busy}>{proof?'Back to quest':'Back to town'}</button>
+    </section>}
+    <div hidden={!!focused} className="quest-town">
+      <header>
+        <div><h1>Quest town</h1><p>Walk with WASD or arrow keys. Find the highlighted quest keeper and press E.</p></div>
+        <div className="quest-score"><strong>{points} XP</strong><span>{states.filter(s=>s==='complete').length}/{quests.length} cleared</span></div>
+      </header>
+      {!quests.length&&!notice?<section className="panel" aria-busy="true">Drawing the town…</section>:<>
+        <PixelTownGame quests={quests.slice(0,6)} states={states.slice(0,6)} onInteract={select}/>
+        <section className="quest-route" onKeyDown={event=>event.stopPropagation()}>
+          <h2>Quest route</h2>
+          {quests.map((quest,index)=>{
+            const state=states[index];
+            return <button key={quest.id} disabled={state==='locked'} onClick={()=>select(quest)} className={state}>
+              <i>{state==='complete'?'✓':state==='pending'?'…':state==='locked'?'×':index+1}</i>
+              <span><strong>{quest.title}</strong><small>{state==='locked'?'Clear the previous quest':state==='pending'?'Proof under review':state==='complete'?'Quest cleared':'Available now'}</small></span>
+              <b>+{quest.points} XP</b>
+            </button>;
+          })}
+        </section>
+      </>}
+    </div>
+  </main>;
+}

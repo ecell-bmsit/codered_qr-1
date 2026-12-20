@@ -1,6 +1,6 @@
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {BrowserRouter,Navigate,Route,Routes} from 'react-router-dom';
+import {BrowserRouter,Navigate,Route} from 'react-router-dom';
 import {AuthProvider,useAuth} from './auth';
 import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Quests} from './pages/Quests';import {QuestReview} from './pages/QuestReview';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {AdminOverview} from './pages/AdminOverview';import {Repository} from './pages/Repository';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
@@ -16,15 +16,21 @@ import {WinterTimer} from './pages/WinterDisplay';
 import {WinterChallenges} from './pages/WinterChallenges';
 import {WinterVillageGame} from './pages/WinterVillageGame';
 import {ErrorBoundary} from './ErrorBoundary';
-import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';
-const Loading=()=> <main className="center"><div className="panel">Loading session…</div></main>;
+import '@fontsource/bowlby-one/400.css';import '@fontsource-variable/rubik/wght.css';
+import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';
+import {PortalTV} from './PortalTV';
+import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
+const Loading=()=> <div className="arc-world arc-theme"><main className="center"><div className="panel" role="status">Loading session…</div></main></div>;
+function Arcade({children}){return children;}
 function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return user?children:<Navigate to="/login" replace/>;}
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
 function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
 function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
-function App(){return <Routes>
+function App(){return <PortalTV>
+  <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
+  <Route path="/pass" element={<ParticipantGuard><PassScreen/></ParticipantGuard>}/>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>
-  <Route path="/p/:username" element={<PublicProfile/>}/><Route path="/nfc/t/:token" element={<NfcProfile/>}/>
+  <Route path="/p/:username" element={<Arcade><PublicProfile/></Arcade>}/><Route path="/nfc/t/:token" element={<NfcProfile/>}/>
   <Route path="/volunteer/nfc/:token" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
   <Route path="/volunteer/quests" element={<StaffGuard><QuestReview/></StaffGuard>}/>
   <Route path="/staff/resources" element={<StaffGuard><ResourceTracking/></StaffGuard>}/>
@@ -35,16 +41,16 @@ function App(){return <Routes>
   <Route path="/admin/participants/:id" element={<RoleGuard role="admin"><ParticipantDetail/></RoleGuard>}/>
   <Route path="/admin/repositories" element={<RoleGuard role="admin"><RepositoryAudit/></RoleGuard>}/>
   <Route path="/admin/participants" element={<RoleGuard role="admin"><ParticipantRoster/></RoleGuard>}/>
-  <Route path="/" element={<Guard><Dashboard/></Guard>}/><Route path="/profile" element={<ParticipantGuard allowOnboarding><Profile/></ParticipantGuard>}/><Route path="/network" element={<ParticipantGuard><Network/></ParticipantGuard>}/><Route path="/quests" element={<ParticipantGuard><Quests/></ParticipantGuard>}/>
-  <Route path="/operations" element={<Guard><Operations/></Guard>}/>
-  <Route path="/repository" element={<ParticipantGuard><Repository/></ParticipantGuard>}/>
-  <Route path="/event" element={<ParticipantGuard><EventInfo/></ParticipantGuard>}/><Route path="/leaderboard" element={<ParticipantGuard><Leaderboard/></ParticipantGuard>}/>
+  <Route path="/" element={<Guard><Dashboard/></Guard>}/><Route path="/profile" element={<ParticipantGuard allowOnboarding><Arcade><Profile/></Arcade></ParticipantGuard>}/><Route path="/network" element={<ParticipantGuard><Arcade><Network/></Arcade></ParticipantGuard>}/><Route path="/quests" element={<ParticipantGuard><Quests/></ParticipantGuard>}/>
+  <Route path="/operations" element={<Guard><Arcade><Operations/></Arcade></Guard>}/>
+  <Route path="/repository" element={<ParticipantGuard><Arcade><Repository/></Arcade></ParticipantGuard>}/>
+  <Route path="/event" element={<ParticipantGuard><Arcade><EventInfo/></Arcade></ParticipantGuard>}/><Route path="/leaderboard" element={<ParticipantGuard><Arcade><Leaderboard/></Arcade></ParticipantGuard>}/>
   <Route path="/timer/control" element={<StaffGuard><WinterControl/></StaffGuard>}/>
   <Route path="/timer" element={<Guard><WinterTimer/></Guard>}/>
   <Route path="/winter-challenges" element={<ParticipantGuard><WinterChallenges/></ParticipantGuard>}/>
   <Route path="/game" element={<ParticipantGuard><WinterVillageGame/></ParticipantGuard>}/>
-  <Route path="/campus-map" element={<ParticipantGuard><CampusMap/></ParticipantGuard>}/>
-  <Route path="/scan" element={<ParticipantGuard><QrScanner/></ParticipantGuard>}/>
+  <Route path="/campus-map" element={<ParticipantGuard><Arcade><CampusMap/></Arcade></ParticipantGuard>}/>
+  <Route path="/scan" element={<ParticipantGuard><Arcade><QrScanner/></Arcade></ParticipantGuard>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
-</Routes>}
+</PortalTV>}
 createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><BrowserRouter><AuthProvider><App/></AuthProvider></BrowserRouter></ErrorBoundary></React.StrictMode>);

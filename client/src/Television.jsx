@@ -1,0 +1,114 @@
+import {useEffect,useState} from 'react';
+import {Link,NavLink} from 'react-router-dom';
+import {Icon} from './arcade';
+import {ArcadeCabinet} from './artwork/ArcadeCabinet';
+import {TubeFinish} from './artwork/TubeFinish';
+import './arcade.css';
+import './television.css';
+
+function useMedia(query){
+  const [matches,setMatches]=useState(()=>matchMedia(query).matches);
+  useEffect(()=>{
+    const media=matchMedia(query);
+    const update=()=>setMatches(media.matches);
+    update();
+    media.addEventListener('change',update);
+    return ()=>media.removeEventListener('change',update);
+  },[query]);
+  return matches;
+}
+
+function MailMatrix(){
+  return <div className="readout mail-matrix" aria-hidden="true">
+    <svg viewBox="0 0 44 40" shapeRendering="crispEdges">
+      <path fill="currentColor" d="M7 6h1v5H7zM5 8h5v1H5zM36 28h1v5h-1zM34 30h5v1h-5zM39 10h1v1h-1zM5 27h1v1H5zM13 33h1v1h-1z"/>
+      <path fill="var(--cream)" d="M33 5h1v3h-1zM32 6h3v1h-3zM9 30h1v3H9zM8 31h3v1H8zM15 4h1v1h-1zM30 35h1v1h-1z"/>
+      <g className="matrix-mail">
+        {[false,true].map(flip=><g key={String(flip)} transform={flip?'translate(44 0) scale(-1 1)':undefined}>
+          <path fill="var(--case)" d="M1 13h7v1h3v1h3v11H8v-2H6v-2H4v-3H2v-3H1z"/>
+          <path fill="var(--cream)" d="M2 14h6v1h3v1h2v9H9v-2H7v-2H5v-3H3v-2H2z"/>
+          <path fill="#62dad1" d="M3 17h5v1H3zM5 20h5v1H5zM7 22h4v1H7zM9 24h3v1H9z"/>
+        </g>)}
+        <rect x="11" y="13" width="22" height="16" fill="var(--case)"/>
+        <rect x="12" y="14" width="20" height="14" fill="currentColor"/>
+        <path fill="#38b9bb" d="M12 15h20v2h-3v2h-3v2h-8v-2h-3v-2h-3zM12 26h20v2H12z"/>
+        <path className="matrix-flap" fill="var(--cream)" d="M12 14h20v1h-3v2h-3v2h-3v2h-2v-2h-3v-2h-3v-2h-3z"/>
+        <g className="matrix-letter">
+          <path fill="var(--case)" d="M14 7h16v11h-3v2h-3v2h-4v-2h-3v-2h-3z"/>
+          <path fill="var(--cream)" d="M15 8h14v9h-3v2h-3v2h-2v-2h-3v-2h-3z"/>
+        </g>
+        <path className="matrix-heart" fill="#ed3279" d="M19 18h2v1h2v-1h2v1h1v3h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-3h1z"/>
+      </g>
+    </svg>
+  </div>;
+}
+
+function Instruments({ready,phone,onBack}){
+  const mark=<svg className="cab-logo" viewBox="0 0 36 22" aria-hidden="true" fill="currentColor">
+    <path d="M4 1h12v5H6v10h10v5H4v-2H1V4h3zm15 0h13v3h3v8h-4v3h2v3h2v3h-6v-3h-2v-4h-3v7h-5zm5 5v4h6V6z" fillRule="evenodd"/>
+  </svg>;
+  const waveform=<svg className="signal-bars" viewBox="0 0 88 30" fill="currentColor" aria-hidden="true">
+    {[8,16,25,13,21,29,22,13,8].map((h,i)=><rect key={i} x={i*10} y={15-h/2} width="6" height={h}/>)}
+  </svg>;
+  return <div className="cab-instruments" data-ready={ready}>
+    <div className="instrument power" aria-hidden="true">
+      <span>Power</span>
+      <div className="readout">
+        <svg viewBox="0 0 88 22" fill="currentColor">
+          {[12,44,76].map(x=><path key={x} transform={`translate(${x} 11)`}
+            d="M-11 -7H-8V-10H-3V-7H3V-10H8V-7H11V1H8V4H5V7H2V10H-2V7H-5V4H-8V1H-11Z"/>)}
+        </svg>
+      </div>
+    </div>
+    <div className="instrument piece">
+      <span>Piece</span>
+      {ready?<NavLink to="/menu" className="readout" aria-label="Menu">
+        {mark}<b><Icon name="menu"/>Menu</b>
+      </NavLink>:<div className="readout">{mark}<b>CodeRed</b></div>}
+    </div>
+    <div className="instrument signal">
+      <span>Signal</span>
+      {ready?<NavLink to="/operations" className="readout" aria-label="Announcements and help">
+        {waveform}<b>Updates</b>
+      </NavLink>:<div className="readout">{waveform}</div>}
+    </div>
+    <div className="instrument matrix">
+      <span>Matrix</span>
+      {ready?<nav className="readout" aria-label="Quick tools">
+        <NavLink to="/pass" aria-label="My event pass"><Icon name="pass"/>Pass</NavLink>
+        {phone?<NavLink to="/" end><Icon name="home"/>Home</NavLink>
+          :<NavLink to="/scan" aria-label="Scan player QR"><Icon name="scan"/>Scan</NavLink>}
+        {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
+          :<NavLink to="/campus-map" aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
+        <NavLink to="/game" aria-label="Winter Village"><Icon name="village"/>Village</NavLink>
+      </nav>:<MailMatrix/>}
+    </div>
+  </div>;
+}
+
+export function Television({children,immersive=false,program=false,ready=false,onBack}){
+  const phone=useMedia('(max-aspect-ratio: 1/1)');
+  const reduced=useMedia('(prefers-reduced-motion: reduce)');
+  const [paused,setPaused]=useState(null);
+  const stopped=paused??reduced;
+  return <div className="arc-world tv-world">
+    <div className="tv-shell" data-paused={stopped||program}>
+      <ArcadeCabinet phone={phone} program={program} paused={stopped}/>
+      <TubeFinish phone={phone}/>
+      <div className="tv-screen" data-program={program} data-immersive={immersive}>
+        {!program&&<nav className="cab-nav" aria-label="Cabinet">
+          <strong>CodeRed<span> 4.0</span></strong>
+          {ready&&<Link to="/profile"><Icon name="edit"/> Profile</Link>}
+          <button className="cab-pause" aria-label={stopped?'Play animation':'Pause animation'}
+            title={stopped?'Play animation':'Pause animation'} onClick={()=>setPaused(!stopped)}>
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+              <path d={stopped?'M3 2L14 8 3 14Z':'M3 2H7V14H3ZM9 2H13V14H9Z'}/>
+            </svg>
+          </button>
+        </nav>}
+        {children}
+      </div>
+      <Instruments ready={ready} phone={phone} onBack={onBack}/>
+    </div>
+  </div>;
+}

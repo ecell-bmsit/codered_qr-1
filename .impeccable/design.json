@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T09:03:51.247Z",
+  "title": "Design System: CodeRed participant cabinet",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary", "displayName": "Raspberry",
+        "tonalRamp": ["oklch(15% 0.1818 0.6)", "oklch(26% 0.1818 0.6)", "oklch(38% 0.1818 0.6)", "oklch(49% 0.1818 0.6)", "oklch(61% 0.1818 0.6)", "oklch(72% 0.1818 0.6)", "oklch(84% 0.1818 0.6)", "oklch(95% 0.1818 0.6)"]
+      },
+      "primary-hover": {
+        "role": "primary", "displayName": "Dark raspberry",
+        "tonalRamp": ["oklch(15% 0.161 0.29)", "oklch(26% 0.161 0.29)", "oklch(38% 0.161 0.29)", "oklch(49% 0.161 0.29)", "oklch(61% 0.161 0.29)", "oklch(72% 0.161 0.29)", "oklch(84% 0.161 0.29)", "oklch(95% 0.161 0.29)"]
+      },
+      "key": {
+        "role": "secondary", "displayName": "Violet key",
+        "tonalRamp": ["oklch(15% 0.1019 294.68)", "oklch(26% 0.1019 294.68)", "oklch(38% 0.1019 294.68)", "oklch(49% 0.1019 294.68)", "oklch(61% 0.1019 294.68)", "oklch(72% 0.1019 294.68)", "oklch(84% 0.1019 294.68)", "oklch(95% 0.1019 294.68)"]
+      },
+      "mint": {
+        "role": "secondary", "displayName": "Mint",
+        "tonalRamp": ["oklch(15% 0.1256 157.79)", "oklch(26% 0.1256 157.79)", "oklch(38% 0.1256 157.79)", "oklch(49% 0.1256 157.79)", "oklch(61% 0.1256 157.79)", "oklch(72% 0.1256 157.79)", "oklch(84% 0.1256 157.79)", "oklch(95% 0.1256 157.79)"]
+      },
+      "mint-hi": {
+        "role": "neutral", "displayName": "Pale mint",
+        "tonalRamp": ["oklch(15% 0.0585 136)", "oklch(26% 0.0585 136)", "oklch(38% 0.0585 136)", "oklch(49% 0.0585 136)", "oklch(61% 0.0585 136)", "oklch(72% 0.0585 136)", "oklch(84% 0.0585 136)", "oklch(95% 0.0585 136)"]
+      },
+      "readout": {
+        "role": "secondary", "displayName": "Readout green",
+        "tonalRamp": ["oklch(15% 0.1405 158.21)", "oklch(26% 0.1405 158.21)", "oklch(38% 0.1405 158.21)", "oklch(49% 0.1405 158.21)", "oklch(61% 0.1405 158.21)", "oklch(72% 0.1405 158.21)", "oklch(84% 0.1405 158.21)", "oklch(95% 0.1405 158.21)"]
+      },
+      "void": {
+        "role": "neutral", "displayName": "Ink",
+        "tonalRamp": ["oklch(15% 0.0608 298.84)", "oklch(26% 0.0608 298.84)", "oklch(38% 0.0608 298.84)", "oklch(49% 0.0608 298.84)", "oklch(61% 0.0608 298.84)", "oklch(72% 0.0608 298.84)", "oklch(84% 0.0608 298.84)", "oklch(95% 0.0608 298.84)"]
+      },
+      "ground": {
+        "role": "neutral", "displayName": "Plum",
+        "tonalRamp": ["oklch(15% 0.1097 308.07)", "oklch(26% 0.1097 308.07)", "oklch(38% 0.1097 308.07)", "oklch(49% 0.1097 308.07)", "oklch(61% 0.1097 308.07)", "oklch(72% 0.1097 308.07)", "oklch(84% 0.1097 308.07)", "oklch(95% 0.1097 308.07)"]
+      },
+      "cream": {
+        "role": "neutral", "displayName": "Cream",
+        "tonalRamp": ["oklch(15% 0.0338 92.26)", "oklch(26% 0.0338 92.26)", "oklch(38% 0.0338 92.26)", "oklch(49% 0.0338 92.26)", "oklch(61% 0.0338 92.26)", "oklch(72% 0.0338 92.26)", "oklch(84% 0.0338 92.26)", "oklch(95% 0.0338 92.26)"]
+      },
+      "glass": {
+        "role": "neutral", "displayName": "Glass",
+        "tonalRamp": ["oklch(15% 0.0581 139.76)", "oklch(26% 0.0581 139.76)", "oklch(38% 0.0581 139.76)", "oklch(49% 0.0581 139.76)", "oklch(61% 0.0581 139.76)", "oklch(72% 0.0581 139.76)", "oklch(84% 0.0581 139.76)", "oklch(95% 0.0581 139.76)"]
+      },
+      "field": {
+        "role": "neutral", "displayName": "Field",
+        "tonalRamp": ["oklch(15% 0.0303 125.16)", "oklch(26% 0.0303 125.16)", "oklch(38% 0.0303 125.16)", "oklch(49% 0.0303 125.16)", "oklch(61% 0.0303 125.16)", "oklch(72% 0.0303 125.16)", "oklch(84% 0.0303 125.16)", "oklch(95% 0.0303 125.16)"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Opening title", "purpose": "Player name or login step, sized to the glass." },
+      "headline": { "displayName": "Program heading", "purpose": "Title inside the CRT program." },
+      "screen-key": { "displayName": "Screen key", "purpose": "Uppercase home actions and login submission." },
+      "body": { "displayName": "Program copy", "purpose": "Reading and instructions inside tools." },
+      "label": { "displayName": "Login label", "purpose": "Left-aligned email and code prompts." },
+      "input": { "displayName": "Login value", "purpose": "Email or numeric code." },
+      "navigation": { "displayName": "Navigation", "purpose": "Toolbar and event menu actions." }
+    },
+    "shadows": [
+      { "name": "screen-key", "value": "inset 0 2px 2px #ffffff36, 0 3px 2px #200d35aa, 0 6px 9px #30113925", "purpose": "Bevel and contact shade for channel keys." },
+      { "name": "login-field", "value": "inset 0 3px 4px #234d3227", "purpose": "Recess the editable area." }
+    ],
+    "motion": [
+      { "name": "cabinet-loop", "value": "6s", "purpose": "Stepped village player, block and joystick motion. Start still for reduced motion; replace the opening scene on navigation." },
+      { "name": "village-idle", "value": ".5s steps(2)", "purpose": "Keep the raspberry scarf aligned with both village idle frames." },
+      { "name": "key-feedback", "value": "background-color .14s, transform .14s", "purpose": "Channel and toolbar transitions, removed for reduced motion." }
+    ],
+    "breakpoints": [
+      { "name": "portrait-cabinet", "value": "(max-aspect-ratio: 1/1)" },
+      { "name": "short-viewport", "value": "(max-height: 500px)" },
+      { "name": "short-glass", "value": "@container (max-height: 380px)" },
+      { "name": "compact-menu", "value": "@container (max-width: 480px)" },
+      { "name": "single-column-program", "value": "@container program (max-width: 610px)" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Login action",
+      "kind": "button",
+      "refersTo": "screen-primary",
+      "description": "The raspberry key submits the current step or opens Winter Village.",
+      "html": "<div class=\"ds-login-action\"><button type=\"button\">Send login code</button></div>",
+      "css": ".ds-login-action{container-type:inline-size;max-width:406px}.ds-login-action button{width:100%;min-height:clamp(44px,16cqh,60px);padding:7px 10px;background:#a81759;color:#fff7de;border:2px solid #211535;border-radius:5px;font:400 clamp(13px,3.6cqw,20px)/1.15 'Bowlby One','Rubik Variable',system-ui,sans-serif;text-transform:uppercase;box-shadow:inset 0 2px 2px #ffffff36,0 3px 2px #200d35aa,0 6px 9px #30113925;transition:background-color .14s,transform .14s}.ds-login-action button:hover{background:#8d104a}.ds-login-action button:focus-visible{outline:3px solid #801752;outline-offset:2px}.ds-login-action button:active{transform:translateY(2px)}@media(prefers-reduced-motion:reduce){.ds-login-action button{transition:none}}"
+    },
+    {
+      "name": "Player action",
+      "kind": "button",
+      "refersTo": "screen-secondary",
+      "description": "Second action in the home stack.",
+      "html": "<div class=\"ds-network\"><a href=\"/network\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5c1.8.9 3 2.9 3 5.5\"/></svg>Meet other players</a></div>",
+      "css": ".ds-network{container-type:inline-size;max-width:390px}.ds-network a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:clamp(44px,16cqh,60px);padding:7px 10px;background:#392662;color:#fff7de;border:2px solid #211535;border-radius:5px;font:400 clamp(13px,3.6cqw,20px)/1.15 'Bowlby One','Rubik Variable',system-ui,sans-serif;text-transform:uppercase;text-decoration:none;box-shadow:inset 0 2px 2px #ffffff36,0 3px 2px #200d35aa,0 6px 9px #30113925;transition:background-color .14s,transform .14s}.ds-network a:hover{background:#98fec4;color:#211535}.ds-network a:focus-visible{outline:3px solid #801752;outline-offset:2px}.ds-network a:active{transform:translateY(2px)}@media(prefers-reduced-motion:reduce){.ds-network a{transition:none}}"
+    },
+    {
+      "name": "Registered email",
+      "kind": "input",
+      "refersTo": "login-input",
+      "description": "One recessed field and its visible label on the glass.",
+      "html": "<div class=\"ds-login\"><label>Registered email<input type=\"email\" autocomplete=\"email\" required placeholder=\"you@college.edu\"></label></div>",
+      "css": ".ds-login{container-type:inline-size;max-width:406px}.ds-login label{display:grid;gap:4px;color:#211535;font:700 clamp(13px,3.2cqw,17px)/1.25 'Rubik Variable',system-ui,sans-serif}.ds-login input{min-width:0;padding:8px 12px;height:clamp(44px,16cqh,60px);border:2px solid #211535;border-radius:5px;color:#211535;caret-color:#4a2665;background:#f6ffe9;box-shadow:inset 0 3px 4px #234d3227;font:500 clamp(16px,3.8cqw,20px) 'Rubik Variable',system-ui,sans-serif}.ds-login input::placeholder{color:#625674}.ds-login input:focus-visible{outline:3px solid #801752;outline-offset:2px}"
+    },
+    {
+      "name": "Program toolbar",
+      "kind": "nav",
+      "refersTo": "toolbar-key",
+      "description": "Navigation stays above the program scroll area, with a dark active Menu link.",
+      "html": "<div class=\"ds-portal\"><nav aria-label=\"Portal\"><strong>CodeRed 4.0</strong><button type=\"button\">Back</button><a href=\"/\">Home</a><a href=\"/menu\" aria-current=\"page\">Menu</a></nav></div>",
+      "css": ".ds-portal{container-type:inline-size;background:#ddfbd6}.ds-portal nav{display:flex;align-items:center;gap:4px;padding:0 2% 4px;border-bottom:2px solid #377d6559}.ds-portal strong{margin-right:auto;text-transform:uppercase;color:#84154c;font:400 clamp(12px,3.35cqw,20px) 'Bowlby One','Rubik Variable',system-ui,sans-serif}.ds-portal :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;background:transparent;color:#211535;border:none;border-radius:5px;font:700 clamp(14px,3cqw,17px) 'Rubik Variable',system-ui,sans-serif;text-decoration:none}.ds-portal [aria-current]{background:#211535;color:#e4ffd8}.ds-portal :is(button,a):hover{background:#98fec4;color:#211535}.ds-portal :focus-visible{outline:3px solid #801752;outline-offset:-3px}@container(max-width:480px){.ds-portal nav{gap:0}.ds-portal :is(button,a){padding:0 6px}}"
+    },
+    {
+      "name": "Rank",
+      "kind": "chip",
+      "refersTo": "rank",
+      "description": "Compact read-only placement in a standings row.",
+      "html": "<span class=\"ds-rank\">1</span>",
+      "css": ".ds-rank{display:inline-block;padding:5px 8px;border-radius:4px;background:#211535;color:#e4ffd8;text-align:center;font:400 13px/1.48 'Bowlby One','Rubik Variable',system-ui,sans-serif;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Program glass",
+      "kind": "custom",
+      "refersTo": "program-screen",
+      "description": "The retained bezel and grid behind program content.",
+      "html": "<div class=\"ds-glass\"><div class=\"ds-program\"><h1>Schedule &amp; Seating</h1></div></div>",
+      "css": ".ds-glass{container-type:inline-size;background:radial-gradient(ellipse,#edffe6,#d4ffcd 63%,#9eefad);color:#211535}.ds-program{container-type:inline-size;padding:clamp(12px,3cqw,24px)}.ds-program h1{margin:0;text-transform:uppercase;text-wrap:balance;font:400 clamp(22px,5cqi,34px)/1.2 'Bowlby One','Rubik Variable',system-ui,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "One cabinet, changing programs",
+    "overview": "The participant stays at one arcade cabinet. Code draws the angular purple and fuchsia paint, blue instruments, curved mint glass, joystick and keys. All live information and controls sit inside the glass. The instruments and deck are decorative.\n\nThe cabinet stays in place. Opening Menu or any participant tool replaces the character and blocks inside the same curved glass. Only the content below navigation scrolls. Staff screens and the winter timer artwork have separate rules.",
+    "keyCharacteristics": [
+      "Two native compositions with controls aligned to the artwork.",
+      "Bowlby One for cabinet lettering and Rubik for working text.",
+      "Tactile keys on a single scrollable screen."
+    ],
+    "rules": [
+      { "name": "The Single Glass Rule", "body": "Give depth to the bezel, keys and recessed fields. Keep program lists on the glass with thin rules between rows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do align live controls to the matching landscape or portrait artwork.",
+      "Do keep actions and recovery messages available when the glass gets short."
+    ],
+    "donts": [
+      "Don't crop the landscape cabinet to manufacture a phone layout.",
+      "Don't bake participant data or the local clock into the artwork."
+    ]
+  }
+}
