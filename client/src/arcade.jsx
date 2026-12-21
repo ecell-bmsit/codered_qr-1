@@ -1,6 +1,7 @@
 import {Link,NavLink} from 'react-router-dom';
 
 const ICONS={
+  gamepad:<><path d="M8 6h8q4 0 5 5l1 6q0 4-4 2l-4-4h-4l-4 4q-4 2-4-2l1-6q1-5 5-5Z"/><path d="M6 11h4m-2-2v4m7-1h1m1-2h1"/></>,
   wifi:<><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></>,
   mail:<><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></>,
   pass:<><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16q3-5 6 0M14 10h5m-5 4h3"/></>,

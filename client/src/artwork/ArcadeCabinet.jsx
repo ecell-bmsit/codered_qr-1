@@ -121,6 +121,14 @@ function Glass({phone,program,paused}){
   </g>;
 }
 
+// A close-up of the same glass leaves the full viewport available for touch play.
+export function CabinetGlass(){
+  return <svg className="gc-glass" aria-hidden="true" viewBox="274 49 453 410" preserveAspectRatio="none">
+    <Paint/>
+    <Glass program paused/>
+  </svg>;
+}
+
 export const ArcadeCabinet=memo(function ArcadeCabinet({phone,program,paused}){
   const width=phone?576:1024, height=phone?866:500;
   return <svg className="cab-drawing" aria-hidden="true" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">

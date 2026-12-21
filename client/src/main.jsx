@@ -29,6 +29,7 @@ function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loa
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
 function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
 function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
+const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
 function App(){return <PortalTV>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
@@ -60,6 +61,7 @@ function App(){return <PortalTV>
   <Route path="/timer/control" element={<StaffGuard><WinterControl/></StaffGuard>}/>
   <Route path="/timer" element={<Guard><WinterTimer/></Guard>}/>
   <Route path="/winter-challenges" element={<ParticipantGuard><WinterChallenges/></ParticipantGuard>}/>
+  <Route path="/games/:id?" element={<ParticipantGuard><React.Suspense fallback={<Loading/>}><GamingCorner/></React.Suspense></ParticipantGuard>}/>
   <Route path="/game" element={<ParticipantGuard><WinterVillageGame/></ParticipantGuard>}/>
   <Route path="/campus-map" element={<ParticipantGuard><Arcade><CampusMap/></Arcade></ParticipantGuard>}/>
   <Route path="/scan" element={<ParticipantGuard><Arcade><QrScanner/></Arcade></ParticipantGuard>}/>

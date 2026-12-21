@@ -8,7 +8,7 @@ import './tv-pages.css';
 import './channels.css';
 
 const routePath=location=>location.pathname.replace(/\/+$/,'').toLowerCase()||'/';
-const fullViewport=path=>path==='/game'||path==='/timer';
+const fullViewport=path=>path.startsWith('/games/')||path==='/game'||path==='/timer';
 const powerOff=[
   {transform:'scale(1)',opacity:1,easing:'cubic-bezier(.6,0,.9,.55)'},
   {transform:'scale(1,.005)',opacity:1,offset:.54,easing:'ease-in'},
