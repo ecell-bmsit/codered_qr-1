@@ -32,9 +32,9 @@ export function WinterVillageGame(){
         <summary><Icon name="menu"/> Menu</summary>
         <div>
           <Link to="/">Portal home</Link>
-          <Link to="/timer">Timer & standings</Link>
+          <Link to="/timer">Event timer</Link>
           <Link to="/winter-challenges">Winter challenges</Link>
-          <Link to="/quests">Quests</Link>
+          <Link to="/leaderboard">Winter leaderboard</Link>
         </div>
       </details>
     </nav>

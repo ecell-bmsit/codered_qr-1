@@ -64,9 +64,8 @@ const menuSections=[
   {title:'Player tools',tools:[
     {to:'/scan',label:'Scan player QR',icon:'scan'},
     {to:'/winter-challenges',label:'Winter challenges',icon:'flag'},
-    {to:'/quests',label:'Quests',icon:'village'},
-    {to:'/timer',label:'Timer & standings',icon:'timer'},
-    {to:'/leaderboard',label:'Team leaderboard',icon:'trophy'}
+    {to:'/timer',label:'Event timer',icon:'timer'},
+    {to:'/leaderboard',label:'Winter leaderboard',icon:'trophy'}
   ]}
 ];
 
@@ -113,7 +112,7 @@ function ReadyParticipantDashboard({user}){
         </dl>
         {seatFailed&&<p className="arc-note arc-note-warn" role="alert">Seating details could not load. <button type="button" className="arc-retry" onClick={eventState.retry}>Try again</button></p>}
         <nav aria-label="Player actions">
-          <Link className="village" to="/game"><Icon name="village"/> Winter Village tasks</Link>
+          <Link className="village" to="/game"><Icon name="village"/> Winter Village challenges</Link>
           <Link className="networking" to="/network"><Icon name="people"/> Meet other players</Link>
         </nav>
         {networkState.status==='ready'&&<p>{count(stats?.connectionsMade)} connections · {count(stats?.profileViews)} profile views</p>}

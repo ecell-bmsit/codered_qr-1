@@ -145,24 +145,6 @@
 .tv-world .tv-content .winter-task form{display:grid;gap:8px;margin:0}
 .tv-world .tv-content .winter-task textarea{min-height:64px;margin:4px 0 0;resize:none}
 
-/* Quests */
-.tv-world .tv-content .quest-world.program-fit{width:min(100%,960px)}
-.tv-world .tv-content .quest-list:not([hidden]),
-.tv-world .tv-content .quest-step{display:flex;flex-direction:column;flex:1;min-height:0}
-.tv-world .tv-content .quest-list header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
-.tv-world .tv-content .quest-list h1{margin:0;font-size:clamp(18px,4.6cqi,30px)}
-.tv-world .tv-content .quest-route{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}
-.tv-world .tv-content .quest-route-list{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
-.tv-world .tv-content .quest-route-list > button[class]{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;background:var(--crt-field);color:var(--void)}
-.tv-world .tv-content .quest-route-list > button.complete[class]{background:var(--mint)}
-.tv-world .tv-content .quest-route-list > button.pending[class]{background:#ffefac}
-.tv-world .tv-content .quest-route-list > button.current[class]{background:var(--void);color:var(--mint-hi)}
-.tv-world .tv-content .quest-route-list > button[class]:enabled:hover{background:var(--ground);color:var(--crt-field)}
-.tv-world .tv-content .quest-route-list > button span{display:grid}
-.tv-world .tv-content .quest-route-list > button small{color:inherit;opacity:.85}
-.tv-world .tv-content .quest-step{gap:8px}
-.tv-world .tv-content .quest-step p{margin:0}
-
 .tv-world .tv-content .winter-task > p{margin:6px 0}
 .tv-world .tv-content .winter-task form{flex:1;min-height:0;grid-template-rows:minmax(84px,1fr) auto}
 .tv-world .tv-content .winter-proof-field{display:flex;flex-direction:column;min-height:0}

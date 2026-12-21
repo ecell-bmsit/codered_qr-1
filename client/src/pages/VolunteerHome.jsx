@@ -47,7 +47,7 @@ export function VolunteerHome({user,logout}){
   async function load(){
     const [resources,proofs,help,station]=await Promise.allSettled([
       api('/api/operations/resources'),
-      api('/api/quests/submissions?status=pending'),
+      api('/api/winter/review'),
       api('/api/operations/help'),
       api('/api/badges/station')
     ]);
@@ -108,7 +108,7 @@ export function VolunteerHome({user,logout}){
     {desk.status==='error'&&<p className="error" role="alert">The desk could not load. <button type="button" className="secondary compact" onClick={()=>load()}>Try again</button></p>}
 
     <section className="volunteer-status" aria-label="Desk status">
-      <Link to="/volunteer/quests" className={desk.proofs.length?'is-hot':''}>
+      <Link to="/timer/control#review" className={desk.proofs.length?'is-hot':''}>
         <strong>{loading||desk.errors.proofs?'—':desk.proofs.length}</strong>
         <span>Proofs waiting</span>
       </Link>
@@ -143,16 +143,16 @@ export function VolunteerHome({user,logout}){
         <section className="panel" aria-labelledby="proofs-heading">
           <div className="volunteer-section-head">
             <h2 id="proofs-heading">Proofs waiting</h2>
-            <Link to="/volunteer/quests">Review</Link>
+            <Link to="/timer/control#review">Review</Link>
           </div>
           {desk.errors.proofs&&<p className="error" role="alert">{desk.errors.proofs}</p>}
           {loading?<p className="inv-status" aria-busy="true">Loading proofs…</p>
             :!desk.proofs.length?<p className="inv-status">No proofs waiting.</p>
             :<ul className="volunteer-queue">
               {desk.proofs.slice(0,5).map(item=><li key={item.id}>
-                <Link to="/volunteer/quests">
-                  <strong>{item.tasks?.title||'Quest proof'}</strong>
-                  <span>{item.participant?.name||'Participant'} · Team {item.team_id||'—'}</span>
+                <Link to="/timer/control#review">
+                  <strong>{item.tasks?.title||'Challenge proof'}</strong>
+                  <span>{item.participants?.name||'Participant'} {item.participants?.participant_id}</span>
                   <time dateTime={item.created_at}>{when(item.created_at)}</time>
                 </Link>
               </li>)}
@@ -213,7 +213,7 @@ export function VolunteerHome({user,logout}){
 
     <nav className="volunteer-jobs-nav" aria-label="Volunteer jobs">
       <Link to="/volunteer/badges">Badge writing</Link>
-      <Link to="/volunteer/quests">Quest review</Link>
+      <Link to="/timer/control#review">Challenge review</Link>
       <Link to="/staff/resources">Resource tracking</Link>
       <Link to="/operations">Radio and help</Link>
     </nav>

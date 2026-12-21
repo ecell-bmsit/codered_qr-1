@@ -31,7 +31,7 @@ router.get('/',async(req,res,next)=>{try{
 router.post('/submit',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const proof=String(req.body.proof||'').trim();if(!TASK_IDS.includes(req.body.taskId)||!proof||proof.length>2000)return res.status(400).json({message:'Choose a challenge and add proof (up to 2,000 characters).'});
  if(req.body.taskId===bugHunt.id){
    // Register the fourth task once for existing installations. Preserve organizer edits
-   // and keep it out of the separate team quest list.
+   // and leave the shared task catalog unchanged on later submissions.
    const seed=await db.from('tasks').upsert({...bugHunt,proof_type:'text',requires_proof:true,is_active:false},
      {onConflict:'id',ignoreDuplicates:true});
    if(seed.error)throw seed.error;

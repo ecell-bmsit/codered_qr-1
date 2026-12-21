@@ -68,7 +68,7 @@
     border-top: 0;
   }
   & :is(.connection:hover, .leaderboard li.is-you) { background: var(--mint) }
-  & :is(.badge, .mini-avatar, .avatar, .quest-score, .rank) {
+  & :is(.badge, .mini-avatar, .avatar, .rank) {
     background: var(--void);
     color: var(--mint-hi);
     border: 0;
@@ -76,7 +76,7 @@
     box-shadow: none;
     font-family: var(--display);
   }
-  & :is(.badge, .rank, .quest-score) { padding: 5px 8px; font-size: 13px; text-align: center }
+  & :is(.badge, .rank) { padding: 5px 8px; font-size: 13px; text-align: center }
   & :is(.mini-avatar, .avatar) { flex-shrink: 0 }
   & :is(.notice, .error, .review-message, [role="status"]:not(:empty)) {
     background: #ffffff70;
@@ -131,7 +131,7 @@
 .tv-content :is(.shell > a, .shell > header a, .center > .panel > a)[href="/"] {
   display: none;
 }
-.tv-content :is(.stats, .leaderboard, .schedule-day, .quest-score) { font-variant-numeric: tabular-nums }
+.tv-content :is(.stats, .leaderboard, .schedule-day) { font-variant-numeric: tabular-nums }
 .tv-content .shell .stats div {
   display: flex;
   align-items: baseline;
@@ -152,27 +152,13 @@
 .tv-content .winter-challenges > section { border-top: 1px solid var(--crt-rule); padding: 18px 0 0 }
 .tv-content .winter-challenges section > div { gap: 6px }
 
-.tv-content .quest-list header {display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.tv-content .quest-list .quest-score {padding:8px;flex:none;font-size:13px}
-.tv-content .quest-list .quest-score strong {font-size:16px}
-.tv-content .quest-world .quest-route { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)) }
-.tv-content .quest-world .quest-route > button { background: var(--crt-field); color: var(--void) }
-.tv-content .quest-world .quest-route > button.complete { background: var(--mint) }
-.tv-content .quest-world .quest-route > button.pending { background: #ffefac }
-.tv-content .quest-route button:hover small { color: inherit }
-.tv-content .quest-world .quest-step { display:grid;gap:12px }
-.tv-content .quest-step .proof-drop { background: var(--crt-field); border: 2px dashed var(--ground); padding:12px }
-.tv-content .quest-step form { margin:0 }
 
 @container program (max-width: 610px) {
-  .tv-content .quest-list header {display:block}
-  .tv-content :is(.connection-grid, .grid, .quest-route) { grid-template-columns: minmax(0, 1fr) }
+  .tv-content :is(.connection-grid, .grid) { grid-template-columns: minmax(0, 1fr) }
   .tv-content .shell .leaderboard li { grid-template-columns: 48px 1fr; gap: 4px 10px }
   .tv-content .leaderboard li > span:last-child { grid-column: 2; text-align: left }
   .tv-content .schedule-day li { grid-template-columns: 76px 1fr; gap: 8px }
   .tv-content .shell .resource-actions { display: grid; grid-template-columns: 1fr }
-  .tv-content .shell .quest-score { display: flex; gap: 12px; align-items: center }
-  .tv-content .shell .quest-score strong { font-size: 16px }
 }
 @container (max-width: 610px) {
   .tv-content .shell .stats { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px }

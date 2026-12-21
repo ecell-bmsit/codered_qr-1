@@ -86,7 +86,7 @@ export function AdminHome({user,logout}){
       api('/api/admin/roster'),
       api('/api/admin/repositories'),
       api('/api/admin/staff'),
-      api('/api/quests/submissions?status=pending'),
+      api('/api/winter/review'),
       api('/api/operations/help'),
       api('/api/winter')
     ]);
@@ -300,16 +300,16 @@ export function AdminHome({user,logout}){
       <section className="panel admin-section" id="proofs" aria-labelledby="proofs-heading">
         <div className="volunteer-section-head">
           <h2 id="proofs-heading">Proofs waiting</h2>
-          <Link to="/volunteer/quests">Review</Link>
+          <Link to="/timer/control#review">Review</Link>
         </div>
         {desk.errors.proofs&&<p className="error" role="alert">{desk.errors.proofs}</p>}
         {loading?<p className="inv-status" aria-busy="true">Loading proofs…</p>
           :!desk.proofs.length?<p className="inv-status">No proofs waiting.</p>
           :<ul className="volunteer-queue">
             {desk.proofs.slice(0,5).map(item=><li key={item.id}>
-              <Link to="/volunteer/quests">
-                <strong>{item.tasks?.title||'Quest proof'}</strong>
-                <span>{item.participant?.name||'Participant'} · Team {item.team_id||'—'}</span>
+              <Link to="/timer/control#review">
+                <strong>{item.tasks?.title||'Challenge proof'}</strong>
+                <span>{item.participants?.name||'Participant'} {item.participants?.participant_id}</span>
                 <time dateTime={item.created_at}>{when(item.created_at)}</time>
               </Link>
             </li>)}
@@ -380,7 +380,7 @@ export function AdminHome({user,logout}){
 
     <nav className="volunteer-jobs-nav" aria-label="Admin jobs">
       <Link to="/admin/participants">Roster</Link>
-      <Link to="/volunteer/quests">Quest review</Link>
+      <Link to="/timer/control#review">Challenge review</Link>
       <Link to="/volunteer/badges">Badge writing</Link>
       <Link to="/admin/tags">Issued tags</Link>
       <Link to="/admin/staff">Staff accounts</Link>

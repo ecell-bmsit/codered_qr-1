@@ -119,16 +119,18 @@ test('networking statistics require authentication',async()=>{
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
 
-test('quest submissions and review queues require authentication',async()=>{
+test('winter review requires authentication and retired quest endpoints return 404',async()=>{
   const server=createApp().listen(0);
   try{
     const {port}=server.address();
-    const [quests,reviews]=await Promise.all([
+    const [quests,reviews,winterReview]=await Promise.all([
       fetch(`http://127.0.0.1:${port}/api/quests`),
       fetch(`http://127.0.0.1:${port}/api/quests/submissions`),
+      fetch(`http://127.0.0.1:${port}/api/winter/review`),
     ]);
-    assert.equal(quests.status,401);
-    assert.equal(reviews.status,401);
+    assert.equal(winterReview.status,401);
+    assert.equal(quests.status,404);
+    assert.equal(reviews.status,404);
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
 
@@ -162,7 +164,7 @@ test('repository writes stay locked until explicitly enabled',async()=>{
 
 test('participant event and leaderboard endpoints require authentication',async()=>{
   const server=createApp().listen(0);
-  try{const {port}=server.address();const [event,leaderboard]=await Promise.all([fetch(`http://127.0.0.1:${port}/api/participants/event`),fetch(`http://127.0.0.1:${port}/api/participants/leaderboard`)]);assert.equal(event.status,401);assert.equal(leaderboard.status,401);}
+  try{const {port}=server.address();const [event,leaderboard]=await Promise.all([fetch(`http://127.0.0.1:${port}/api/participants/event`),fetch(`http://127.0.0.1:${port}/api/winter`)]);assert.equal(event.status,401);assert.equal(leaderboard.status,401);}
   finally{await new Promise(resolve=>server.close(resolve));}
 });
 

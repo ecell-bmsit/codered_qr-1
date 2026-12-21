@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useLocation} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
 import '../winter.css';
@@ -10,6 +10,10 @@ const when=iso=>new Date(iso).toLocaleString([], {weekday:'short',hour:'2-digit'
 
 export function WinterControl(){
  const {user}=useAuth();
+ const {hash}=useLocation();
+ useEffect(()=>{
+  if(hash==='#review')document.getElementById('review')?.focus();
+ },[hash]);
  const [data,setData]=useState(null),[error,setError]=useState(''),[now,setNow]=useState(Date.now()),[offset,setOffset]=useState(0);
  const [busy,setBusy]=useState(false),[review,setReview]=useState([]),[award,setAward]=useState(null),[confirmStart,setConfirmStart]=useState(false);
  const seen=useRef(null);
@@ -66,8 +70,8 @@ export function WinterControl(){
      {data&&final&&<p className="winter-ctl-hint">Results are locked. Organizers can arrange merch collection.</p>}
      {data&&!isAdmin&&!started&&<p className="winter-ctl-hint">An administrator starts the countdown. You can review proofs below once it is running.</p>}
     </section>
-    <section className="winter-ctl-panel" aria-labelledby="winter-ctl-review">
-     <h2 id="winter-ctl-review">Proofs to review{review.length>0&&` / ${review.length} pending`}</h2>
+    <section id="review" tabIndex={-1} className="winter-ctl-panel" aria-labelledby="winter-ctl-review">
+     <h2 id="winter-ctl-review">Winter challenge proofs{review.length>0&&` / ${review.length} pending`}</h2>
      {review.length===0&&<p className="winter-ctl-hint">{data?'Nothing waiting. New proofs appear here within 5 seconds of being submitted.':'Loading…'}</p>}
      {review.map(s=><form key={s.id} className="winter-review" onSubmit={e=>{e.preventDefault();action(e.nativeEvent.submitter.value,s.id,new FormData(e.currentTarget).get('note'));}}>
       <h3>{s.participants?.name} / {s.tasks?.title} / {s.tasks?.points} points</h3>

@@ -17,7 +17,7 @@ export function WinterChallenges(){
   return <main className="winter-challenges program-fit">
     <header>
       <div><h1>{house?'House '+house:'Winter challenges'}</h1><p>Each challenge earns individual points after volunteer approval.</p></div>
-      <nav className="winter-links"><Link to="/game" replace={!!house}>Winter Village</Link><Link to="/timer">Standings</Link></nav>
+      <nav className="winter-links"><Link to="/game" replace={!!house}>Winter Village</Link><Link to="/leaderboard">Standings</Link></nav>
     </header>
     {message&&<p role="status">{message}</p>}
     {!data&&!message&&<p role="status">Loading challenges…</p>}
