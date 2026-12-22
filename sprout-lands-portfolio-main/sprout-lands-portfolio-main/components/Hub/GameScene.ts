@@ -1,5 +1,6 @@
+import {desertTerrain} from './desertTerrain';
 import {citadelTerrain} from './citadelTerrain';
-import {alternate,theme,palette,playerSheet,villageDecor,ground,landmark,fortress,atmosphere,scatter} from './villageThemes';
+import {alternate,theme,palette,playerSheet,villageDecor,landmark,fortress,atmosphere,scatter} from './villageThemes';
 import Phaser from 'phaser';
 import { winterTexture, fir, garland, snowfall, townSign } from './winter';
 import { VILLAGE_ASSETS } from './villageAssets';
@@ -180,13 +181,14 @@ export class GameScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- dünya
   private buildGround() {
-    if(theme==='doom'){
-      citadelTerrain(this);
+    if(alternate){
+      if(theme==='doom')citadelTerrain(this);
+      else desertTerrain(this);
       return;
     }
     // Su: tüm dünyayı kaplayan, 4 kareli animasyonlu karo deseni
     const water = this.add.tileSprite(0, 0, WORLD_W / S, WORLD_H / S, 'water', 0).setOrigin(0).setScale(S).setDepth(-20);
-    water.setTint(alternate ? palette.water : 0x183478);
+    water.setTint(0x183478);
     let frame = 0;
     this.time.addEvent({ delay: 280, loop: true, callback: () => water.setFrame((frame = (frame + 1) % 4)) });
 
@@ -197,7 +199,7 @@ export class GameScene extends Phaser.Scene {
       ['hills', 'tiles-hills', WORLD.hills, -10],
     ];
     for (const [name, key, data, depth] of layers) {
-      const ts = map.addTilesetImage(name, alternate ? ground(this,key) : winterTexture(this,key), 16, 16, 0, 0)!;
+      const ts = map.addTilesetImage(name, winterTexture(this,key), 16, 16, 0, 0)!;
       const layer = map.createBlankLayer(name, ts)!.setScale(S).setDepth(depth);
       for (let i = 0; i < data.length; i++) {
         if (data[i] >= 0) layer.putTileAt(data[i], i % WORLD.width, Math.floor(i / WORLD.width));
@@ -208,7 +210,7 @@ export class GameScene extends Phaser.Scene {
   private buildObjects() {
     let trees = 0;
     for (const o of WORLD.objects) {
-      if(theme==='doom'&&(o.f==='bridge_h'||o.f.startsWith('lily')||o.f.includes('rock_water')))continue;
+      if(alternate&&(o.f==='bridge_h'||o.f.startsWith('lily')||o.f.includes('rock_water')))continue;
       if (portal && o.f === 'chicken_house') {
         const y = o.y - this.textures.getFrame('village', o.f).height * S;
         this.taskSign(o.x, y - (alternate ? 22 : 12), '4 BUG HUNT', o.y + (alternate ? 1 : 0));

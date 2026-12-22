@@ -7,8 +7,8 @@ export const theme = selected === 'dune' || selected === 'doom' ? selected : 'de
 export const alternate = theme !== 'default';
 const desert = theme === 'dune';
 export const palette = desert
-  ? {dark:0x452417,shade:0x914724,mid:0xca7640,light:0xffc578,glow:0x92f9fc,water:0x76b6a8}
-  : {dark:0x101327,shade:0x26314a,mid:0x526179,light:0xaab9bd,glow:0x6affbd,water:0x29645f};
+  ? {dark:0x452417,shade:0x914724,mid:0xca7640,light:0xffc578,glow:0x92f9fc}
+  : {dark:0x101327,shade:0x26314a,mid:0x526179,light:0xaab9bd,glow:0x6affbd};
 const {dark,shade,mid,light,glow}=palette;
 const hex=(color:number)=>'#'+color.toString(16).padStart(6,'0');
 
@@ -78,26 +78,6 @@ export function playerSheet(){
   return c.toDataURL();
 }
 
-export function ground(scene:Phaser.Scene,key:string){
-  const id=theme+'-'+key;
-  if(scene.textures.exists(id))return id;
-  const src=scene.textures.get(key).getSourceImage() as HTMLImageElement;
-  const tex=scene.textures.createCanvas(id,src.width,src.height)!;
-  const ctx=tex.context;
-  ctx.drawImage(src,0,0);
-  const image=ctx.getImageData(0,0,src.width,src.height),d=image.data;
-  const road=key==='tiles-dirt',cliff=key==='tiles-hills';
-  const base=desert?(road?[198,113,57]:cliff?[151,77,44]:[242,182,103])
-    :(road?[65,99,101]:cliff?[33,38,63]:[53,61,85]);
-  for(let i=0;i<d.length;i+=4){
-    const l=(d[i]+2*d[i+1]+d[i+2])/4;
-    const delta=(l-165)*(cliff ? .75 : .44);
-    for(let j=0;j<3;j++)d[i+j]=base[j]+delta;
-  }
-  ctx.putImageData(image,0,0);tex.refresh();
-  return id;
-}
-
 export function landmark(scene:Phaser.Scene,x:number,y:number,h:number,index:number){
   const g=scene.add.graphics().setPosition(x,y).setScale(h/56).setDepth(y);
   const r=(x:number,y:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(x,y,w,h);
@@ -111,6 +91,16 @@ export function landmark(scene:Phaser.Scene,x:number,y:number,h:number,index:num
       const a=Math.round(k*i*.45),b=Math.round(i*i*.11-2*i+Math.abs(k)*i*.18);
       r(a,-33+b,4,5,0x334b3c);r(a,-34+b,3,3,0x73935b);
     }
+  }else if(desert&&index%3===1){
+    // Windcatcher with a copper frame and a woven sail.
+    r(-10,-5,20,6,dark);r(-9,-6,16,5,shade);r(-9,-6,13,2,light);
+    r(-5,-38,10,32,dark);r(-4,-37,6,31,mid);r(-4,-37,2,30,light);
+    for(let i=9;i<28;i+=4)r(-2,-i,5,2,shade);
+    r(-2,-54,2,18,dark);r(-12,-44,24,2,dark);
+    g.fillStyle(0x173f47).fillTriangle(-10,-42,10,-42,-4,-22);
+    g.fillStyle(0x408784).fillTriangle(-10,-42,-2,-42,-4,-24);
+    r(-11,-42,22,2,light);r(-4,-36,4,4,light);r(-3,-35,2,2,glow);
+    g.fillStyle(0xa53921).fillTriangle(0,-54,15,-50,0,-48);
   }else if(desert){
     for(const [a,b,w] of [[-14,24,11],[4,30,10],[-8,45,14]]){
       for(let i=0;i<b;i++){
@@ -353,29 +343,18 @@ function standard(scene:Phaser.Scene,x:number,y:number){
 }
 
 export function atmosphere(scene:Phaser.Scene,w:number,h:number){
-  const detail=scene.add.graphics().setDepth(-8);
-  // Long low dune crests or inset conduits beneath the walkable plaza.
-  for(let i=0;i<35;i++){
-    const a=(i*223)%w,b=(i*479)%h;
-    if(desert){
-      for(let j=0;j<50;j++){
-        const rise=Math.round(14*Math.sin(Math.PI*j/50));
-        detail.fillStyle(0x994920,.1).fillRect(a+j*3,b-rise,3,rise);
-        detail.fillStyle(light,.55).fillRect(a+j*3,b-rise,3,2);
-      }
-    }else{
+  if(!desert){
+    const detail=scene.add.graphics().setDepth(-8);
+    for(let i=0;i<35;i++){
+      const a=(i*223)%w,b=(i*479)%h;
       detail.lineStyle(2,glow,.12).beginPath().moveTo(a,b).lineTo(a+38,b).lineTo(a+56,b+18).lineTo(a+88,b+18).strokePath();
       detail.fillStyle(glow,.22).fillRect(a-3,b-3,6,6);
     }
-  }
-  for(let i=0;i<290;i++){
-    const x=i*313%w,y=i*157%h;
-    if(desert){
-      for(let j=0;j<6;j++)detail.fillStyle(0xffda8b,.33).fillRect(x+j*6,y+Math.round(4*Math.sin(j*.6+i)),7,2);
-    }else{
+    for(let i=0;i<290;i++){
+      const x=i*313%w,y=i*157%h;
       detail.fillStyle(glow,.13).fillRect(x,y,10,2).fillRect(x+9,y-6,2,8);
     }
-  }
+   }
   const dust=scene.add.graphics().setDepth(95000);
   const draw=(time:number)=>{
     dust.clear();
