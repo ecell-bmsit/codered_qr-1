@@ -1,5 +1,3 @@
-const db=require('./db');
-
 function slugPart(value){
   return String(value||'')
     .normalize('NFKD')
@@ -22,6 +20,7 @@ async function ensureHandle(participant,select='*'){
   if(!participant)return participant;
   const username=handleFromName(participant.name);
   if(!username||participant.username===username)return participant;
+  const db=require('./db');
   const updated=await db.from('participants').update({username}).eq('id',participant.id).select(select).maybeSingle();
   if(updated.error){
     if(updated.error.code==='23505')return participant;

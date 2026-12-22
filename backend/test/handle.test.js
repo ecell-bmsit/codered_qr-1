@@ -1,5 +1,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+process.env.SUPABASE_URL ||= 'https://example.supabase.co';
+process.env.SUPABASE_SERVICE_ROLE_KEY ||= 'test-service-role-key';
+process.env.JWT_SECRET ||= 'test-jwt-secret-that-is-long-enough-for-tests';
 const {handleFromName}=require('../src/handle');
 
 test('handles are first_middle_last from the participant name',()=>{
