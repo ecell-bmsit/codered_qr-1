@@ -15,6 +15,7 @@ import {QrScanner} from './pages/QrScanner';
 import {PortalGuide,Welcome} from './pages/PortalGuide';
 import {ParticipantRoster} from './pages/ParticipantRoster';
 import {CampusMap} from './pages/CampusMap';
+import {Seating} from './pages/Seating';
 import {WinterControl} from './pages/WinterTimer';
 import {WinterTimer} from './pages/WinterDisplay';
 import {WinterChallenges} from './pages/WinterChallenges';
@@ -68,6 +69,8 @@ function App(){return <PortalTV>
   <Route path="/games/:id?" element={<ParticipantGuard><React.Suspense fallback={<Loading/>}><GamingCorner/></React.Suspense></ParticipantGuard>}/>
   <Route path="/game" element={<ParticipantGuard><WinterVillageGame/></ParticipantGuard>}/>
   <Route path="/campus-map" element={<ParticipantGuard><Arcade><CampusMap/></Arcade></ParticipantGuard>}/>
+  <Route path="/demo/seating" element={<Seating/>}/>
+  <Route path="/seating" element={<Navigate to="/demo/seating" replace/>}/>
   <Route path="/scan" element={<ParticipantGuard><Arcade><QrScanner/></Arcade></ParticipantGuard>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
 </PortalTV>}
