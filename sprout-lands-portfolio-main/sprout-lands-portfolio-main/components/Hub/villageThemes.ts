@@ -119,6 +119,32 @@ export function landmark(scene:Phaser.Scene,x:number,y:number,h:number,index:num
       }
       r(a+3,-b,6,2,light);
     }
+  }else if(index%3===1){
+    // Ruined arch with a suspended keystone.
+    for(const a of [-13,6]){
+      const top=a<0?40:33;
+      r(a-1,-top,10,top,dark);r(a,-top,6,top-2,shade);
+      r(a,-top,2,top-2,mid);
+      for(const b of [-5,-12,-top]){r(a-2,b,12,3,mid);r(a-2,b,12,1,light);}
+      r(a+3,-26,1,10,glow);
+    }
+    for(let i=0;i<5;i++){
+      r(-13+i*2,-40-i,8,4,mid);r(6-i,-34-i*2,6,4,shade);
+    }
+    g.fillStyle(glow).fillTriangle(-3,-32,3,-32,0,-23);
+    g.fillStyle(0x159981).fillTriangle(-3,-32,3,-32,0,-36);
+    for(let j=1;j<=3;j++)g.fillStyle(glow,.055).fillCircle(0,-30,j*4);
+    r(-5,-4,11,4,shade);r(-3,-6,5,3,mid);
+  }else if(index%3===2){
+    // Wind-bent, dark cypress trees break up the skyline.
+    r(-3,-16,6,16,dark);r(-2,-14,1,13,mid);
+    for(let i=0;i<5;i++){
+      const half=16-i*3,base=-9-i*7,lean=i-2;
+      g.fillStyle(0x0d1b2b).fillTriangle(lean-half,base,lean+half,base-3,lean+3,base-18);
+      g.fillStyle(0x175151).fillTriangle(lean-half,base-3,lean+2,base-7,lean+3,base-18);
+      g.fillStyle(0x3a8977).fillTriangle(lean-half,base-3,lean-half+5,base-6,lean+3,base-18);
+      r(lean+2,-14-i*7,1,2,glow);
+    }
   }else{
     for(const [a,b] of [[-12,25],[10,31],[0,51]]){
       for(let i=0;i<b;i++){
@@ -180,6 +206,27 @@ export function fortress(scene:Phaser.Scene,x:number,y:number,width:number,heigh
     }
     if(!desert){
       for(let i=0;i<4;i++)g.fillStyle(glow,.06).fillCircle(0,-top+3,6+3*i);
+    }
+  }
+  if(!desert){
+    // Cut-stone buttresses, recessed slits and metal door surrounds.
+    for(const side of [-1,1]){
+      const a=side*(w-10);
+      for(const dy of [4,17,29]){
+        r(a-8,-dy,16,3,dark);r(a-8,-dy,16,1,0x958560);
+      }
+      if(n===4)continue;
+      const inner=side*17;
+      r(inner-2,-27,5,27,dark);
+      r(inner-2,-28,2,27,mid);
+      r(inner-3,-5,8,4,shade);
+      r(inner-3,-5,8,1,0xa59570);
+      r(inner-2,-24,1,13,0x31c497);
+      for(let j=0;j<3;j++){
+        const a=side*(22+j*5);
+        r(a,-15,2,8,dark);
+        r(a,-14,1,4,j%2?0xf8c97a:0x66d6ab);
+      }
     }
   }
   const door=n===4?14:21;
@@ -371,6 +418,6 @@ export function scatter(scene:Phaser.Scene,x:number,y:number,flat:boolean,kind:s
       g.fillStyle(0x137c70).fillTriangle(a-4,-2,a+j*5,-b,a+4,-2);
       g.fillStyle(glow).fillTriangle(a-3,-3,a+j*5,-b,a,-5);
     }
-    g.fillStyle(glow,.16).fillCircle(0,-8,14);
+    for(let i=1;i<=3;i++)g.fillStyle(glow,.055).fillCircle(0,-8,i*5);
   }
 }
