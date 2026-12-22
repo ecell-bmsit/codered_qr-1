@@ -30,7 +30,7 @@ function Arcade({children}){return children;}
 function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return user?children:<Navigate to="/login" replace/>;}
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
 function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
-function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(allowOnboarding&&user.onboardingCompleted)return <Navigate to="/" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
+function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
 function App(){return <PortalTV>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>

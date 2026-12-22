@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
 import {ScreenWait} from '../PortalTV';
@@ -27,7 +27,7 @@ export function Profile(){
       const {username,name, ...card}=form;
       await api('/api/participants/me',{method:'PATCH',body:JSON.stringify(card)});
       await refresh();
-      if(firstRun){navigate('/welcome',{replace:true});return;}
+      if(firstRun){navigate('/portal-guide',{replace:true});return;}
       setStatus('Profile saved.');
     }catch(error){setStatus(error.message);}
   }
