@@ -16,11 +16,8 @@ const powerOff=[
   {transform:'scale(.001,.002)',opacity:0}
 ];
 
-export function ScreenWait({label='Loading...'}){
-  return <main className="channel tv-wait" aria-busy="true">
-    <p role="status">{label}</p>
-  </main>;
-}
+// No portal loading screen: the page stays blank until ready, and the village game shows its own loader.
+export function ScreenWait(){return null;}
 
 export function PortalTV({children}){
   const {user,loading,shell}=useAuth();

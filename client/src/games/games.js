@@ -2,7 +2,7 @@
 export const games=[
   {id:'snake',name:'Snake',color:'#98fec4',goal:'Eat the pink fruit. Avoid the walls and your tail.',keys:'Swipe or use the arrow keys to turn.'},
   {id:'pong',name:'Ping Pong',color:'#ff76b8',goal:'You play at the bottom. First to 5 wins against the computer.',keys:'Drag across the court or use left and right.'},
-  {id:'bricks',name:'Brick Breaker',color:'#ffc661',goal:'Clear all 32 bricks before you lose three balls.',keys:'Drag the paddle or use left and right.'},
+  {id:'bricks',name:'Brick Breaker',color:'#ffc661',goal:'New rows keep coming. Break bricks until you drop the ball or the wall reaches you.',keys:'Drag the paddle or use left and right.'},
   {id:'dodge',name:'Meteor Dodge',color:'#75daff',goal:'Fly through the meteor shower. Each rock you dodge earns a point.',keys:'Drag your ship or use left and right.'},
   {id:'memory',name:'Memory Match',color:'#cca4ff',goal:'Find all eight pairs in as few turns as possible.',keys:'Tap two cards or use the arrows and Enter.'}
 ];
@@ -10,6 +10,11 @@ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]};
 function ball(s){
   s.x=200;s.y=280;s.vx=Math.random()<.5?-145:145;s.vy=-230;s.wait=.55;
+}
+function row(s){
+  for(const b of s.bricks)b.y+=26;
+  for(let i=0;i<8;i++)s.bricks.push({x:10+i*48,y:36,c:s.rows});
+  s.rows++;s.next=Math.max(5,10-s.time*.03);
 }
 function rock(y){
   return {x:22+Math.random()*356,y,r:14+Math.random()*7,speed:95+Math.random()*50};
@@ -28,8 +33,8 @@ export function createGame(id){
   }else if(id==='dodge'){
     s.rocks=[rock(45),rock(-85),rock(-215)];s.spawn=2;
   }else{
-    ball(s);s.cpu=200;s.opponent=0;s.lives=3;
-    s.bricks=Array.from({length:32},(_,i)=>({x:10+i%8*48,y:36+Math.floor(i/8)*26}));
+    ball(s);s.cpu=200;s.opponent=0;s.bricks=[];s.rows=0;
+    for(let i=0;i<4;i++)row(s);
   }
   return s;
 }
@@ -108,16 +113,17 @@ function advanceBall(s,dt){
   }
   if(s.y<7){s.y=7;s.vy=Math.abs(s.vy);}
   if(s.y>407){
-    if(--s.lives===0)s.end='Game over';else ball(s);
-    return;
+    s.end='Game over';return;
   }
+  s.next-=dt;
+  if(s.next<=0||!s.bricks.length)row(s);
+  if(s.bricks.some(b=>b.y>=322)){s.end='The wall reached you';return;}
   const i=s.bricks.findIndex(b=>s.x>b.x-7&&s.x<b.x+51&&s.y>b.y-7&&s.y<b.y+28);
   if(i<0)return;
   const [b]=s.bricks.splice(i,1);
   const prev=s.x-s.vx*dt;
   if(prev<=b.x-7||prev>=b.x+51)s.vx*=-1;else s.vy*=-1;
   s.score++;
-  if(!s.bricks.length)s.end='Wall cleared!';
 }
 
 export function step(s,dt,axis=0){

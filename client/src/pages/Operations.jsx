@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {api} from '../api';
 import {useAuth} from '../auth';
 import {BackButton} from '../BackButton';
+import {Choice} from '../Choice';
 import {Paged} from '../Program';
 import '../operations.css';
 
@@ -103,7 +104,7 @@ export function Operations(){
         {loading?<p className="operations-empty" role="status">Tuning the radio…</p>
           :announcements.length===0?<p className="operations-empty">No announcements yet.</p>
           :<Feed paged={participant} label="Announcements" items={announcements} render={item=><article key={item.id}>
-            <p className="operations-meta"><span className={`operations-priority is-${item.priority}`}>{titleCase(item.priority)}</span><span>{titleCase(item.audience)}</span></p>
+            <p className="operations-meta"><span>{titleCase(item.audience)}</span></p>
             <h3>{item.title}</h3>
             <p>{item.message}</p>
             <time dateTime={item.created_at}>{when(item.created_at)}</time>
@@ -113,8 +114,11 @@ export function Operations(){
           <h2>Broadcast update</h2>
           <label>Title<input name="title" required maxLength="120"/></label>
           <label>Message<textarea name="message" required maxLength="1000" rows="3"/></label>
-          <label>Audience<select name="audience">{audiences.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-          <button disabled={busy}>{busy?'PUBLISHING…':'PUBLISH'}</button>
+          <div className="operations-field">
+            <label htmlFor="announce-audience">Audience</label>
+            <Choice id="announce-audience" name="audience" options={audiences}/>
+          </div>
+          <button type="submit" disabled={busy}>{busy?'PUBLISHING…':'PUBLISH'}</button>
         </form>}
       </div>
 
@@ -122,11 +126,17 @@ export function Operations(){
         {participant&&<form className="operations-form" onSubmit={ask}>
           <h2>Request help</h2>
           <div className="operations-fields">
-            <label>Category<select name="category">{categories.map(value=><option key={value} value={value}>{titleCase(value)}</option>)}</select></label>
-            <label>Priority<select name="priority">{priorities.map(value=><option key={value} value={value}>{titleCase(value)}</option>)}</select></label>
+            <div className="operations-field">
+              <label htmlFor="help-category">Category</label>
+              <Choice id="help-category" name="category" options={categories}/>
+            </div>
+            <div className="operations-field">
+              <label htmlFor="help-priority">Priority</label>
+              <Choice id="help-priority" name="priority" options={priorities}/>
+            </div>
           </div>
           <label>What happened?<textarea name="description" required minLength="10" maxLength="1000" rows="3"/></label>
-          <button disabled={busy}>{busy?'SENDING…':'SEND TO HELP DESK'}</button>
+          <button type="submit" disabled={busy}>{busy?'SENDING…':'SEND TO HELP DESK'}</button>
         </form>}
 
         <h2>{participant?'My requests':'Help queue'}</h2>

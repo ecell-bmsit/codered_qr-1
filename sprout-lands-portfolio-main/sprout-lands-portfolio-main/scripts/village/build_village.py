@@ -325,7 +325,7 @@ place('tree_fruit', 5, 8); place('tree', 13, 9); place('bush_berry', 8, 10, 0.3)
 place('bush', 28, 13, 0.4); place('flower_blue', 24, 13, 0.5)  # (23, 11)'deki ağaç kaldırıldı: dere o kareden geçiyor
 place('tree', 5, 20); place('tree_fruit', 12, 20); place('bush_berry', 11, 22, 0.4); place('flower_y', 7, 23)
 
-# Meydan: sandık (oyunda yaklaşınca açılır; burada yalnız yer ayırma ve çarpışma)
+# Meydan: sandık kaldırıldı; kare boş kalsın diye yer ayrılır
 CHEST = (17, 13)
 occupied[CHEST[1]][CHEST[0]] = True
 # Meydan kenarı
@@ -609,8 +609,6 @@ def object_colliders(sizes):
             continue
         dx, dy, w, h = c
         out.append([round(bx + dx * S - w * S / 2), round(by - dy * S - h * S), w * S, h * S])
-    # sandık gövdesi
-    out.append([CHEST[0] * TW + 6, CHEST[1] * TW + 18, TW - 12, TW - 22])
     return out
 
 

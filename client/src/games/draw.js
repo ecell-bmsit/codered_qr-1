@@ -60,7 +60,7 @@ export function draw(ctx,s,preview=false){
       for(let x=0;x<400;x+=25)box(x,198,14,4,'#67538d');
       tile((preview?266:s.cpu)-42,24,84,12,pink);
     }else for(const b of s.bricks){
-      box(b.x,b.y,44,21,colors[Math.floor((b.y-36)/26)]);
+      box(b.x,b.y,44,21,colors[b.c%colors.length]);
       box(b.x,b.y,44,3,'#ffffff70');
     }
     tile((preview?136:s.player)-42,364,84,12,mint);

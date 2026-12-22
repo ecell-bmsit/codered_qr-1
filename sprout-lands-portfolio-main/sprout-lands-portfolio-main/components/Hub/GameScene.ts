@@ -61,8 +61,6 @@ export class GameScene extends Phaser.Scene {
   private nextAnimalSound = 0;
   private gates: { sprite: Phaser.GameObjects.Image; cx: number; cy: number; open: boolean }[] = [];
   private doors: Door[] = [];
-  private chest!: Phaser.GameObjects.Sprite;
-  private chestOpen = false;
   private worldPortal?: { x: number; y: number };
   private entering = false;
   private debugOn = false;
@@ -101,9 +99,8 @@ export class GameScene extends Phaser.Scene {
     this.buildObjects();
     this.buildBuildings();
     this.buildColliders();
-    this.buildChest();
     this.buildGates();
-    // Up and to the left of the spawn point: in view on arrival, clear of the chest and the plaza.
+    // Up and to the left of the spawn point: in view on arrival, clear of the plaza.
     this.buildTownSign(WORLD.spawn.x - 60, WORLD.spawn.y - 54);
     if (portal) this.buildWorldPortal(WORLD.spawn.x - 270, WORLD.spawn.y + 70);
 
@@ -112,6 +109,8 @@ export class GameScene extends Phaser.Scene {
     let spawn: { x: number; y: number } = WORLD.spawn;
     const door = this.doors.find((b) => b.target === lastView);
     if (door) spawn = { x: door.x, y: door.y + 70 };
+    // Arrived through the world portal: step out beside this village's portal, outside its 32px trigger.
+    else if (lastView === 'portal' && this.worldPortal) spawn = { x: this.worldPortal.x + 64, y: this.worldPortal.y - 25 };
     sessionStorage.removeItem(returnKey);
 
     this.player = this.physics.add.sprite(spawn.x, spawn.y, 'player');
@@ -288,11 +287,6 @@ export class GameScene extends Phaser.Scene {
     const r = this.add.rectangle(x + w / 2, y + h / 2, w, h, 0xff0000, 0);
     this.physics.add.existing(r, true);
     this.obstacles.add(r);
-  }
-
-  private buildChest() {
-    const { x, y } = WORLD.chest;
-    this.chest = this.add.sprite(x, y, 'village', 'chest_0').setOrigin(0.5, 1).setScale(S).setDepth(y);
   }
 
   // Ağıl kapıları: karakter yaklaşınca menteşesinden açılır, uzaklaşınca kapanır.
@@ -576,15 +570,6 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: sparks, alpha: .4, duration: 1400, yoyo: true, repeat: -1 });
     }
   }
-  private updateChest() {
-    const near = Phaser.Math.Distance.Between(this.player.x, this.player.body.bottom, this.chest.x, this.chest.y) < 80;
-    if (near === this.chestOpen) return;
-    this.chestOpen = near;
-    const frames = near ? [1, 2, 3, 4] : [3, 2, 1, 0];
-    frames.forEach((f, i) => this.time.delayedCall(i * 70, () => this.chest.setFrame(`chest_${f}`)));
-    if (near) this.emote(this.chest.x, this.chest.y - 60, 'emoji_star');
-  }
-
   private updateDoors(movingUp: boolean) {
     const feetX = this.player.x;
     const feetY = this.player.body.bottom;
@@ -659,10 +644,10 @@ export class GameScene extends Phaser.Scene {
 
     if (this.worldPortal && Phaser.Math.Distance.Between(this.player.x, this.player.body.bottom, this.worldPortal.x, this.worldPortal.y) < 32) {
       this.entering = true;
+      sessionStorage.setItem(returnKey, 'portal');
       window.parent.postMessage({ type: 'village-next' }, location.origin);
       return;
     }
-    this.updateChest();
     this.updateGates();
     this.updateDoors(vy < -40 && absY >= absX * 0.5);
   }

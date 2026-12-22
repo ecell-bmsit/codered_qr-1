@@ -12,7 +12,7 @@ import {VolunteerFoodDay,VolunteerFoodDays,VolunteerInventoryHome,VolunteerInven
 import {ResourceTracking} from './pages/ResourceTracking';
 import {RepositoryAudit} from './pages/RepositoryAudit';
 import {QrScanner} from './pages/QrScanner';
-import {PortalGuide} from './pages/PortalGuide';
+import {PortalGuide,Welcome} from './pages/PortalGuide';
 import {ParticipantRoster} from './pages/ParticipantRoster';
 import {CampusMap} from './pages/CampusMap';
 import {WinterControl} from './pages/WinterTimer';
@@ -24,8 +24,8 @@ import '@fontsource/bowlby-one/400.css';import '@fontsource-variable/rubik/wght.
 import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';import './volunteer.css';
 import {PortalTV,ScreenWait} from './PortalTV';
 import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
-const Loading=()=> <div className="arc-world tv-world tv-wait-page"><ScreenWait/></div>;
-const StaffLoading=()=> <main className="center"><div className="panel" role="status">Loading...</div></main>;
+const Loading=ScreenWait;
+const StaffLoading=ScreenWait;
 function Arcade({children}){return children;}
 function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return user?children:<Navigate to="/login" replace/>;}
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
@@ -36,6 +36,7 @@ function App(){return <PortalTV>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
   <Route path="/pass" element={<ParticipantGuard><PassScreen/></ParticipantGuard>}/>
+  <Route path="/welcome" element={<ParticipantGuard><Welcome/></ParticipantGuard>}/>
   <Route path="/portal-guide" element={<ParticipantGuard><PortalGuide/></ParticipantGuard>}/>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>
   <Route path="/p/:username" element={<Arcade><PublicProfile/></Arcade>}/><Route path="/nfc/t/:token" element={<NfcProfile/>}/>

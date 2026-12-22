@@ -18,6 +18,13 @@ function useWifi(){
 }
 
 export function Wifi(){
+  return <main className="shell wifi-page">
+    <header><h1><Icon name="wifi"/> Event Wi-Fi</h1></header>
+    <WifiDetails/>
+  </main>;
+}
+
+export function WifiDetails(){
   const {wifi,error}=useWifi();
   const [notice,setNotice]=useState('');
   async function copy(label,value){
@@ -29,8 +36,7 @@ export function Wifi(){
       setNotice('Select the text to copy it.');
     }
   }
-  return <main className="shell wifi-page">
-    <header><h1><Icon name="wifi"/> Event Wi-Fi</h1></header>
+  return <div className="wifi-details">
     {error?<p role="alert">{error}</p>:!wifi?<p className="tv-wait-line" role="status">Loading Wi-Fi details…</p>:<>
       <p>{wifi.demo?'Demo only. Venue details will appear here.':'Choose this network in your Wi-Fi settings.'}</p>
       <dl>
@@ -44,7 +50,7 @@ export function Wifi(){
       </dl>
       <p className="wifi-feedback" role="status">{notice}</p>
     </>}
-  </main>;
+  </div>;
 }
 
 export function WifiSettings(){

@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
+import {ScreenWait} from '../PortalTV';
 import './village.css';
 
 function handleFromName(name){
@@ -14,6 +15,7 @@ export function Profile(){
   const [form,setForm]=useState(null);
   const [status,setStatus]=useState('');
   useEffect(()=>{api('/api/participants/me').then(r=>setForm(r.participant)).catch(e=>setStatus(e.message));},[]);
+  if(!form&&!status)return <ScreenWait/>;
   if(!form)return <main className="channel tv-wait" aria-busy={!status}><p role={status?'alert':'status'}>{status||'Loading profile…'}</p></main>;
   const firstRun=!user.onboardingCompleted&&!form.onboarding_completed;
   const handle=handleFromName(form.name)||form.username||'';
@@ -25,7 +27,7 @@ export function Profile(){
       const {username,name, ...card}=form;
       await api('/api/participants/me',{method:'PATCH',body:JSON.stringify(card)});
       await refresh();
-      if(firstRun){navigate('/portal-guide',{replace:true});return;}
+      if(firstRun){navigate('/welcome',{replace:true});return;}
       setStatus('Profile saved.');
     }catch(error){setStatus(error.message);}
   }

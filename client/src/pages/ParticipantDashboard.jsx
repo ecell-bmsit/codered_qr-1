@@ -51,7 +51,8 @@ const menuSections=[
     {to:'/games',label:'Gaming Corner',icon:'gamepad'},
     {to:'/scan',label:'Scan player QR',icon:'scan'},
     {to:'/winter-challenges',label:'Winter challenges',icon:'flag'},
-    {to:'/leaderboard',label:'Winter leaderboard',icon:'trophy'}
+    {to:'/leaderboard',label:'Winter leaderboard',icon:'trophy'},
+    {to:'/portal-guide',label:'Know about the portal',icon:'info'}
   ]}
 ];
 
