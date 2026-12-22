@@ -1,4 +1,154 @@
 import {useEffect,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {api} from '../api';
-export function Network(){const navigate=useNavigate();const [stats,setStats]=useState(null);const [connections,setConnections]=useState([]);const [target,setTarget]=useState('');const [error,setError]=useState('');const [showFriends,setShowFriends]=useState(false);useEffect(()=>{Promise.all([api('/api/network/stats'),api('/api/network/connections')]).then(([s,c])=>{setStats(s);setConnections(c.connections);}).catch(e=>setError(e.message));},[]);async function open(e){e.preventDefault();setError('');const raw=target.trim();try{const url=new URL(raw);const nfc=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})$/);if(nfc)return navigate(`/nfc/t/${nfc[1]}`);const profile=url.pathname.match(/^\/p\/([^/]+)/);if(profile)return connectProfile(profile[1]);}catch{}return connectProfile(raw.replace(/^@/,''));}async function respond(person,action){setError('');try{await api(`/api/network/requests/${person.id}/${action}`,{method:'POST'});setConnections(list=>action==='accept'?list.map(c=>c.id===person.id?{...c,status:'friends',mutual:true}:c):list.filter(c=>c.id!==person.id));}catch(e){setError(e.message);}}async function connectProfile(username){try{await api(`/api/network/profiles/${encodeURIComponent(username)}/scan`,{method:'POST'});navigate(`/p/${encodeURIComponent(username)}`);}catch(e){setError(e.message);}}return <main className="shell"><header><div><p className="eyebrow">SOCIAL QUEST</p><h1>Your network</h1></div><Link to="/">Back to hub</Link></header><nav className="links network-actions" aria-label="Networking options"><button type="button" aria-expanded={showFriends} aria-controls="mutual-friends" onClick={()=>setShowFriends(v=>!v)}>MUTUAL FRIENDS</button><Link className="button" to="/pass">PASS</Link><Link className="button" to="/scan">READ A TAG</Link></nav><section className="stats"><div><strong>{stats?.connectionsMade??'—'}</strong><span>Connections made</span></div><div><strong>{stats?.profileViews??'—'}</strong><span>Profile views</span></div></section><section className="panel network-entry"><h2>Open a player badge</h2><p>Tap their NFC badge, or enter a profile handle or badge URL here.</p><form onSubmit={open}><label>Handle or badge URL<input value={target} onChange={e=>setTarget(e.target.value)} placeholder="@pixel-pirate" required/></label>{error&&<p className="error" role="alert">{error}</p>}<button>OPEN & CONNECT</button></form></section>{(()=>{const requests=connections.filter(c=>c.status==='received');return requests.length?<><h2>Friend requests</h2><section className="connection-grid">{requests.map(person=><div className="connection" key={person.id}><div className="mini-avatar">{person.name[0]}</div><div><strong>{person.name}</strong><span>Tapped your badge · {person.teamId||'Individual'}</span><div className="links"><button onClick={()=>respond(person,'accept')}>ACCEPT</button><button className="secondary" onClick={()=>respond(person,'decline')}>DECLINE</button></div></div></div>)}</section></>:null;})()}{showFriends&&<div id="mutual-friends"><h2>Mutual friends</h2>{connections.some(c=>c.status!=='received')?<section className="connection-grid">{connections.filter(c=>c.status!=='received').map(person=><Link className="connection" key={person.id} to={person.username?`/p/${person.username}`:'#'}><div className="mini-avatar">{person.name[0]}</div><div><strong>{person.name}</strong><span>{person.status==='friends'?'Friends':'Request sent'} · {person.teamId||'Individual'}</span></div></Link>)}</section>:<div className="panel"><p>No friends yet. Tap another participant’s badge to send a request.</p></div>}</div>}</main>}
+import {useAuth} from '../auth';
+import {rememberHome} from '../homeCache';
+import {Icon} from '../arcade';
+import './network.css';
+
+function initial(name){
+  return (name||'?').trim().charAt(0).toUpperCase()||'?';
+}
+
+function statusLabel(person){
+  if(person.status==='friends')return 'Friends';
+  if(person.status==='sent')return 'Request sent';
+  return person.status;
+}
+
+function PersonLine({person,detail}){
+  return <>
+    <div className="mini-avatar" aria-hidden="true">{initial(person.name)}</div>
+    <div className="network-person">
+      <strong>{person.name}</strong>
+      <span>{detail}</span>
+    </div>
+  </>;
+}
+
+export function Network(){
+  const {user}=useAuth();
+  const navigate=useNavigate();
+  const [stats,setStats]=useState(null);
+  const [connections,setConnections]=useState(null);
+  const [target,setTarget]=useState('');
+  const [error,setError]=useState('');
+  const [loadError,setLoadError]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [acting,setActing]=useState('');
+
+  async function load(){
+    setLoadError('');
+    try{
+      const [nextStats,nextConnections]=await Promise.all([
+        api('/api/network/stats'),
+        api('/api/network/connections')
+      ]);
+      setStats(nextStats);
+      rememberHome(user?.userId,{stats:nextStats});
+      setConnections(nextConnections.connections||[]);
+    }catch(err){
+      setLoadError(err.message);
+    }
+  }
+
+  useEffect(()=>{load();},[user?.userId]);
+
+  async function connectProfile(username){
+    await api(`/api/network/profiles/${encodeURIComponent(username)}/scan`,{method:'POST'});
+    navigate(`/p/${encodeURIComponent(username)}`);
+  }
+
+  async function open(event){
+    event.preventDefault();
+    setError('');
+    const raw=target.trim();
+    if(!raw)return;
+    setBusy(true);
+    try{
+      try{
+        const url=new URL(raw);
+        const nfc=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})$/);
+        if(nfc)return navigate(`/nfc/t/${nfc[1]}`);
+        const profile=url.pathname.match(/^\/p\/([^/]+)/);
+        if(profile)return await connectProfile(profile[1]);
+      }catch{}
+      await connectProfile(raw.replace(/^@/,''));
+    }catch(err){
+      setError(err.message);
+    }finally{
+      setBusy(false);
+    }
+  }
+
+  async function respond(person,action){
+    setError('');
+    setActing(person.id);
+    try{
+      await api(`/api/network/requests/${person.id}/${action}`,{method:'POST'});
+      setConnections(list=>action==='accept'
+        ?list.map(item=>item.id===person.id?{...item,status:'friends',mutual:true}:item)
+        :list.filter(item=>item.id!==person.id));
+    }catch(err){
+      setError(err.message);
+    }finally{
+      setActing('');
+    }
+  }
+
+  const requests=(connections||[]).filter(person=>person.status==='received');
+  const people=(connections||[]).filter(person=>person.status!=='received');
+  const loading=connections===null&&!loadError;
+
+  return <main className="shell narrow network-page">
+    <header>
+      <div><h1>Your network</h1></div>
+      <Link className="network-scan" to="/scan"><Icon name="scan"/> Read a tag</Link>
+    </header>
+    {loading&&<p className="tv-wait-line" role="status">Loading your network…</p>}
+    {loadError&&<p className="error" role="alert">{loadError} <button type="button" className="secondary" onClick={load}>Try again</button></p>}
+    {!loading&&<>
+      <section className="stats" aria-label="Network activity">
+        <div><strong>{stats?.connectionsMade??'—'}</strong><span>Connections made</span></div>
+        <div><strong>{stats?.profileViews??'—'}</strong><span>Profile views</span></div>
+      </section>
+      <section className="network-entry">
+        <h2>Open a player badge</h2>
+        <p>Tap their NFC badge, or enter a profile handle or badge URL here.</p>
+        <form onSubmit={open}>
+          <label>Handle or badge URL
+            <input value={target} onChange={event=>setTarget(event.target.value)} placeholder="@firstname_middlename_lastname" required autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off"/>
+          </label>
+          <button disabled={busy}>{busy?'Opening…':'OPEN & CONNECT'}</button>
+        </form>
+        {error&&<p className="error" role="alert">{error}</p>}
+      </section>
+      {requests.length>0&&<section className="network-block">
+        <h2>Friend requests</h2>
+        <div className="connection-grid">
+          {requests.map(person=><div className="connection is-request" key={person.id}>
+            <PersonLine person={person} detail={`Tapped your badge · ${person.teamId||'Individual'}`}/>
+            <div className="network-reply">
+              <button type="button" disabled={acting===person.id} onClick={()=>respond(person,'accept')}>ACCEPT</button>
+              <button type="button" className="secondary" disabled={acting===person.id} onClick={()=>respond(person,'decline')}>DECLINE</button>
+            </div>
+          </div>)}
+        </div>
+      </section>}
+      <section className="network-block">
+        <h2>People you met</h2>
+        {people.length?<div className="connection-grid">
+          {people.map(person=>{
+            const detail=`${statusLabel(person)} · ${person.teamId||'Individual'}`;
+            return person.username
+              ?<Link className="connection" key={person.id} to={`/p/${person.username}`}><PersonLine person={person} detail={detail}/></Link>
+              :<div className="connection" key={person.id}><PersonLine person={person} detail={detail}/></div>;
+          })}
+        </div>:<div className="program-empty">
+          <strong>No one here yet</strong>
+          <p>Tap another participant’s badge, or open their handle above.</p>
+        </div>}
+      </section>
+    </>}
+  </main>;
+}
