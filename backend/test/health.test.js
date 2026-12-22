@@ -59,7 +59,7 @@ test('Vercel API rewrite preserves POST methods and nested auth routes',async()=
     const {port}=server.address();
     const response=await fetch(`http://127.0.0.1:${port}/api/index.js?route=auth/otp/generate`,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
     assert.equal(response.status,400);
-    assert.deepEqual(await response.json(),{message:'Email is required'});
+    assert.deepEqual(await response.json(),{message:'A valid email is required'});
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
 

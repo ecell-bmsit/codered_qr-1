@@ -18,7 +18,7 @@ test('player card saves and missing participant records',async t=>{
     if(result===null)return Response.json({code:'PGRST116',details:'The result contains 0 rows'},{status:406});
     return Response.json(result);
   });
-  const form={username:'demo-user',github_profile:'https://github.com/example'};
+  const form={name:'Demo Player',username:'demo-user',github_profile:'https://github.com/example'};
   async function save(userId,responses,status,body=form){
     results=responses;
     const token=jwt.sign({role:'participant',userId},process.env.JWT_SECRET);
@@ -31,9 +31,9 @@ test('player card saves and missing participant records',async t=>{
     if(status===401)assert.match(res.headers.get('set-cookie'),/token=;/);
     return data;
   }
-  const row=[{id:'demo'}];
+  const row=[{id:'demo',name:'Demo Player'}];
   await save('demo',[row],400,{...form,village_theme:'other'});
-  await save('demo',[[{id:'demo',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
+  await save('demo',[[{id:'demo',name:'Demo Player',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
   const saved=await save('demo',[row,{...form,onboarding_completed:true}],200);
   assert.equal(saved.participant.onboarding_completed,true);
   await save('demo',[],400,{...form,bio:'x'.repeat(181)});
@@ -47,7 +47,7 @@ test('OTP login keeps participant sessions off the shared database client',async
   await new Promise(resolve=>server.once('listening',resolve));
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
-  const participant={id:'demo-login',email:'login@example.com',onboarding_completed:false};
+  const participant={id:'demo-login',name:'Login Player',email:'login@example.com',onboarding_completed:false};
   const authHeaders=[];
   t.mock.method(global,'fetch',async (url,options)=>{
     const path=new URL(url).pathname;
@@ -73,7 +73,7 @@ test('OTP login keeps participant sessions off the shared database client',async
   assert.equal(login.status,200);
   const profile=await request(base+'/api/participants/me',{
     method:'PATCH',headers:{'content-type':'application/json',cookie:login.headers.get('set-cookie').split(';')[0]},
-    body:JSON.stringify({username:'demo-login',village_theme:'dune',github_profile:'https://github.com/example'})
+    body:JSON.stringify({name:'Login Player',username:'demo-login',village_theme:'dune',github_profile:'https://github.com/example'})
   });
   assert.equal(profile.status,200);
   const saved=(await profile.json()).participant;

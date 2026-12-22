@@ -83,7 +83,7 @@ export function Login(){
           inputMode="numeric" pattern="[0-9]{6,8}" minLength={6}
           required autoFocus autoComplete="one-time-code" readOnly={busy} aria-describedby="login-hint"/>
       </label>:<label key="email">
-        Registered email
+        Email
         <span className="login-address">
           <Icon name="mail"/>
           <input ref={input} name="email" type="email" value={email}

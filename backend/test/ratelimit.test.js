@@ -38,15 +38,15 @@ test('OTP verify: failures are limited per email+IP',async()=>{
   });
 });
 
-test('OTP generate gives the same answer for registered and unknown emails',async()=>{
-  limit.reset();
+test('OTP generate accepts any valid email',async()=>{
+  limit.reset();stubDb();
   await withServer(async base=>{
-    stubDb({participant:null});
     const unknown=await post(base,'/api/auth/otp/generate',{email:'nobody@x.in'});
-    stubDb({participant:{id:'1'}});
     const known=await post(base,'/api/auth/otp/generate',{email:'someone@x.in'});
+    const invalid=await post(base,'/api/auth/otp/generate',{email:'not-an-email'});
     assert.equal(unknown.status,200);assert.equal(known.status,200);
     assert.deepEqual(await unknown.json(),await known.json());
+    assert.equal(invalid.status,400);
   });
 });
 

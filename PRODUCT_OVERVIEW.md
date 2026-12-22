@@ -122,7 +122,7 @@ The table describes repository capabilities. It does not claim that every featur
 
 | Area | Capability | Product purpose |
 | --- | --- | --- |
-| Authentication | Participant email OTP | Access for registered participants |
+| Authentication | Participant email OTP | Open portal access for any email |
 | Staff access | Password login for volunteers and admins | Separate operational permissions |
 | Onboarding | Username and professional link requirements | Establish a usable participant profile |
 | Participant identity | Name, participant ID, team, track | Identify people consistently |
@@ -180,7 +180,7 @@ Participants can submit a public GitHub repository when the submission window is
 
 ### 6.1 Participant onboarding
 
-1. Open the portal and enter the registered email address.
+1. Open the portal and enter any email address.
 2. Receive and verify an OTP.
 3. Establish an authenticated application session.
 4. Choose an available username and add at least one professional link.

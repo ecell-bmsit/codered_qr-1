@@ -12,19 +12,20 @@ function expiredProfile(req,res){
 }
 router.get('/me',async(req,res,next)=>{try{const {data,error}=await db.from('participants').select(fields).eq('id',req.user.userId).maybeSingle();if(error)throw error;if(!data)return expiredProfile(req,res);res.json({participant:data});}catch(error){next(error);}});
 router.get('/event',async(req,res,next)=>{try{const {data,error}=await db.from('participants').select('participant_id,team_id,track,hall,seat_number').eq('id',req.user.userId).single();if(error)throw error;res.json({assignment:{participantId:data.participant_id,teamId:data.team_id,track:data.track,hall:data.hall,seatNumber:data.seat_number},schedule:config.eventSchedule});}catch(error){next(error);}});
-router.patch('/me',async(req,res,next)=>{try{const allowed=['username','bio','github_profile','linkedin_url','portfolio_url','avatar_key'];const changes=Object.fromEntries(allowed.filter(k=>Object.hasOwn(req.body,k)).map(k=>[k,typeof req.body[k]==='string'?req.body[k].trim()||null:req.body[k]]));if(!Object.keys(changes).length)return res.status(400).json({message:'No supported profile fields provided'});
+router.patch('/me',async(req,res,next)=>{try{const allowed=['name','username','bio','github_profile','linkedin_url','portfolio_url','avatar_key'];const changes=Object.fromEntries(allowed.filter(k=>Object.hasOwn(req.body,k)).map(k=>[k,typeof req.body[k]==='string'?req.body[k].trim()||null:req.body[k]]));if(!Object.keys(changes).length)return res.status(400).json({message:'No supported profile fields provided'});
   const theme=req.body.village_theme;
   if(theme!==undefined&&!['dune','doom','default'].includes(theme)){
     return res.status(400).json({message:'Choose Dune, Doom or Default.'});
   }
-  const limits={bio:180,github_profile:500,linkedin_url:500,portfolio_url:500,avatar_key:40};
+  const limits={name:100,bio:180,github_profile:500,linkedin_url:500,portfolio_url:500,avatar_key:40};
   for(const [field,limit] of Object.entries(limits)){
     const value=changes[field];
     if(value!=null&&(typeof value!=='string'||[...value].length>limit)){
       return res.status(400).json({message:field.replaceAll('_',' ')+' must be at most '+limit+' characters'});
     }
   }
-  if(changes.username&&!/^[a-z0-9-]{3,30}$/.test(changes.username))return res.status(400).json({message:'Username must be 3–30 lowercase letters, numbers, or hyphens'});for(const key of ['github_profile','linkedin_url','portfolio_url'])if(changes[key]&&!isUrl(changes[key]))return res.status(400).json({message:`${key} must be a valid http(s) URL`});const current=await db.from('participants').select('username,github_profile,linkedin_url,portfolio_url,onboarding_completed').eq('id',req.user.userId).maybeSingle();if(current.error)throw current.error;if(!current.data)return expiredProfile(req,res);const merged={...current.data,...changes};if(!current.data.onboarding_completed&&(!merged.username||![merged.github_profile,merged.linkedin_url,merged.portfolio_url].some(Boolean)))return res.status(400).json({message:'Choose a username and add at least one professional link to finish onboarding'});
+  if(changes.name!=null&&(typeof changes.name!=='string'||changes.name.length<2))return res.status(400).json({message:'Name must be 2–100 characters'});
+  if(changes.username&&!/^[a-z0-9-]{3,30}$/.test(changes.username))return res.status(400).json({message:'Username must be 3–30 lowercase letters, numbers, or hyphens'});for(const key of ['github_profile','linkedin_url','portfolio_url'])if(changes[key]&&!isUrl(changes[key]))return res.status(400).json({message:`${key} must be a valid http(s) URL`});const current=await db.from('participants').select('name,username,github_profile,linkedin_url,portfolio_url,onboarding_completed').eq('id',req.user.userId).maybeSingle();if(current.error)throw current.error;if(!current.data)return expiredProfile(req,res);const merged={...current.data,...changes};if(!current.data.onboarding_completed&&(!merged.name||merged.name.length<2||!merged.username||![merged.github_profile,merged.linkedin_url,merged.portfolio_url].some(Boolean)))return res.status(400).json({message:'Enter your name, choose a username, and add at least one professional link to finish onboarding'});
   if(current.data.onboarding_completed){
     if(theme!==undefined)return res.status(409).json({message:'Your village was locked during onboarding.'});
   }else{
