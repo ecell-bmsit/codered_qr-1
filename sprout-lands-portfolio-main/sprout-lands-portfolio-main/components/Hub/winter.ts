@@ -78,11 +78,16 @@ const SIGN_HALF = 34; // half board width, in art pixels
  * Town-name landmark drawn on the village's pixel grid. (x, y) is the centre of its base.
  * Returns the footprint to block and a `greet` that flares the lights when the player walks up.
  */
-export function townSign(scene: Phaser.Scene, x: number, y: number) {
+export function townSign(scene: Phaser.Scene, x: number, y: number, theme: string = 'winter') {
   const sign = scene.add.container(x, y).setDepth(y);
   const g = scene.add.graphics().setScale(SIGN_PX);
   sign.add(g);
-  const OUT = 0x1b1530, WOOD = 0x8a4b2d, WOOD_HI = 0xb9713f, WOOD_LO = 0x643122;
+  const palette = theme === 'dune'
+    ? { edge: 0x503528, frame: 0xa77345, light: 0xd5aa6e, shade: 0x765035, face: 0x634731, bottom: 0x503928, accent: '#ffe0a0' }
+    : theme === 'doom'
+      ? { edge: 0x14232d, frame: 0x435963, light: 0x789397, shade: 0x2b3c46, face: 0x20343d, bottom: 0x182b33, accent: '#9de4d4' }
+      : { edge: 0x192e45, frame: 0x6e5140, light: 0xa88360, shade: 0x483c36, face: 0x254958, bottom: 0x1c3948, accent: '#c6eaff' };
+  const OUT = palette.edge, WOOD = palette.frame, WOOD_HI = palette.light, WOOD_LO = palette.shade;
   const SNOW = 0xf3faff, SNOW_LO = 0xa9d2f5;
 
   // Extend the face upward, keeping the base and fairy lights at their original height.
@@ -93,8 +98,8 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
     g.fillStyle(WOOD).fillRect(px,-32-extra,4,32+extra);
     g.fillStyle(WOOD_HI).fillRect(px,-32-extra,1,32+extra);
     g.fillStyle(WOOD_LO).fillRect(px+3,-32-extra,1,32+extra);
-    g.fillStyle(SNOW_LO).fillRect(px-3,-2,10,2);
-    g.fillStyle(SNOW).fillRect(px-2,-3,8,2).fillRect(px-1,-35-extra,6,2).fillRect(px,-36-extra,4,1);
+    g.fillStyle(theme === 'winter' ? SNOW_LO : WOOD_LO).fillRect(px-3,-2,10,2);
+    g.fillStyle(theme === 'winter' ? SNOW : WOOD_HI).fillRect(px-2,-3,8,2).fillRect(px-1,-35-extra,6,2).fillRect(px,-36-extra,4,1);
   }
 
   // Board: wooden frame around a deep red panel with gold pins
@@ -103,11 +108,12 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
   g.fillStyle(WOOD_HI).fillRect(-SIGN_HALF,-29-extra,SIGN_HALF*2,1).fillRect(-SIGN_HALF,-29-extra,1,20+extra);
   g.fillStyle(WOOD_LO).fillRect(-SIGN_HALF,-10,SIGN_HALF*2,1).fillRect(SIGN_HALF-1,-29-extra,1,20+extra);
   g.fillStyle(OUT).fillRect(-SIGN_HALF+2,-27-extra,SIGN_HALF*2-4,16+extra);
-  g.fillStyle(0x7a1f2e).fillRect(-SIGN_HALF+3,-26-extra,SIGN_HALF*2-6,14+extra);
-  g.fillStyle(0x5c1526).fillRect(-SIGN_HALF+3,-14,SIGN_HALF*2-6,2);
+  g.fillStyle(palette.face).fillRect(-SIGN_HALF+3,-26-extra,SIGN_HALF*2-6,14+extra);
+  g.fillStyle(palette.bottom).fillRect(-SIGN_HALF+3,-14,SIGN_HALF*2-6,2);
   g.fillStyle(0xffce52);
   for (const cx of [-SIGN_HALF+3, SIGN_HALF-4]) for (const cy of [-26-extra,-13]) g.fillRect(cx,cy,1,1);
 
+  if (theme === 'winter') {
   // Snow settled along the top edge, with uneven drips
   g.fillStyle(SNOW_LO).fillRect(-SIGN_HALF-1,-31-extra,SIGN_HALF*2+2,2);
   g.fillStyle(SNOW).fillRect(-SIGN_HALF-1,-33-extra,SIGN_HALF*2+2,2).fillRect(-SIGN_HALF+1,-34-extra,SIGN_HALF*2-2,1);
@@ -123,9 +129,11 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
     g.fillStyle(0xe63946).fillRect(hx,-35-extra,1,2);
   }
 
+  }
+
   // Fairy lights sagging below the board between the posts
   const bulbs: Phaser.GameObjects.Image[] = [];
-  const colors = [0xff5447, 0xffd166, 0x5ce08a];
+  const colors = theme === 'dune' ? [0xffcf80, 0xffb85c, 0xffe5b0] : theme === 'doom' ? [0x72d4c4, 0xa4e8db, 0x6da6bd] : [0xffd996, 0xc1eaff, 0xffeac2];
   for (let i = -17, n = 0; i <= 17; i++) {
     const sag = Math.round(3*(1-(i/17)**2));
     g.fillStyle(OUT).fillRect(i,-8+sag,1,1);
@@ -138,23 +146,22 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
     n++;
   }
 
-  const text = (label: string, dy: number, size: number, color: string) =>
-    sign.add(scene.add.text(0,dy,label,{ fontFamily:'PressStart2P, monospace', fontSize:`${size}px`, color })
-      .setOrigin(.5).setResolution(2).setShadow(0,2,'#2c0b18',0,false,true));
-  const rise = extra*SIGN_PX;
-  text('WELCOME TO',-66-rise,8,'#ffd166');
-  text("Codered'26",-47-rise,12,'#fff7e0');
-  g.fillStyle(0xb6603b).fillRect(-SIGN_HALF+8,-30,2*(SIGN_HALF-8),1);
-  const lines = ['Approved tasks earn', 'leaderboard points', 'for goodies only.'];
   const textWidth = 2*(SIGN_HALF-8)*SIGN_PX;
-  lines.forEach((line,i)=>{
-    const caption = scene.add.text(0,-77+i*16,line,{
-      fontFamily:'Arial, sans-serif', fontStyle:'bold', fontSize:'14px',
-      color:i===2?'#ffda72':'#fff7e0'
-    }).setOrigin(.5).setResolution(2);
-    if(caption.width>textWidth)caption.setScale(textWidth/caption.width);
+  const text = (label: string, dy: number, size: number, color: string) => {
+    // Match the pixel-art canvas resolution; higher text resolution renders
+    // oversized glyphs in the canvas renderer used by the village portal.
+    const caption = scene.add.text(0,dy,label,{
+      fontFamily:'Arial, Helvetica, sans-serif', fontStyle:'bold', fontSize:`${size}px`, color,
+      resolution: 1,
+    }).setOrigin(.5);
+    caption.setScale(Math.min(1, textWidth / caption.width));
     sign.add(caption);
-  });
+  };
+  text('WELCOME TO',-126,11,palette.accent);
+  text("Codered'26",-106,20,'#fff7e0');
+  g.fillStyle(WOOD_HI).fillRect(-SIGN_HALF+8,-30,2*(SIGN_HALF-8),1);
+  const lines = ['Approved tasks earn', 'leaderboard points', 'FOR GOODIES ONLY'];
+  lines.forEach((line,i)=>text(line,-78+i*17,12,i===2?palette.accent:'#fff7e0'));
 
   return {
     block: [x-23*SIGN_PX, y-4*SIGN_PX, 46*SIGN_PX, 4*SIGN_PX] as const,

@@ -18,7 +18,7 @@ test('player card saves and missing participant records',async t=>{
     if(result===null)return Response.json({code:'PGRST116',details:'The result contains 0 rows'},{status:406});
     return Response.json(result);
   });
-  const form={name:'Demo Player',username:'demo-user',github_profile:'https://github.com/example'};
+  const form={name:'Demo Player',github_profile:'https://github.com/example'};
   async function save(userId,responses,status,body=form){
     results=responses;
     const token=jwt.sign({role:'participant',userId},process.env.JWT_SECRET);
@@ -34,8 +34,10 @@ test('player card saves and missing participant records',async t=>{
   const row=[{id:'demo',name:'Demo Player'}];
   await save('demo',[row],400,{...form,village_theme:'other'});
   await save('demo',[[{id:'demo',name:'Demo Player',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
-  const saved=await save('demo',[row,{...form,onboarding_completed:true}],200);
+  const saved=await save('demo',[row,{...form,username:'demo_player',onboarding_completed:true}],200);
   assert.equal(saved.participant.onboarding_completed,true);
+  assert.equal(saved.participant.username,'demo_player');
+  await save('demo',[row,{...form,username:'demo_player',onboarding_completed:true}],200,{...form,username:'chosen-handle'});
   await save('demo',[],400,{...form,bio:'x'.repeat(181)});
   await save('demo',[row,null,row],409);
   await save('demo',[row,null,[]],401);
@@ -62,7 +64,9 @@ test('OTP login keeps participant sessions off the shared database client',async
       if(headers.get('authorization')!=='Bearer test-only')return Response.json({
         code:'PGRST116',details:'The result contains 0 rows'
       },{status:406});
-      return Response.json({...participant,...JSON.parse(options.body)});
+      const body=JSON.parse(options.body);
+      assert.equal(body.username,'login_player');
+      return Response.json({...participant,...body});
     }
     return Response.json(headers.get('accept')?.includes('object')?participant:[participant]);
   });
@@ -73,11 +77,12 @@ test('OTP login keeps participant sessions off the shared database client',async
   assert.equal(login.status,200);
   const profile=await request(base+'/api/participants/me',{
     method:'PATCH',headers:{'content-type':'application/json',cookie:login.headers.get('set-cookie').split(';')[0]},
-    body:JSON.stringify({name:'Login Player',username:'demo-login',village_theme:'dune',github_profile:'https://github.com/example'})
+    body:JSON.stringify({name:'Login Player',username:'chosen-login',village_theme:'dune',github_profile:'https://github.com/example'})
   });
   assert.equal(profile.status,200);
   const saved=(await profile.json()).participant;
   assert.equal(saved.onboarding_completed,true);
   assert.equal(saved.village_theme,'dune');
+  assert.equal(saved.username,'login_player');
   assert.ok(authHeaders.length>=4&&authHeaders.every(value=>value==='Bearer test-only'));
 });

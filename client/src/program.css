@@ -86,7 +86,46 @@
 .tv-world .tv-options.program-fit nav{display:block;flex:1;min-height:0;margin:0;overflow-y:auto;overscroll-behavior:contain}
 .tv-world .tv-options.program-fit nav section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 5%}
 .tv-world .tv-options.program-fit nav section[hidden]{display:none}
-.tv-world .tv-options.program-fit nav a{min-height:clamp(44px,9cqh,60px)}
+.tv-world .tv-options.program-fit nav a{min-height:clamp(48px,10cqh,64px);font-size:clamp(15px,2.6cqw,19px)}
+.tv-world .tv-options.program-fit .program-tabs{margin:14px 0 6px}
+.tv-world .tv-options.program-fit .program-tabs button[role=tab]{
+  justify-content:center;text-align:center;font-size:clamp(13px,2.4cqw,16px);min-height:48px;
+  background:rgba(255,255,255,.35);
+}
+.tv-world .tv-options.program-fit .program-tabs button[role=tab][aria-selected="true"]{background:var(--void)}
+.tv-world .tv-options.program-fit header{padding-bottom:6px}
+/* Let the menu use the glass while keeping the cabinet artwork intact. */
+.tv-world .tv-options.program-fit{
+  width:100%;
+  max-width:none;
+  margin:0;
+  padding:clamp(16px,3cqw,32px) clamp(18px,4cqw,48px) clamp(18px,3cqw,32px);
+}
+.tv-world .tv-options.program-fit > header{margin-bottom:clamp(12px,2cqh,24px);gap:20px}
+.tv-world .tv-options.program-fit .program-tabs{gap:clamp(10px,2cqw,20px);margin:0 0 clamp(16px,3cqh,30px)}
+.tv-world .tv-options.program-fit .program-tabs button[role=tab]{min-height:clamp(52px,8cqh,68px)}
+.tv-world .tv-options.program-fit nav section:not([hidden]){
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:minmax(64px,1fr);
+  gap:clamp(10px,2cqh,20px) clamp(14px,3cqw,32px);
+  min-height:100%;
+}
+.tv-world .tv-options.program-fit nav a{
+  justify-content:center;
+  text-align:center;
+  min-height:64px;
+  padding:clamp(12px,2cqw,22px);
+  border:2px solid var(--crt-rule);
+  border-radius:8px;
+  background:rgba(255,255,255,.16);
+  font-size:clamp(16px,2.8cqw,22px);
+}
+.tv-world .tv-options.program-fit nav a .arc-icon{flex:none}
+@container (max-width:520px){
+  .tv-world .tv-options.program-fit nav section:not([hidden]){grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(56px,1fr)}
+  .tv-world .tv-options.program-fit nav a{min-height:56px}
+}
 @container (max-width:520px){
   .tv-world .tv-options.program-fit nav section{grid-template-columns:minmax(0,1fr)}
 }
@@ -114,7 +153,21 @@
 .tv-world .tv-content .leaderboard-row > span:last-child{text-align:right}
 
 /* Repository */
-.tv-world .tv-content .repository-panel form{margin-top:12px}
+.tv-world .tv-content .repository-panel{gap:12px;overflow-y:auto}
+.tv-world .tv-content .repository-panel{padding-top:clamp(12px,3cqh,28px)}
+.tv-world .tv-content .repository-panel>p[role="status"]{margin:0;padding:0 0 16px;border:0;border-bottom:2px solid var(--void);background:transparent;font-size:clamp(17px,2.4cqw,22px);line-height:1.4}
+.tv-world .tv-content .repository-panel .repo-readonly{margin-top:14px;gap:10px}
+.tv-world .tv-content .repository-panel .repository-link{background:#dff3ff;line-height:1.4;transition:background .15s ease}
+.tv-world .tv-content .repository-panel .repository-link:hover{background:#c8ebff}
+.tv-world .tv-content .repository-panel .repository-link:focus-visible{outline:3px solid #8b005d;outline-offset:3px}
+.tv-world .tv-content .repository-panel form{margin:0;display:grid;gap:12px}
+.tv-world .tv-content .repository-panel form label{display:grid;gap:6px;font-weight:700}
+.tv-world .tv-content .repo-team{display:flex;align-items:center;gap:8px;margin:0;font-size:13px}
+.tv-world .tv-content .repo-team span,.tv-world .tv-content .repo-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;font-weight:700}
+.tv-world .tv-content .repo-readonly{display:grid;gap:8px}
+.tv-world .tv-content .repo-readonly .repository-link{margin:0;padding:12px 14px;border-radius:4px}
+.tv-world .tv-content .repo-empty{margin:0;padding:12px 14px;border:2px dashed var(--crt-rule);border-radius:4px}
+.tv-world .tv-content .repo-state{justify-self:start;padding:4px 10px;border:2px solid var(--void);border-radius:999px;font-size:12px;font-weight:700;background:#fff}
 
 /* Campus map */
 .tv-world .tv-content .campus-map-page .map-panel{padding:0}

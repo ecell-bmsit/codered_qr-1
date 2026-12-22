@@ -2,6 +2,8 @@ const express=require('express');
 const db=require('../db');
 const config=require('../config');
 const {requireAuth,forgetParticipant,cookieOptions}=require('../auth');
+const {handleFromName,ensureHandle}=require('../handle');
+const {getSubmissionsOpen,checkRepository}=require('../submissions');
 const router=express.Router();
 router.use(requireAuth,(req,res,next)=>req.user.role==='participant'?next():res.status(403).json({message:'Participant access required'}));
 const fields='id,name,email,participant_id,team_id,track,hall,seat_number,username,bio,github_profile,linkedin_url,portfolio_url,avatar_key,onboarding_completed';
@@ -10,9 +12,9 @@ function expiredProfile(req,res){
   res.clearCookie('token',cookieOptions());
   return res.status(401).json({message:'Participant record unavailable. Sign in again with a fresh code.'});
 }
-router.get('/me',async(req,res,next)=>{try{const {data,error}=await db.from('participants').select(fields).eq('id',req.user.userId).maybeSingle();if(error)throw error;if(!data)return expiredProfile(req,res);res.json({participant:data});}catch(error){next(error);}});
+router.get('/me',async(req,res,next)=>{try{const {data,error}=await db.from('participants').select(fields).eq('id',req.user.userId).maybeSingle();if(error)throw error;if(!data)return expiredProfile(req,res);res.json({participant:await ensureHandle(data,fields)});}catch(error){next(error);}});
 router.get('/event',async(req,res,next)=>{try{const {data,error}=await db.from('participants').select('participant_id,team_id,track,hall,seat_number').eq('id',req.user.userId).single();if(error)throw error;res.json({assignment:{participantId:data.participant_id,teamId:data.team_id,track:data.track,hall:data.hall,seatNumber:data.seat_number},schedule:config.eventSchedule});}catch(error){next(error);}});
-router.patch('/me',async(req,res,next)=>{try{const allowed=['name','username','bio','github_profile','linkedin_url','portfolio_url','avatar_key'];const changes=Object.fromEntries(allowed.filter(k=>Object.hasOwn(req.body,k)).map(k=>[k,typeof req.body[k]==='string'?req.body[k].trim()||null:req.body[k]]));if(!Object.keys(changes).length)return res.status(400).json({message:'No supported profile fields provided'});
+router.patch('/me',async(req,res,next)=>{try{const allowed=['bio','github_profile','linkedin_url','portfolio_url','avatar_key'];const changes=Object.fromEntries(allowed.filter(k=>Object.hasOwn(req.body,k)).map(k=>[k,typeof req.body[k]==='string'?req.body[k].trim()||null:req.body[k]]));if(!Object.keys(changes).length&&req.body.village_theme===undefined)return res.status(400).json({message:'No supported profile fields provided'});
   const theme=req.body.village_theme;
   if(theme!==undefined&&!['dune','doom','default'].includes(theme)){
     return res.status(400).json({message:'Choose Dune, Doom or Default.'});
@@ -25,7 +27,7 @@ router.patch('/me',async(req,res,next)=>{try{const allowed=['name','username','b
     }
   }
   if(changes.name!=null&&(typeof changes.name!=='string'||changes.name.length<2))return res.status(400).json({message:'Name must be 2–100 characters'});
-  if(changes.username&&!/^[a-z0-9-]{3,30}$/.test(changes.username))return res.status(400).json({message:'Username must be 3–30 lowercase letters, numbers, or hyphens'});for(const key of ['github_profile','linkedin_url','portfolio_url'])if(changes[key]&&!isUrl(changes[key]))return res.status(400).json({message:`${key} must be a valid http(s) URL`});const current=await db.from('participants').select('name,username,github_profile,linkedin_url,portfolio_url,onboarding_completed').eq('id',req.user.userId).maybeSingle();if(current.error)throw current.error;if(!current.data)return expiredProfile(req,res);const merged={...current.data,...changes};if(!current.data.onboarding_completed&&(!merged.name||merged.name.length<2||!merged.username||![merged.github_profile,merged.linkedin_url,merged.portfolio_url].some(Boolean)))return res.status(400).json({message:'Enter your name, choose a username, and add at least one professional link to finish onboarding'});
+  for(const key of ['github_profile','linkedin_url','portfolio_url'])if(changes[key]&&!isUrl(changes[key]))return res.status(400).json({message:`${key} must be a valid http(s) URL`});const current=await db.from('participants').select('name,username,github_profile,linkedin_url,portfolio_url,onboarding_completed').eq('id',req.user.userId).maybeSingle();if(current.error)throw current.error;if(!current.data)return expiredProfile(req,res);const merged={...current.data,...changes};const username=handleFromName(merged.name);if(!username)return res.status(400).json({message:'Enter your name so a handle can be created'});changes.username=username;if(!current.data.onboarding_completed&&(!merged.name||merged.name.length<2))return res.status(400).json({message:'A name is required to finish onboarding'});
   if(current.data.onboarding_completed){
     if(theme!==undefined)return res.status(409).json({message:'Your village was locked during onboarding.'});
   }else{
@@ -35,7 +37,7 @@ router.patch('/me',async(req,res,next)=>{try{const allowed=['name','username','b
   const {data,error}=await db.from('participants').update(changes).eq('id',req.user.userId).select(fields).maybeSingle();if(error?.code==='P0001'&&error.message==='Village selection is permanent'){
     return res.status(409).json({message:'Your village was already selected. Refresh to continue.'});
   }
-  if(error?.code==='23505')return res.status(409).json({message:'That username is already taken'});if(error)throw error;
+  if(error?.code==='23505')return res.status(409).json({message:'That handle is already used by another player'});if(error)throw error;
   if(!data){
     const check=await db.from('participants').select('id').eq('id',req.user.userId).maybeSingle();
     if(check.error)throw check.error;
@@ -45,8 +47,29 @@ router.patch('/me',async(req,res,next)=>{try{const allowed=['name','username','b
   }
   res.json({participant:data});}catch(error){next(error);}});
 function isUrl(value){try{return ['http:','https:'].includes(new URL(value).protocol);}catch{return false;}}
-router.get('/repository',async(req,res,next)=>{try{let result=await db.from('participants').select('github_link').eq('id',req.user.userId).single();if(missingColumn(result.error,'github_link'))result=await db.from('participants').select('github_profile').eq('id',req.user.userId).single();if(result.error)throw result.error;res.json({githubLink:result.data.github_link||result.data.github_profile||null,submissionsOpen:config.submissionsOpen});}catch(error){next(error);}});
-router.put('/repository',async(req,res,next)=>{try{if(!config.submissionsOpen)return res.status(423).json({message:'Project submissions are currently locked'});const parsed=parseGithubRepository(req.body.githubLink);if(!parsed)return res.status(400).json({message:'Enter a GitHub repository URL such as https://github.com/owner/repository'});const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),5000);let response;try{response=await fetch(`https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`,{headers:{'user-agent':'CodeRed-Portal','accept':'application/vnd.github+json'},signal:controller.signal});}finally{clearTimeout(timeout);}if(response.status===404)return res.status(400).json({message:'Repository is private or does not exist. Only public repositories are accepted'});if(!response.ok)return res.status(503).json({message:'GitHub could not verify this repository. Try again shortly'});const metadata=await response.json();if(metadata.private)return res.status(400).json({message:'Only public repositories are accepted'});const canonical=metadata.html_url;let result=await db.from('participants').update({github_link:canonical}).eq('id',req.user.userId).select('id').maybeSingle();if(missingColumn(result.error,'github_link'))result=await db.from('participants').update({github_profile:canonical}).eq('id',req.user.userId).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data)return res.status(404).json({message:'Participant not found'});res.json({message:'Project repository saved',githubLink:canonical});}catch(error){if(error.name==='AbortError')return res.status(503).json({message:'GitHub verification timed out. Try again'});next(error);}});
-function missingColumn(error,column){return error?.code==='42703'&&String(error.message||'').includes(column);}
-function parseGithubRepository(value){try{const url=new URL(String(value||'').trim());if(url.protocol!=='https:'||!['github.com','www.github.com'].includes(url.hostname))return null;const parts=url.pathname.split('/').filter(Boolean);if(parts.length!==2)return null;return{owner:parts[0],repo:parts[1].replace(/\.git$/,'')};}catch{return null;}}
+async function teamContext(userId){
+  const me=await db.from('participants').select('id,name,team_id,team_role,github_link').eq('id',userId).single();
+  if(me.error)throw me.error;
+  const teamId=me.data.team_id?.trim()||null;
+  let members=[me.data];
+  if(teamId){const team=await db.from('participants').select('id,name,team_role,github_link').eq('team_id',me.data.team_id);if(team.error)throw team.error;members=team.data||[me.data];}
+  const leader=members.find(m=>m.team_role==='leader');
+  const isLeader=me.data.team_role==='leader'||(!teamId&&!leader);
+  const githubLink=members.map(m=>m.github_link).find(Boolean)||null;
+  return{teamId,isLeader,leaderName:leader?.name||null,githubLink};
+}
+router.get('/repository',async(req,res,next)=>{try{const [ctx,open]=await Promise.all([teamContext(req.user.userId),getSubmissionsOpen()]);res.json({githubLink:ctx.githubLink,submissionsOpen:open,isLeader:ctx.isLeader,teamName:ctx.teamId,leaderName:ctx.leaderName});}catch(error){next(error);}});
+router.put('/repository',async(req,res,next)=>{try{
+  if(!(await getSubmissionsOpen()))return res.status(423).json({message:'Project submissions are currently locked'});
+  const ctx=await teamContext(req.user.userId);
+  if(!ctx.isLeader)return res.status(403).json({message:'Only your team leader can submit the repository'+(ctx.leaderName?' ('+ctx.leaderName+')':'')});
+  const check=await checkRepository(req.body.githubLink);
+  if(!check.ok)return res.status(check.status).json({message:check.message});
+  const target=ctx.teamId?db.from('participants').update({github_link:check.canonical}).eq('team_id',ctx.teamId):db.from('participants').update({github_link:check.canonical}).eq('id',req.user.userId);
+  const result=await target.select('id');
+  if(result.error)throw result.error;
+  if(!result.data?.length)return res.status(404).json({message:'Participant not found'});
+  res.json({message:'Project repository saved for your whole team',githubLink:check.canonical});
+}catch(error){next(error);}});
 module.exports=router;
+

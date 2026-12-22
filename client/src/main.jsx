@@ -12,6 +12,7 @@ import {VolunteerFoodDay,VolunteerFoodDays,VolunteerInventoryHome,VolunteerInven
 import {ResourceTracking} from './pages/ResourceTracking';
 import {RepositoryAudit} from './pages/RepositoryAudit';
 import {QrScanner} from './pages/QrScanner';
+import {PortalGuide} from './pages/PortalGuide';
 import {ParticipantRoster} from './pages/ParticipantRoster';
 import {CampusMap} from './pages/CampusMap';
 import {WinterControl} from './pages/WinterTimer';
@@ -21,19 +22,21 @@ import {WinterVillageGame} from './pages/WinterVillageGame';
 import {ErrorBoundary} from './ErrorBoundary';
 import '@fontsource/bowlby-one/400.css';import '@fontsource-variable/rubik/wght.css';
 import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';import './volunteer.css';
-import {PortalTV} from './PortalTV';
+import {PortalTV,ScreenWait} from './PortalTV';
 import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
-const Loading=()=> <div className="arc-world arc-theme"><main className="center"><div className="panel" role="status">Loading session…</div></main></div>;
+const Loading=()=> <div className="arc-world tv-world tv-wait-page"><ScreenWait/></div>;
+const StaffLoading=()=> <main className="center"><div className="panel" role="status">Loading...</div></main>;
 function Arcade({children}){return children;}
 function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;return user?children:<Navigate to="/login" replace/>;}
-function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
-function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
-function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
+function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&returnTo=${returnTo}`} replace/>;}
+function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&returnTo=${returnTo}`} replace/>;}
+function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(allowOnboarding&&user.onboardingCompleted)return <Navigate to="/" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
 function App(){return <PortalTV>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
   <Route path="/pass" element={<ParticipantGuard><PassScreen/></ParticipantGuard>}/>
+  <Route path="/portal-guide" element={<ParticipantGuard><PortalGuide/></ParticipantGuard>}/>
   <Route path="/login" element={<Login/>}/><Route path="/staff-login" element={<StaffLogin/>}/>
   <Route path="/p/:username" element={<Arcade><PublicProfile/></Arcade>}/><Route path="/nfc/t/:token" element={<NfcProfile/>}/>
   <Route path="/volunteer/nfc/:token" element={<RoleGuard role="volunteer"><VolunteerNfc/></RoleGuard>}/>
@@ -59,7 +62,7 @@ function App(){return <PortalTV>
   <Route path="/repository" element={<ParticipantGuard><Arcade><Repository/></Arcade></ParticipantGuard>}/>
   <Route path="/event" element={<ParticipantGuard><Arcade><EventInfo/></Arcade></ParticipantGuard>}/><Route path="/leaderboard" element={<ParticipantGuard><Arcade><Leaderboard/></Arcade></ParticipantGuard>}/>
   <Route path="/timer/control" element={<StaffGuard><WinterControl/></StaffGuard>}/>
-  <Route path="/timer" element={<Guard><WinterTimer/></Guard>}/>
+  <Route path="/timer" element={<WinterTimer/>}/>
   <Route path="/winter-challenges" element={<ParticipantGuard><WinterChallenges/></ParticipantGuard>}/>
   <Route path="/games/:id?" element={<ParticipantGuard><React.Suspense fallback={<Loading/>}><GamingCorner/></React.Suspense></ParticipantGuard>}/>
   <Route path="/game" element={<ParticipantGuard><WinterVillageGame/></ParticipantGuard>}/>

@@ -155,7 +155,7 @@ export class VillageScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-F2', () => this.setDebug(!this.debugOn));
     }
 
-    this.spawnAnimals();
+    this.animals = this.physics.add.group();
     this.buildAmbient();
     this.buildLighting();
 

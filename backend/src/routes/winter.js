@@ -20,6 +20,12 @@ function houseTasks(rows,results,userId){
   });
 }
 async function allResults(){const data=[];for(let start=0;;start+=1000){const r=await db.from('winter_submissions').select('id,user_id,task_id,status,points,review_note,verified_at,created_at,participants(name,participant_id),tasks(title)').order('id').range(start,start+999);if(r.error)return r;data.push(...r.data);if(r.data.length<1000)return {data,error:null};}}
+// Public, read-only feed for the /timer display: no login needed.
+router.get('/public',async(req,res,next)=>{try{
+ const [event,results]=await Promise.all([db.from('winter_event').select('*').eq('id',1).single(),allResults()]);
+ for(const result of [event,results])if(result.error)throw result.error;
+ res.set('Cache-Control','no-store').json({event:event.data,serverNow:new Date().toISOString(),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,8).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points}))});
+}catch(e){next(e);}});
 router.use(requireAuth);
 const staff=(req,res,next)=>['admin','volunteer'].includes(req.user.role)?next():res.status(403).json({message:'Staff access required'});
 router.get('/',async(req,res,next)=>{try{

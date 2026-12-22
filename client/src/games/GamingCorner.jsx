@@ -5,6 +5,7 @@ import {useAuth} from '../auth';
 import {games,createGame,input,step} from './games.js';
 import {draw} from './draw.js';
 import {CabinetGlass} from '../artwork/ArcadeCabinet';
+import {api} from '../api';
 import './games.css';
 
 function bestKey(user,id){return 'codered:games:'+user.userId+':'+id;}
@@ -35,12 +36,26 @@ function scoreLine(s){
   if(s.id==='memory')return s.pairs.size/2+'/8 pairs · '+s.score+(s.score===1?' turn':' turns');
   return 'Score '+s.score;
 }
+function GameLeaderboard({game,user,revision}){
+  const [leaders,setLeaders]=useState([]),[error,setError]=useState('');
+  useEffect(()=>{
+    let active=true;
+    const load=()=>api(`/api/games/${game.id}/leaderboard`).then(data=>{if(active){setLeaders(data.leaders);setError('');}}).catch(e=>{if(active)setError(e.message);});
+    load();const timer=setInterval(load,15000);
+    return ()=>{active=false;clearInterval(timer);};
+  },[game.id,revision]);
+  return <section className="gc-leaders" aria-label={`${game.name} leaderboard`}><h2>Leaderboard</h2>
+    <p>{game.id==='memory'?'Fewest turns wins':'Highest score wins'} · Updates every 15 seconds</p>
+    {error?<p role="alert">{error}</p>:leaders.length?<ol>{leaders.map(player=><li key={player.id} className={player.id===user.userId?'is-you':''}><b>#{player.rank}</b><span>{player.name}</span><strong>{player.score}{game.id==='memory'?' turns':''}</strong></li>)}</ol>:<p>Be the first to set a score.</p>}
+  </section>;
+}
 const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
 function Play({game,user}){
   const canvas=useRef(null),engine=useRef(null);
   const [phase,setPhase]=useState('ready');
   const [score,setScore]=useState('');
   const [ending,setEnding]=useState('');
+  const [revision,setRevision]=useState(0),[saveError,setSaveError]=useState('');
   const memory=game.id==='memory',snake=game.id==='snake';
   useEffect(()=>{
     const board=canvas.current,ctx=board.getContext('2d');
@@ -69,6 +84,8 @@ function Play({game,user}){
       if(dirty||(!snake&&!memory)||head!==state.body?.[0]||faces!==state.flipped?.length||state.end)paint();
       if(state.end){
         record(user,state);setEnding(state.end);change('finished');
+        api(`/api/games/${game.id}/score`,{method:'POST',body:JSON.stringify({score:state.score})})
+          .then(()=>{setSaveError('');setRevision(n=>n+1);}).catch(e=>setSaveError(`Score could not be shared: ${e.message}`));
       }else frame=requestAnimationFrame(loop);
     }
     function toggle(){
@@ -129,6 +146,7 @@ function Play({game,user}){
       <h1>{game.name}</h1>
       <p>{game.goal}</p><p>{game.keys}</p>
       <div className="gc-score"><strong>{score}</strong><span>Best {best??'—'}</span></div>
+      {saveError&&<p role="alert">{saveError}</p>}
       {phase==='playing'&&<button className="gc-action" onPointerUp={e=>{if(e.pointerType==='touch')engine.current.pause();}}
         onClick={()=>engine.current.pause()}>Pause</button>}
     </div>
@@ -142,6 +160,7 @@ function Play({game,user}){
       </div>}
     </div>
     {snake&&<div className="gc-pad">{['left','up','down','right'].map((dir,i)=><button key={dir} aria-label={dir} disabled={phase!=='playing'} onClick={()=>engine.current.turn(dir)}>{['←','↑','↓','→'][i]}</button>)}</div>}
+    <GameLeaderboard game={game} user={user} revision={revision}/>
   </section>;
 }
 
@@ -155,7 +174,7 @@ export function GamingCorner(){
   if(!game)return <main className="gc-lobby">
     <h1>Gaming <span>Corner</span></h1>
     <nav aria-label="Choose a game">{games.map((g,i)=><Preview key={g.id} index={i} game={g} user={user}/>)}</nav>
-    <p>Personal bests stay on this device. Games do not affect Winter Challenge points.</p>
+    <p>Each game has a shared leaderboard. Games do not affect Winter Challenge points.</p>
   </main>;
   return <main className="arc-world gc">
     <CabinetGlass/>

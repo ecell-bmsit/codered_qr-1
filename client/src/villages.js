@@ -6,3 +6,8 @@ export const villages=[
 export function villageName(theme){
   return villages.find(v=>v.id===theme)?.name||'Winter Village';
 }
+
+export function currentVillage(){
+  const saved=sessionStorage.getItem('codered-current-village');
+  return saved==='doom'||saved==='dune'?saved:'default';
+}

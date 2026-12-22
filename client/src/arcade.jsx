@@ -31,7 +31,7 @@ export const EVENT_TOOLS=[
   {to:'/repository',icon:'repo',label:'Project Repository',short:'Repo'},
   {to:'/event',icon:'schedule',label:'Schedule & Seating',short:'Schedule'},
   {to:'/campus-map',icon:'map',label:'Campus Map',short:'Map'},
-  {to:'/operations',icon:'help',label:'Announcements & Help',short:'Help'}
+  {to:'/operations',icon:'help',label:'Help & announcements',short:'Help'}
 ];
 
 export const eventName="Codered'26";
@@ -43,7 +43,6 @@ export function ArcadeBar({logout}){
       {EVENT_TOOLS.map(tool=><NavLink key={tool.to} to={tool.to} className="arc-nav-btn"><Icon name={tool.icon}/><span className="arc-nav-full">{tool.label}</span><span className="arc-nav-short" aria-hidden="true">{tool.short}</span></NavLink>)}
     </nav>
     <div className="arc-bar-actions">
-      <Link className="arc-ghost" to="/timer"><Icon name="timer"/><span>Timer & points</span></Link>
       {logout&&<button type="button" className="arc-ghost" onClick={logout}><Icon name="exit"/><span>Log out</span></button>}
     </div>
   </header>;

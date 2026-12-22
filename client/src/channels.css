@@ -21,6 +21,27 @@
 .tv-world .tv-home{
   gap:clamp(4px,2.1cqh,16px);background:none;border:0;box-shadow:none;border-radius:0;
 }
+.tv-world .tv-content:has(.tv-wait){overflow:hidden}
+.tv-world .tv-wait{
+  height:100%;min-height:100%;align-items:center;justify-content:center
+}
+.tv-screen[data-program=false] .tv-wait{padding-bottom:clamp(8px,12cqh,18cqh)}
+.tv-wait-page{
+  min-height:100dvh;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 50% 36%,#421055,#130825 64%,#060419)
+}
+.tv-wait-page .tv-wait{min-height:100dvh;padding:24px}
+.tv-wait p{
+  margin:0;max-width:22ch;color:var(--void);text-align:center;
+  font:400 clamp(18px,min(6.4cqw,8cqh),28px)/1.2 var(--display);
+  text-shadow:1px 1px #fb73af,-1px -1px #77ffc1
+}
+.tv-wait a{margin-top:12px;color:var(--pink-lo);font:700 15px/1.3 var(--body)}
+.tv-world .tv-wait-line{
+  display:grid;place-items:center;flex:1;min-height:min(36cqh,11em);
+  margin:0;padding:12px 8px;text-align:center;color:var(--ground);
+  font:600 clamp(14px,3.4cqw,17px)/1.35 var(--body)
+}
 .tv-home .arc-id-text h1,.tv-login h1{
   margin:0;font:400 clamp(20px,min(8.2cqw,13cqh),56px)/1.13 var(--display);
   text-align:center;color:#26163f;text-shadow:1px 1px #fb73af,-1px -1px #77ffc1
@@ -55,10 +76,9 @@
   clip-path:polygon(0 0,33% 0,33% 17%,66% 17%,66% 33%,100% 33%,100% 67%,66% 67%,66% 83%,33% 83%,33% 100%,0 100%);
   visibility:hidden
 }
-.tv-home nav:not(:has(a:is(:hover,:focus-visible))) .village,
+.tv-home nav a.is-selected,
 .tv-home nav a:is(:hover,:focus-visible){color:var(--pink-lo);text-shadow:1px 1px var(--cream)}
-.tv-home nav:not(:has(a:is(:hover,:focus-visible))) .village::before,
-.tv-home nav a:is(:hover,:focus-visible)::before{visibility:visible}
+.tv-home nav a.is-selected::before{visibility:visible}
 .channel :is(a,button):active{transform:translateY(2px)}
 .tv-world .tv-options{width:min(100%,780px);margin:auto;padding:12px 4%;text-align:left}
 .tv-options header{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:0;padding:0;border:0}
@@ -92,6 +112,12 @@
 .tv-pass .arc-pass-actions{display:flex;flex-wrap:wrap;gap:8px}
 .tv-pass .arc-pass-actions .arc-btn{flex:1;background:var(--void);color:var(--mint-hi);text-decoration:none;box-shadow:none}
 .tv-pass .arc-pass-actions .arc-btn:hover{background:var(--ground)}
+.tv-pass .arc-pass{align-items:center;gap:16px;text-align:center}
+.tv-pass .arc-pass-head{width:100%;align-items:center}
+.tv-pass .arc-pass-handle{color:var(--void);font-weight:800;font-size:18px;overflow-wrap:anywhere}
+.tv-pass .arc-pass-help{max-width:30ch;color:var(--void);font-size:14px;line-height:1.45;font-weight:600}
+.tv-pass .arc-pass-scan{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);min-height:48px;padding:10px 16px;border:3px solid var(--void);border-radius:12px;background:var(--void);color:var(--mint-hi);font-weight:800;text-decoration:none;text-align:center}
+.tv-pass .arc-pass-scan:hover,.tv-pass .arc-pass-scan:focus-visible{background:var(--ground);outline:3px solid var(--pink);outline-offset:3px}
 .tv-screen[data-program=false] .tv-content:has(.tv-login){
   padding-bottom:clamp(0px,100cqh - 304px,17cqh)
 }

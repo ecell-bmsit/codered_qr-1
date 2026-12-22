@@ -1,22 +1,25 @@
 import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api';
+import {useAuth} from '../auth';
+import {rememberHome} from '../homeCache';
 import {Paged,ProgramPanel,ProgramTabs} from '../Program';
 
 const fields=[['participantId','Participant ID'],['teamId','Team'],['track','Track'],['hall','Hall'],['seatNumber','Seat']];
 
 export function EventInfo(){
+  const {user}=useAuth();
   const [data,setData]=useState(null);
   const [error,setError]=useState('');
   const [tab,setTab]=useState('seat');
   const [day,setDay]=useState(0);
-  useEffect(()=>{api('/api/participants/event').then(setData).catch(e=>setError(e.message));},[]);
+  useEffect(()=>{api('/api/participants/event').then(event=>{setData(event);rememberHome(user?.userId,{event});}).catch(e=>setError(e.message));},[user?.userId]);
   const schedule=data?.schedule||[];
   const current=schedule[Math.min(day,schedule.length-1)];
   return <main className="shell narrow program-fit event-program">
     <header><div><h1>Your event checkpoint</h1></div><Link to="/">Back to hub</Link></header>
     {error&&<p className="error" role="alert">{error}</p>}
-    {!data&&!error&&<p role="status">Loading assignment…</p>}
+    {!data&&!error&&<p className="tv-wait-line" role="status">Loading assignment…</p>}
     {data&&<>
       <ProgramTabs label="Event guide" value={tab} onChange={setTab}
         tabs={[{id:'seat',label:'Seat assignment'},{id:'schedule',label:'Schedule'}]}/>

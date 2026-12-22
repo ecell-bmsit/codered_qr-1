@@ -8,7 +8,7 @@ export function StaffLogin(){
   const navigate=useNavigate();
   const [params,setParams]=useSearchParams();
   const role=params.get('role')==='admin'?'admin':'volunteer';
-  const [email,setEmail]=useState('');
+  const [email,setEmail]=useState(role==='volunteer'?'volunteercr26@bmsit.in':'');
   const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -20,6 +20,7 @@ export function StaffLogin(){
     const nextParams=new URLSearchParams(params);
     nextParams.set('role',next);
     setParams(nextParams,{replace:true});
+    setEmail(next==='volunteer'?'volunteercr26@bmsit.in':'');
     setError('');
   }
 

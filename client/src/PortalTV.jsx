@@ -8,13 +8,19 @@ import './tv-pages.css';
 import './channels.css';
 
 const routePath=location=>location.pathname.replace(/\/+$/,'').toLowerCase()||'/';
-const fullViewport=path=>path.startsWith('/games/')||path==='/game'||path==='/timer';
+const fullViewport=path=>path==='/game'||path==='/timer';
 const powerOff=[
   {transform:'scale(1)',opacity:1,easing:'cubic-bezier(.6,0,.9,.55)'},
   {transform:'scale(1,.005)',opacity:1,offset:.54,easing:'ease-in'},
   {transform:'scale(.006,.005)',opacity:1,offset:.88},
   {transform:'scale(.001,.002)',opacity:0}
 ];
+
+export function ScreenWait({label='Loading...'}){
+  return <main className="channel tv-wait" aria-busy="true">
+    <p role="status">{label}</p>
+  </main>;
+}
 
 export function PortalTV({children}){
   const {user,loading,shell}=useAuth();
@@ -23,7 +29,7 @@ export function PortalTV({children}){
   const staffPath=/^\/(staff|admin|volunteer|timer\/control)/.test(path);
   const role=user?.role||(loading&&path!=='/login'?shell:'');
   if(staffPath||role==='admin'||role==='volunteer')return <Routes>{children}</Routes>;
-  if(loading&&!role&&path!=='/login'&&path!=='/')return <main className="center"><div className="panel" role="status">Loading session…</div></main>;
+  if(fullViewport(path))return <Routes>{children}</Routes>;
   return <PortalStage location={location}>{children}</PortalStage>;
 }
 
@@ -116,7 +122,7 @@ function Cabinet({location,children}){
     </nav>}
     <div className="tv-content" key={pathname} ref={content} tabIndex={-1}
       onClickCapture={path==='/menu'?rememberMenu:undefined}>
-      <ErrorBoundary>{loading&&path!=='/login'?<p role="status">Loading session…</p>:children}</ErrorBoundary>
+      <ErrorBoundary>{loading?<ScreenWait/>:children}</ErrorBoundary>
     </div>
   </Television>;
 }

@@ -1,7 +1,7 @@
 const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const router=express.Router();router.use(requireAuth);
 
 // Keep venue credentials out of public responses and shared caches.
-const demoWifi={ssid:'Codered26-Demo',password:'PixelPass26',demo:true};
+const demoWifi={ssid:'CODE-RED-26',password:'codered26',demo:true};
 const missingWifiTable=error=>['PGRST205','42P01'].includes(error?.code);
 router.get('/wifi',async(req,res,next)=>{
   res.set('Cache-Control','private, no-store');

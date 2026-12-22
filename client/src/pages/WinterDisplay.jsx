@@ -43,7 +43,7 @@ export function WinterTimer(){
  const [awards,setAwards]=useState([]),seen=useRef(null);
  useEffect(()=>{
   let active=true;
-  const load=async()=>{try{const d=await api('/api/winter');if(active){setEvent(d.event);setOffset(Date.parse(d.serverNow)-Date.now());setFailed(false);const fresh=seen.current?d.recent.filter(r=>!seen.current.has(r.id)).reverse():[];seen.current=new Set(d.recent.map(r=>r.id));if(fresh.length)setAwards(queue=>[...queue,...fresh]);}}catch{if(active)setFailed(true);}};
+  const load=async()=>{try{const d=await api('/api/winter/public');if(active){setEvent(d.event);setOffset(Date.parse(d.serverNow)-Date.now());setFailed(false);const fresh=seen.current?d.recent.filter(r=>!seen.current.has(r.id)).reverse():[];seen.current=new Set(d.recent.map(r=>r.id));if(fresh.length)setAwards(queue=>[...queue,...fresh]);}}catch{if(active)setFailed(true);}};
   load();const poll=setInterval(load,5000),tick=setInterval(()=>setNow(Date.now()),1000);
   return()=>{active=false;clearInterval(poll);clearInterval(tick);};
  },[]);

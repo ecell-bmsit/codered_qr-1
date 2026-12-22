@@ -11,7 +11,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const controls = createRoot(document.getElementById('controls')!);
 const scene = new GameScene(house => {
   if (window.parent === window) {
-    location.assign('/winter-challenges?house=' + house);
+    location.assign(house === '2' ? '/games' : '/winter-challenges?house=' + house);
     return;
   }
   window.parent.postMessage({ type: 'winter-house', house }, location.origin);
@@ -24,11 +24,10 @@ async function start() {
     document.documentElement.dataset.world=theme;
     document.title=label;
     document.getElementById('game')!.setAttribute('aria-label',label);
-    document.getElementById('loading')!.textContent='Loading '+label+'...';
   }
   await document.fonts.load('12px PressStart2P').catch(() => {});
   const game = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'game', pixelArt: true, backgroundColor: '#081532',
+    type: Phaser.CANVAS, parent: 'game', pixelArt: true, backgroundColor: '#081532',
     scale: { mode: Phaser.Scale.RESIZE, width: innerWidth, height: innerHeight },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 } } },
     scene,
@@ -37,7 +36,7 @@ async function start() {
         document.getElementById('loading')?.remove();
         controls.render(<>
           {touch && <VirtualJoystick onMove={(x, y) => scene.updateJoystick(x, y)} />}
-          <div id="hint">{touch ? 'Drag below to move' : 'WASD or arrow keys to move'} &middot; Walk up to a door to enter</div>
+          <div id="hint">{touch ? 'Drag below to move' : 'WASD or arrow keys to move'} &middot; Walk into the portal to change villages</div>
         </>);
         window.focus();
       }),

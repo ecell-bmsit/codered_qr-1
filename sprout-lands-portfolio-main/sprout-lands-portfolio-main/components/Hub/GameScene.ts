@@ -16,7 +16,7 @@ const BUILDING_SCALE = 2;
 const portal = import.meta.env.MODE === 'portal';
 const destinations = {
   projeler: { house: 1, label: 'MEET', signY: 40 },
-  sosyal: { house: 2, label: 'BUILD', signY: 57 },
+  sosyal: { house: 2, label: 'GAMES', signY: 57 },
   galeri: { house: 3, label: 'FEEDBACK', signY: 36 },
 };
 const buildings = WORLD.buildings.map(b => {
@@ -63,6 +63,7 @@ export class GameScene extends Phaser.Scene {
   private doors: Door[] = [];
   private chest!: Phaser.GameObjects.Sprite;
   private chestOpen = false;
+  private worldPortal?: { x: number; y: number };
   private entering = false;
   private debugOn = false;
   private doorDebug?: Phaser.GameObjects.Graphics;
@@ -104,6 +105,7 @@ export class GameScene extends Phaser.Scene {
     this.buildGates();
     // Up and to the left of the spawn point: in view on arrival, clear of the chest and the plaza.
     this.buildTownSign(WORLD.spawn.x - 60, WORLD.spawn.y - 54);
+    if (portal) this.buildWorldPortal(WORLD.spawn.x - 270, WORLD.spawn.y + 70);
 
     // Başlangıç: bir binadan dönüldüyse o binanın kapısının önü, yoksa meydan.
     const lastView = sessionStorage.getItem(returnKey);
@@ -113,7 +115,7 @@ export class GameScene extends Phaser.Scene {
     sessionStorage.removeItem(returnKey);
 
     this.player = this.physics.add.sprite(spawn.x, spawn.y, 'player');
-    this.player.setScale(2.5);
+    this.player.setScale(alternate ? 1.8 : 2.5);
     this.player.setCollideWorldBounds(true);
     // Çarpışma yalnız ayaklarda: karakter ağaç taçlarının ve çatıların arkasına geçebilir.
     this.player.setBodySize(12, 8);
@@ -124,7 +126,7 @@ export class GameScene extends Phaser.Scene {
     this.cursors = this.input.keyboard!.createCursorKeys();
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as any;
 
-    this.spawnAnimals();
+    this.animals = this.physics.add.group();
     if(alternate)atmosphere(this,WORLD_W,WORLD_H);
     else snowfall(this, WORLD_W, WORLD_H);
 
@@ -142,7 +144,7 @@ export class GameScene extends Phaser.Scene {
 
   // Town sign: solid along its whole base (no walking through the board) and greets the player up close.
   private buildTownSign(x: number, y: number) {
-    const sign = townSign(this, x, y);
+    const sign = townSign(this, x, y, theme);
     this.addBlock(...sign.block);
     let near = false;
     this.events.on('update', () => {
@@ -174,9 +176,10 @@ export class GameScene extends Phaser.Scene {
   private applyZoom() {
     const w = this.scale.width;
     const zoom = w < 500 ? 1.2 : w < 900 ? 1.5 : 2;
-    // Fit the complete welcome board above the spawn point and below the toolbar.
-    const plazaZoom = Math.min(w / (alternate ? 448 : 364), this.scale.height / 490);
-    this.cameras.main.setZoom(Math.min(zoom, Math.max(.7, plazaZoom)));
+    // Use Winter Village's framing for every theme, including after resize.
+    const plazaZoom = Math.min(w / 364, this.scale.height / 490);
+    const villageZoom = Math.min(zoom, Math.max(.7, plazaZoom));
+    this.cameras.main.setZoom(villageZoom);
   }
 
   // ---------------------------------------------------------------- dünya
@@ -227,6 +230,7 @@ export class GameScene extends Phaser.Scene {
       }
       if(alternate&&villageDecor(this,o.x,o.y))continue;
       if(alternate&&/^(flower|sprout|mush|bush|sunflower|tomato|wheat)/.test(o.f)){
+        if(theme==='doom' && /^(flower|sprout|mush|bush|sunflower)/.test(o.f))continue;
         scatter(this,o.x,o.y,!!o.flat,o.f);
         continue;
       }
@@ -263,8 +267,9 @@ export class GameScene extends Phaser.Scene {
 
   private taskSign(x: number, y: number, label: string, depth: number) {
     this.add.rectangle(x, y, 106, 22, alternate ? palette.dark : 0x452b39).setStrokeStyle(2, alternate ? palette.glow : 0xe7ac61).setDepth(depth);
-    this.add.text(x, y + 1, label, { fontFamily: 'PressStart2P, monospace', fontSize: '9px', color: '#fff1bb' })
+    const title = this.add.text(x, y + 1, label, { fontFamily: 'Arial, Helvetica, sans-serif', fontStyle: 'bold', fontSize: '13px', resolution: 1, color: '#fff1bb' })
       .setOrigin(0.5).setDepth(depth);
+    title.setScale(Math.min(1, 94 / title.width));
   }
 
   private addDoor(target: string, x: number, y: number, hintY: number) {
@@ -319,7 +324,7 @@ export class GameScene extends Phaser.Scene {
         a.area = area;
         a.nextAction = 0;
         a.nextEmote = 0;
-        a.setScale(2.5);
+        a.setScale(alternate ? 1.8 : 2.5);
         if (kind === 'chicken') {
           a.setBodySize(10, 6).setOffset(3, 9);
         } else {
@@ -469,6 +474,108 @@ export class GameScene extends Phaser.Scene {
     });
   }
 
+  private buildWorldPortal(x: number, y: number) {
+    const feetY = y + 30;
+    const left = x - 40;
+    const top = feetY - 90;
+    this.worldPortal = { x, y: feetY };
+    const frame = this.add.graphics().setDepth(feetY - 1);
+    frame.fillStyle(0x17121e, .25).fillEllipse(x + 3, feetY + 8, 92, 19);
+    const stone = theme === 'dune'
+      ? { face: 0x987044, alternate: 0x87603b, edge: 0xc8a572, groove: 0x493321, accent: 0xe8bc74 }
+      : theme === 'doom'
+        ? { face: 0x303132, alternate: 0x252629, edge: 0x55545a, groove: 0x100e15, accent: 0xcd5743 }
+        : { face: 0x52687c, alternate: 0x43596f, edge: 0xa8cddd, groove: 0x26394f, accent: 0xe2f5ff };
+    // One lintel row, three open rows, and one threshold row.
+    frame.fillStyle(0x171619).fillRect(left, top, 80, 100);
+    frame.fillStyle(0x27272a).fillPoints([
+      { x: left, y: top }, { x: left + 5, y: top - 5 },
+      { x: left + 85, y: top - 5 }, { x: left + 80, y: top }
+    ], true);
+    frame.fillStyle(0x101012).fillPoints([
+      { x: left + 80, y: top }, { x: left + 85, y: top - 5 },
+      { x: left + 85, y: top + 95 }, { x: left + 80, y: top + 100 }
+    ], true);
+    for (let row = 0; row < 5; row++) {
+      for (let col = 0; col < 4; col++) {
+        if (row >= 1 && row < 4 && col > 0 && col < 3) continue;
+        const bx = left + col * 20, by = top + row * 20;
+        frame.fillStyle((row + col) % 2 ? stone.alternate : stone.face).fillRect(bx + 1, by + 1, 18, 18);
+        frame.fillStyle(stone.edge).fillRect(bx + 1, by + 1, 18, 1);
+        frame.fillStyle(stone.edge).fillRect(bx + 1, by + 2, 1, 16);
+        frame.fillStyle(0x101112).fillRect(bx + 2, by + 18, 17, 1);
+        // Angular recessed channels reproduce the reference's maze-like stone faces.
+        const patterns = [
+          [[3, 8], [3, 4], [10, 4], [10, 3]],
+          [[8, 16], [8, 11], [15, 11], [15, 6]],
+          [[3, 12], [5, 12], [5, 16]],
+          [[12, 17], [16, 17], [16, 14]]
+        ];
+        for (const points of patterns) {
+          const flip = (row + col) % 2 === 1;
+          const path = points.map(([px, py]) => ({ x: bx + (flip ? 19 - px : px), y: by + py }));
+          frame.lineStyle(3, stone.groove).strokePoints(path, false);
+          frame.lineStyle(1, stone.edge, .65).strokePoints(path.map(p => ({ x: p.x + 1, y: p.y + 1 })), false);
+          frame.lineStyle(1, 0x0c0d0e).strokePoints(path, false);
+        }
+      }
+    }
+    for (const side of [-1, 1]) {
+      const sx = x + side * 30;
+      if (theme === 'dune') {
+        frame.lineStyle(1, stone.accent, .85);
+        for (let j = 0; j < 3; j++) {
+          const sy = top + 30 + j * 20;
+          frame.strokePoints([{ x: sx, y: sy - 5 }, { x: sx + 4, y: sy }, { x: sx, y: sy + 5 }, { x: sx - 4, y: sy }], true);
+        }
+      } else if (theme === 'doom') {
+        frame.lineStyle(1, stone.accent, .9).strokePoints([
+          { x: sx - 3, y: top + 20 }, { x: sx + 2, y: top + 36 },
+          { x: sx - 2, y: top + 42 }, { x: sx + 3, y: top + 62 }, { x: sx, y: top + 78 }
+        ], false);
+      } else {
+        frame.fillStyle(stone.accent).fillRect(sx - 9, top + 1, 18, 3);
+        frame.fillTriangle(sx - 7, top + 3, sx - 3, top + 3, sx - 5, top + 10);
+        frame.fillStyle(stone.accent, .7).fillRect(sx - 8, top + 40, 6, 2);
+      }
+    }
+    if (!alternate) frame.fillStyle(stone.accent).fillRect(left + 1, top, 78, 3);
+    const energy = this.add.graphics().setDepth(feetY - .8);
+    const openingTop = top + 20;
+    energy.fillStyle(0x3a0754).fillRect(x - 20, openingTop, 40, 60);
+    for (let inset = 0; inset < 8; inset++) {
+      energy.fillStyle(0x8d20c4, .09).fillRect(x - 19 + inset, openingTop + inset, 38 - inset * 2, 58 - inset * 2);
+    }
+    const centerY = openingTop + 30;
+    const spiral = this.add.graphics().setDepth(feetY - .7);
+    const drawSpiral = (phase: number) => {
+      spiral.clear();
+      for (let band = 0; band < 3; band++) {
+        const points: { x: number; y: number }[] = [];
+        for (let i = 0; i <= 220; i++) {
+          const angle = i * .12 + band * .2 + phase;
+          const radius = 1 + i / 220 * 17;
+          points.push({ x: x + Math.cos(angle) * radius, y: centerY + Math.sin(angle) * radius * 1.55 });
+        }
+        spiral.lineStyle(band === 0 ? 2 : 1, band === 0 ? 0xb246d9 : 0xd26aef, band === 0 ? .45 : .3);
+        spiral.strokePoints(points, false);
+      }
+    };
+    drawSpiral(0);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.addCounter({ from: 0, to: Math.PI * 2, duration: 6000, repeat: -1,
+        onUpdate: tween => drawSpiral(tween.getValue() ?? 0) });
+    }
+    const sparks = this.add.graphics().setDepth(feetY - .6);
+    for (const [dx, dy, size] of [[-10, -16, 1.4], [12, 18, 1.8], [-13, 20, 1], [6, -26, .7], [0, 10, .7]]) {
+      sparks.fillStyle(0xdabcec, .3).fillCircle(x + dx, centerY + dy, size * 2);
+      sparks.fillStyle(0xf4e3b1, .9).fillRect(x + dx - size, centerY + dy - .5, size * 2, 1);
+      sparks.fillRect(x + dx - .5, centerY + dy - size, 1, size * 2);
+    }
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.tweens.add({ targets: sparks, alpha: .4, duration: 1400, yoyo: true, repeat: -1 });
+    }
+  }
   private updateChest() {
     const near = Phaser.Math.Distance.Between(this.player.x, this.player.body.bottom, this.chest.x, this.chest.y) < 80;
     if (near === this.chestOpen) return;
@@ -550,6 +657,11 @@ export class GameScene extends Phaser.Scene {
     // Derinlik: ayakların hizası. Ağacın arkasındayken taç, önündeyken karakter üstte görünür.
     this.player.setDepth(this.player.body.bottom);
 
+    if (this.worldPortal && Phaser.Math.Distance.Between(this.player.x, this.player.body.bottom, this.worldPortal.x, this.worldPortal.y) < 32) {
+      this.entering = true;
+      window.parent.postMessage({ type: 'village-next' }, location.origin);
+      return;
+    }
     this.updateChest();
     this.updateGates();
     this.updateDoors(vy < -40 && absY >= absX * 0.5);

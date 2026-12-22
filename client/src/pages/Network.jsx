@@ -16,13 +16,14 @@ function statusLabel(person){
   return person.status;
 }
 
-function PersonLine({person,detail}){
+function PersonLine({person,detail,status}){
   return <>
     <div className="mini-avatar" aria-hidden="true">{initial(person.name)}</div>
     <div className="network-person">
       <strong>{person.name}</strong>
       <span>{detail}</span>
     </div>
+    {status&&<em className={`network-status is-${person.status}`}>{status}</em>}
   </>;
 }
 
@@ -103,7 +104,7 @@ export function Network(){
   return <main className="shell narrow network-page">
     <header>
       <div><h1>Your network</h1></div>
-      <Link className="network-scan" to="/scan"><Icon name="scan"/> Read a tag</Link>
+      <Link className="network-scan" to="/scan"><Icon name="scan"/> Tap on tag</Link>
     </header>
     {loading&&<p className="tv-wait-line" role="status">Loading your network…</p>}
     {loadError&&<p className="error" role="alert">{loadError} <button type="button" className="secondary" onClick={load}>Try again</button></p>}
@@ -139,10 +140,11 @@ export function Network(){
         <h2>People you met</h2>
         {people.length?<div className="connection-grid">
           {people.map(person=>{
-            const detail=`${statusLabel(person)} · ${person.teamId||'Individual'}`;
+            const detail=person.teamId||'Individual';
+            const status=statusLabel(person);
             return person.username
-              ?<Link className="connection" key={person.id} to={`/p/${person.username}`}><PersonLine person={person} detail={detail}/></Link>
-              :<div className="connection" key={person.id}><PersonLine person={person} detail={detail}/></div>;
+              ?<Link className="connection" key={person.id} to={`/p/${person.username}`}><PersonLine person={person} detail={detail} status={status}/></Link>
+              :<div className="connection" key={person.id}><PersonLine person={person} detail={detail} status={status}/></div>;
           })}
         </div>:<div className="program-empty">
           <strong>No one here yet</strong>

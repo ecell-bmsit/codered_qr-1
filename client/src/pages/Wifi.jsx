@@ -31,7 +31,7 @@ export function Wifi(){
   }
   return <main className="shell wifi-page">
     <header><h1><Icon name="wifi"/> Event Wi-Fi</h1></header>
-    {error?<p role="alert">{error}</p>:!wifi?<p role="status">Loading Wi-Fi details...</p>:<>
+    {error?<p role="alert">{error}</p>:!wifi?<p className="tv-wait-line" role="status">Loading Wi-Fi details…</p>:<>
       <p>{wifi.demo?'Demo only. Venue details will appear here.':'Choose this network in your Wi-Fi settings.'}</p>
       <dl>
         {[['Wi-Fi ID (SSID)',wifi.ssid],['Password',wifi.password]].map(([label,value])=>

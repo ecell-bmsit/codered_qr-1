@@ -226,87 +226,12 @@ export function fortress(scene:Phaser.Scene,x:number,y:number,width:number,heigh
   for(const a of [-13,11])r(a,-door+3,2,door-6,glow);
 }
 
-// All props reuse existing scenery footprints. No new blockers or interaction zones.
-const residents = new Map([
-  ['600,672','sentinel'], ['941,659','keeper'], ['936,816','scout'],
-  ['398,528','scout'], ['1363,672','sentinel'], ['547,1104','keeper']
-]);
-
 export function villageDecor(scene:Phaser.Scene,x:number,y:number){
   if(x===844 && y===617){
     standard(scene,x+25,y-3);
     return true;
   }
-  const role=residents.get(x+','+y);
-  if(!role)return false;
-  // Leave space for the wider welcome board beside the plaza sentinel.
-  const offset=x===600&&y===672 ? -19 : 0;
-  const g=scene.add.graphics().setPosition(x+offset,y-3).setDepth(y).setScale(2.5);
-  if(x>800)g.setScale(-2.5,2.5);
-  const r=(a:number,b:number,w:number,h:number,c:number)=>g.fillStyle(c).fillRect(a,b,w,h);
-  const ink=0x171626,metal=desert?0xffd695:0xb6cdcb;
-  const guard=role==='sentinel',keeper=role==='keeper';
-  const cloth=desert?(guard?0x893825:keeper?0x276064:0x5e3f46)
-    :(guard?0x38456a:keeper?0x065846:0x57265f);
-  const edge=desert?(guard?0xea7150:keeper?0x56958d:0xb57652)
-    :(guard?0x778cad:keeper?0x19ab83:0xad62bd);
-  g.fillStyle(ink,.34).fillEllipse(0,0,21,5);
-  // Boots, split coat, shoulder pieces and belt.
-  for(const a of [-5,2])r(a,-5,4,5,ink);
-  for(let i=0;i<11;i++){
-    const w=5+Math.floor(i/4);
-    r(-w-1,i-14,2*w+2,1,ink);
-    r(-w,i-14,2*w,1,cloth);
-    r(1-w,i-14,1,1,edge);
-    r(w-2,i-14,1,1,edge);
-  }
-  r(-2,-13,4,9,ink);r(-5,-9,11,2,ink);r(-1,-9,3,2,metal);
-  for(const a of [-8,5]){
-    r(a,-14,4,8,ink);r(a,-14,4,3,guard?metal:edge);
-    r(a+1,-10,2,3,mid);
-  }
-  // Each silhouette has a different headdress and a piece of equipment.
-  r(-6,-22,13,9,ink);r(-4,-24,9,2,ink);
-  r(-5,-21,11,7,cloth);r(-3,-23,8,3,edge);
-  r(-2,-20,8,5,ink);
-  if(desert){
-    r(-6,-21,13,2,keeper?edge:metal);
-    r(-4,-23,8,2,guard?cloth:metal);
-    r(-3,-16,10,2,guard?edge:metal);
-    r(-7,-17,3,5,edge);r(-10,-13,5,2,cloth);
-    if(keeper){r(-3,-25,6,2,cloth);r(1,-22,2,3,glow);}
-  }else{
-    r(-5,-22,11,2,metal);r(-3,-20,2,5,mid);
-    r(0,-16,6,2,metal);r(2,-17,1,4,light);
-    if(guard){
-      for(const a of [-6,5]){r(a,-26,2,6,ink);r(a,-25,1,5,glow);}
-      r(-2,-24,5,2,metal);
-    }else if(keeper){
-      r(-3,-25,6,3,cloth);r(-2,-26,4,1,edge);
-      r(-3,-22,8,2,edge);r(1,-23,2,3,glow);
-    }else{
-      r(-8,-21,3,6,edge);r(-9,-19,5,2,metal);
-    }
-  }
-  r(0,-18,2,1,glow);r(4,-18,2,1,glow);
-  if(guard){
-    r(9,-25,2,25,ink);r(9,-24,1,21,metal);
-    g.fillStyle(desert?0x8f3921:0x095446).fillTriangle(9,-24,9,-18,1,-22);
-    g.fillStyle(glow).fillTriangle(8,-25,12,-25,10,-30);
-    r(7,-10,4,2,edge);
-    r(-9,-12,8,8,ink);r(-8,-11,6,6,mid);r(-6,-10,2,4,glow);
-  }else if(keeper){
-    r(4,-10,9,2,metal);r(6,-12,5,2,ink);
-    g.fillStyle(glow,.18).fillCircle(10,-15,6);
-    g.fillStyle(glow).fillCircle(10,-15,3);
-    r(9,-17,2,2,0xffffff);
-  }else{
-    r(-10,-14,4,9,ink);r(-9,-13,2,6,edge);
-    r(-3,-13,11,5,ink);r(-2,-12,9,3,metal);
-    r(0,-11,2,1,cloth);r(5,-12,1,3,shade);
-    r(-2,-7,1,3,metal);
-  }
-  return true;
+  return false;
 }
 
 function standard(scene:Phaser.Scene,x:number,y:number){
@@ -336,14 +261,16 @@ function standard(scene:Phaser.Scene,x:number,y:number){
     g.fillStyle(ink).fillTriangle(-4,-51,4,-51,0,-56);
     g.fillStyle(trim).fillTriangle(-7,-20,7,-20,0,-13);
   }
-  scene.add.text(x,y-34,desert?'DUNE':'DOOMSDAY',{
-    fontFamily:'PressStart2P, monospace',fontSize:desert?'15px':'11px',
+  // Keep the landmark title inside its own facade, clear of the welcome board.
+  const title = scene.add.text(x,y-34,desert?'DUNE':'DOOMSDAY',{
+    fontFamily:'Arial, Helvetica, sans-serif',fontStyle:'bold',fontSize:'15px',resolution:1,
     color:hex(desert?0xffefc9:0xc6ffe0)
-  }).setLetterSpacing(desert?3:0).setResolution(2).setOrigin(.5).setShadow(0,2,hex(ink),0,false,true).setDepth(y+.1);
+  }).setOrigin(.5).setDepth(y+.1);
+  title.setScale(Math.min(1,(w*2-20)/title.width));
 }
 
 export function atmosphere(scene:Phaser.Scene,w:number,h:number){
-  if(!desert){
+  if(!desert && theme!=='doom'){
     const detail=scene.add.graphics().setDepth(-8);
     for(let i=0;i<35;i++){
       const a=(i*223)%w,b=(i*479)%h;
@@ -358,7 +285,7 @@ export function atmosphere(scene:Phaser.Scene,w:number,h:number){
   const dust=scene.add.graphics().setDepth(95000);
   const draw=(time:number)=>{
     dust.clear();
-    for(let i=0;i<300;i++){
+    for(let i=0;i<(theme==='doom'?55:300);i++){
       const x=desert?(i*313+time*.064)%w:i*313%w+8*Math.sin(i+time*.002);
       const y=desert?i*157%h+5*Math.sin(i+time*.001):h-(i*157+time*.02)%h;
       dust.fillStyle(desert?0xffedb5:glow,.36+.22*Math.sin(i+time*.002)).fillRect(x,y,desert?13:3,2);

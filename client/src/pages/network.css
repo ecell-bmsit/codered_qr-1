@@ -123,3 +123,48 @@
   }
   .tv-world .tv-content .network-reply button{flex:1}
 }
+
+/* refinement pass */
+.tv-world .tv-content .network-scan{
+  padding:0 14px;
+  border:2px solid var(--void);
+  border-radius:5px;
+  background:var(--key,#392662);
+  color:var(--cream,#fff7de);
+  font-size:15px;
+}
+.tv-world .tv-content .network-scan:hover{background:var(--pink-lo);color:var(--cream,#fff7de);text-decoration:none}
+.tv-world .tv-content .network-scan:focus-visible{outline:3px solid var(--void);outline-offset:2px}
+.tv-world .tv-content .network-page .stats span{font-size:14px;font-weight:600}
+.tv-world .tv-content .network-entry{padding-top:4px}
+.tv-world .tv-content .network-entry,
+.tv-world .tv-content .network-block{margin-top:20px}
+.tv-world .tv-content .network-entry p{font-size:16px;max-width:60ch}
+.tv-world .tv-content .network-block h2{padding-bottom:6px;border-bottom:2px solid var(--void);margin-bottom:0}
+.tv-world .tv-content .network-page .connection{
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px;
+  padding:12px 6px;
+  border-bottom:1px solid color-mix(in srgb,var(--ground) 35%,transparent);
+}
+.tv-world .tv-content .network-page .connection.is-request{grid-template-columns:auto minmax(0,1fr) auto}
+.tv-world .tv-content .network-page .connection:focus-visible{outline:3px solid var(--void);outline-offset:-3px}
+.tv-world .tv-content .network-person strong{font-size:17px}
+.tv-world .tv-content .network-person span{font-size:14px;color:var(--ground)}
+.tv-world .tv-content .network-status{
+  font:700 12px/1 var(--body);
+  font-style:normal;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:6px 9px;
+  border-radius:4px;
+  white-space:nowrap;
+  border:2px solid var(--void);
+  color:var(--void);
+}
+.tv-world .tv-content .network-status.is-friends{background:var(--void);color:var(--mint-hi,#e4ffd8)}
+.tv-world .tv-content .network-status.is-sent{background:transparent}
+@container program (max-width:560px){
+  .tv-world .tv-content .network-scan{padding:0 10px;font-size:14px}
+  .tv-world .tv-content .network-page .connection.is-request{grid-template-columns:auto minmax(0,1fr)}
+}

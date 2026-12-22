@@ -13,7 +13,7 @@ export function Leaderboard(){
   return <main className="shell narrow program-fit">
     <header><div><h1>Winter leaderboard</h1>{mine&&<p>You are <strong>#{mine.rank}</strong> with {mine.points} pts</p>}</div><Link to="/">Back to hub</Link></header>
     {error&&<p className="error" role="alert">{error}</p>}
-    {players===null&&!error&&<p role="status">Calculating rankings…</p>}
+    {players===null&&!error&&<p className="tv-wait-line" role="status">Calculating rankings…</p>}
     {players?.length===0&&<div className="program-empty"><strong>No points awarded yet</strong><p>Rankings appear after volunteers approve the first challenge proof.</p></div>}
     {players?.length>0&&<Paged label="Winter challenge rankings" listClass="leaderboard" items={players}
       render={player=><div className={`leaderboard-row${player.id===user.userId?' is-you':''}`} key={player.id}>

@@ -1,5 +1,6 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {api} from './api';
+import {clearHomeCache,prefetchHome} from './homeCache';
 
 const AuthContext=createContext(null);
 const SHELL_KEY='codered:shell';
@@ -26,6 +27,8 @@ export function AuthProvider({children}){
     const role=value?.role||'';
     setShell(role);
     writeShell(role);
+    if(!value)clearHomeCache();
+    else if(value.role==='participant')prefetchHome(value);
   }
 
   async function refresh(){

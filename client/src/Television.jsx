@@ -77,7 +77,7 @@ function Instruments({ready,phone,onBack}){
       {ready?<nav className="readout" aria-label="Quick tools">
         <NavLink to="/network" aria-label="Networking"><Icon name="people"/>Network</NavLink>
         {phone?<NavLink to="/" end><Icon name="home"/>Home</NavLink>
-          :<NavLink to="/scan" aria-label="Scan player QR"><Icon name="scan"/>Scan</NavLink>}
+          :<button type="button" onClick={onBack}><Icon name="back"/>Back</button>}
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
           :<NavLink to="/campus-map" aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
         <NavLink to="/game" aria-label="Village"><Icon name="village"/>Village</NavLink>
@@ -98,7 +98,6 @@ export function Television({children,program=false,ready=false,onBack}){
       <div className="tv-screen" data-program={program}>
         {!program&&<nav className="cab-nav" aria-label="Cabinet">
           <strong>{eventName}</strong>
-          {ready&&<Link to="/profile"><Icon name="edit"/> Profile</Link>}
           <button className="cab-pause" aria-label={stopped?'Play animation':'Pause animation'}
             title={stopped?'Play animation':'Pause animation'} onClick={()=>setPaused(!stopped)}>
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">

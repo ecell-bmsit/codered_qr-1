@@ -1,11 +1,12 @@
 import {villageName} from '../villages';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {ProgramTabs} from '../Program';
-import {Link,Navigate} from 'react-router-dom';
-import QRCode from 'react-qr-code';
+import {Link,Navigate,useNavigate} from 'react-router-dom';
+
 import {api} from '../api';
 import {EVENT_TOOLS,Icon,Readout} from '../arcade';
 import {useAuth} from '../auth';
+import {loadHomeEvent,loadHomeStats,readHomeCache} from '../homeCache';
 
 function useCheckpoint(path){
   const [state,setState]=useState({status:'loading',value:null,error:''});
@@ -20,33 +21,17 @@ function useCheckpoint(path){
 }
 
 function EventPass({tagState}){
-  const [notice,setNotice]=useState('');
-  const [view,setView]=useState('qr');
+  const {user}=useAuth();
   const tag=tagState.value?.tag;
-  const badgePath=tag?.url?.match(/\/nfc\/t\/[a-zA-Z0-9_-]{32}\/?$/)?.[0];
-  async function copy(){
-    try{await navigator.clipboard.writeText(tag.url);setNotice('Badge link copied.');}
-    catch{setNotice('Copy the badge link from the field below.');}
-  }
   const status=tagState.status==='loading'?'Checking':tag?'Tag assigned':tagState.status==='error'?'Check failed':'Awaiting tag';
   return <section className="arc-pass" aria-labelledby="pass-title">
     <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${tag?' is-on':''}`}>{status}</span></div>
-    {tag&&<ProgramTabs label="Pass views" value={view} onChange={setView}
-      tabs={[{id:'qr',label:'QR code'},{id:'link',label:'Badge link'}]}/>}
-    {view==='qr'||!tag?<>
-      <div className="arc-qr">{tag?<div role="img" aria-label="Backup QR code for your NFC badge"><QRCode value={tag.url} size={148}/></div>:<div className="arc-qr-empty" aria-hidden="true"><span>CR</span></div>}</div>
-      <p className="arc-note">Tap your NFC badge at the volunteer desk. If a phone cannot read it, show this QR code.</p>
+      <p className="arc-pass-handle">@{user?.username||user?.participantId||'player'}</p>
+      <p className="arc-pass-help">Tap a participant tag to open their profile.</p>
+      <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Tap on tag</Link>
       {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
       {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
       {tagState.status==='ready'&&!tag&&<p className="arc-note arc-note-warn">No NFC tag has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
-    </>:<>
-      <label className="arc-field">Backup badge link<input readOnly value={tag.url} onFocus={event=>event.currentTarget.select()}/></label>
-      <div className="arc-pass-actions">
-        {badgePath?<Link className="arc-btn" to={badgePath}>Open my badge</Link>:<a className="arc-btn" href={tag.url}>Open my badge</a>}
-        <button type="button" className="arc-btn arc-btn-ghost" onClick={copy}>Copy link</button>
-      </div>
-      {notice&&<p className="arc-note" role="status">{notice}</p>}
-    </>}
   </section>;
 }
 
@@ -66,7 +51,6 @@ const menuSections=[
     {to:'/games',label:'Gaming Corner',icon:'gamepad'},
     {to:'/scan',label:'Scan player QR',icon:'scan'},
     {to:'/winter-challenges',label:'Winter challenges',icon:'flag'},
-    {to:'/timer',label:'Event timer',icon:'timer'},
     {to:'/leaderboard',label:'Winter leaderboard',icon:'trophy'}
   ]}
 ];
@@ -92,9 +76,69 @@ export function PlayerMenu(){
   </main>;
 }
 
+function useHomeSlice(userId,kind){
+  const cached=readHomeCache(userId);
+  const cachedValue=kind==='event'?cached?.event:cached?.stats;
+  const [state,setState]=useState(()=>cachedValue?{status:'ready',value:cachedValue,error:''}:{status:'loading',value:null,error:''});
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    const current=readHomeCache(userId);
+    const value=kind==='event'?current?.event:current?.stats;
+    if(value&&attempt===0){
+      setState({status:'ready',value,error:''});
+      return()=>{active=false;};
+    }
+    if(!value)setState({status:'loading',value:null,error:''});
+    const load=kind==='event'?loadHomeEvent:loadHomeStats;
+    load(userId,attempt>0).then(next=>active&&setState({status:'ready',value:next,error:''})).catch(error=>active&&setState({status:'error',value:null,error:error.message}));
+    return()=>{active=false;};
+  },[userId,kind,attempt]);
+  return {...state,retry:()=>setAttempt(value=>value+1)};
+}
+
+function HomeActions({villageTheme}){
+  const navigate=useNavigate();
+  const links=useRef([]);
+  const actions=[
+    {to:'/game',className:'village',icon:'village',label:`${villageName(villageTheme)} challenges`},
+    {to:'/games',icon:'gamepad',label:'Gaming Corner'},
+    {to:'/network',className:'networking',icon:'people',label:'Meet other players'}
+  ];
+  const [selected,setSelected]=useState(0);
+  function move(step){
+    setSelected(current=>{
+      const next=(current+step+actions.length)%actions.length;
+      queueMicrotask(()=>links.current[next]?.focus());
+      return next;
+    });
+  }
+  useEffect(()=>{
+    function onKey(event){
+      if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey)return;
+      if(event.target.closest?.('input,textarea,select'))return;
+      if(event.key==='ArrowDown'){event.preventDefault();move(1);}
+      else if(event.key==='ArrowUp'){event.preventDefault();move(-1);}
+      else if((event.key==='Enter'||event.key===' ')&&!event.target.closest?.('a,button')){
+        event.preventDefault();
+        navigate(actions[selected].to);
+      }
+    }
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  },[navigate,selected,villageTheme]);
+  return <nav aria-label="Player actions">
+    {actions.map((action,index)=>
+      <Link key={action.to} ref={node=>{links.current[index]=node;}} className={[action.className,index===selected?'is-selected':''].filter(Boolean).join(' ')}
+        to={action.to} aria-current={index===selected?'true':undefined} onFocus={()=>setSelected(index)}>
+        <Icon name={action.icon}/> {action.label}
+      </Link>)}
+  </nav>;
+}
+
 function ReadyParticipantDashboard({user}){
-  const eventState=useCheckpoint('/api/participants/event');
-  const networkState=useCheckpoint('/api/network/stats');
+  const eventState=useHomeSlice(user.userId,'event');
+  const networkState=useHomeSlice(user.userId,'stats');
   const assignment=eventState.value?.assignment;
   const stats=networkState.value;
   const name=user.name?.trim()||'Player';
@@ -113,11 +157,7 @@ function ReadyParticipantDashboard({user}){
           <Readout label="Seat" busy={seatLoading}>{place(assignment?.seatNumber)}</Readout>
         </dl>
         {seatFailed&&<p className="arc-note arc-note-warn" role="alert">Seating details could not load. <button type="button" className="arc-retry" onClick={eventState.retry}>Try again</button></p>}
-        <nav aria-label="Player actions">
-          <Link className="village" to="/game"><Icon name="village"/> {villageName(user.villageTheme)} challenges</Link>
-          <Link to="/games"><Icon name="gamepad"/> Gaming Corner</Link>
-          <Link className="networking" to="/network"><Icon name="people"/> Meet other players</Link>
-        </nav>
+        <HomeActions villageTheme={user.villageTheme}/>
         {networkState.status==='ready'&&<p>{count(stats?.connectionsMade)} connections · {count(stats?.profileViews)} profile views</p>}
         {networkState.status==='loading'&&<p className="arc-note arc-meet-note" role="status">Loading network activity…</p>}
         {networkState.status==='error'&&<p className="arc-note arc-meet-note" role="alert">Network counts are unavailable. <button type="button" className="arc-retry" onClick={networkState.retry}>Try again</button></p>}

@@ -38,10 +38,10 @@ For an existing Supabase deployment, run these files in numeric order after the 
 3. `004_nfc_primary.sql`
 4. `005_fix_transaction_participant_fk.sql` (required if `004` was already run before the FK fix)
 5. `006_badge_station_and_import.sql` (sheet import columns, tag write tracking, and the participant removal function used by `backend/scripts/import_participants.js`)
-
 6. `007_fix_help_request_participant_fk.sql` (links new help requests to participants and supports the form categories and priorities while preserving legacy requests)
-
 7. `008_event_wifi.sql` (enables admin edits under Wi-Fi settings. Participants see demo values until the first save.)
+8. `009_village_theme.sql` (locks village choice after the first player card)
+9. `010_username_from_name.sql` (widen username so generated first_middle_last handles fit)
 
 The NFC migration creates tag assignment, mutual connections, audit events, and the atomic resource-action function used by Vercel serverless routes. Migration `005` repairs the legacy transaction relationships to participants and volunteers so both NFC and QR scanners can write participant resource transactions.
 
