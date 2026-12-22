@@ -1,3 +1,5 @@
+import {useAuth} from '../auth';
+import {villageName} from '../villages';
 import {useEffect,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
 import {api} from '../api';
@@ -5,6 +7,8 @@ import {ProgramTabs} from '../Program';
 import '../winter.css';
 
 export function WinterChallenges(){
+  const {user}=useAuth();
+  const village=villageName(user.villageTheme);
   const [params]=useSearchParams();
   const house=params.get('house');
   const [data,setData]=useState(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[tab,setTab]=useState(null);
@@ -17,7 +21,7 @@ export function WinterChallenges(){
   return <main className="winter-challenges program-fit">
     <header>
       <div><h1>{house?'House '+house:'Winter challenges'}</h1><p>Each challenge earns individual points after volunteer approval.</p></div>
-      <nav className="winter-links"><Link to="/game" replace={!!house}>Winter Village</Link><Link to="/leaderboard">Standings</Link></nav>
+      <nav className="winter-links"><Link to="/game" replace={!!house}>{village}</Link><Link to="/leaderboard">Standings</Link></nav>
     </header>
     {message&&<p role="status">{message}</p>}
     {!data&&!message&&<p role="status">Loading challenges…</p>}

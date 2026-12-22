@@ -1,3 +1,4 @@
+import {villageName} from '../villages';
 import {useEffect,useState} from 'react';
 import {ProgramTabs} from '../Program';
 import {Link,Navigate} from 'react-router-dom';
@@ -113,7 +114,7 @@ function ReadyParticipantDashboard({user}){
         </dl>
         {seatFailed&&<p className="arc-note arc-note-warn" role="alert">Seating details could not load. <button type="button" className="arc-retry" onClick={eventState.retry}>Try again</button></p>}
         <nav aria-label="Player actions">
-          <Link className="village" to="/game"><Icon name="village"/> Winter Village challenges</Link>
+          <Link className="village" to="/game"><Icon name="village"/> {villageName(user.villageTheme)} challenges</Link>
           <Link to="/games"><Icon name="gamepad"/> Gaming Corner</Link>
           <Link className="networking" to="/network"><Icon name="people"/> Meet other players</Link>
         </nav>

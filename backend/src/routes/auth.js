@@ -6,7 +6,7 @@ const {limiter,fail,succeed}=require('../rateLimit');
 const otpEmail=require('../otpEmail');
 const router=express.Router();
 const emailOf=value=>String(value||'').trim().toLowerCase();
-const participantDto=p=>({userId:p.id,role:'participant',name:p.name,email:p.email,participantId:p.participant_id,teamId:p.team_id,track:p.track,onboardingCompleted:p.onboarding_completed===true,username:p.username,avatarKey:p.avatar_key||'byte'});
+const participantDto=p=>({userId:p.id,role:'participant',name:p.name,email:p.email,participantId:p.participant_id,teamId:p.team_id,track:p.track,onboardingCompleted:p.onboarding_completed===true,villageTheme:p.village_theme||'default',username:p.username,avatarKey:p.avatar_key||'byte'});
 
 router.post('/otp/generate',limiter('otp-generate'),async(req,res,next)=>{try{const email=emailOf(req.body.email);if(!email)return res.status(400).json({message:'Email is required'});const {data,error}=await db.from('participants').select('id').eq('email',email).maybeSingle();if(error)throw error;if(!data)return res.json({message:'If this email is registered, a code has been sent'});if(otpEmail.hasSmtp()){const {data:link,error:linkError}=await db.auth.admin.generateLink({type:'magiclink',email});if(linkError)throw linkError;const code=link?.properties?.email_otp;if(!code)throw new Error('Supabase did not provide an email OTP');await otpEmail.sendOtp(email,code);}else{const {error:otpError}=await db.createOtpAuth().signInWithOtp({email,options:{shouldCreateUser:true}});if(otpError)throw otpError;}res.json({message:'If this email is registered, a code has been sent'});}catch(error){console.error('OTP delivery failed:',error);res.status(503).json({message:'Login codes are temporarily unavailable. Please try again later.'});}});
 

@@ -128,3 +128,7 @@ Check your `MONGODB_URI` in `.env` file
 - Check if names in CSV match names in MongoDB exactly
 - Use the fix script to manually map unmatched entries
 - Consider fuzzy matching improvements
+
+### 009 Village themes
+
+Run `009_village_theme.sql` before deploying the portal. Completed profiles keep Christmas. New players choose once when saving their first card.

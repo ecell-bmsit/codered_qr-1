@@ -18,3 +18,8 @@ html, body, #game { margin: 0; width: 100%; height: 100%; overflow: hidden; back
   animation: dismiss 0.5s 7s forwards;
 }
 @keyframes dismiss { to { opacity: 0; } }
+
+[data-world=dune] :is(body,#game){background:#452417}
+[data-world=doom] :is(body,#game){background:#101327}
+[data-world=dune] #hint{background:#452417e6;color:#ffda83}
+[data-world=doom] #hint{background:#101327e6;color:#86ffc4}

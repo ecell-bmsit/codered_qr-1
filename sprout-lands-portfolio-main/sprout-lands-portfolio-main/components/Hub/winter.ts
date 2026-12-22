@@ -72,7 +72,7 @@ function halo(scene: Phaser.Scene) {
 }
 
 const SIGN_PX = 3; // one art pixel = 3 world pixels, same grid as the village tiles
-const SIGN_HALF = 27; // half board width, in art pixels
+const SIGN_HALF = 34; // half board width, in art pixels
 
 /**
  * Town-name landmark drawn on the village's pixel grid. (x, y) is the centre of its base.
@@ -85,40 +85,42 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
   const OUT = 0x1b1530, WOOD = 0x8a4b2d, WOOD_HI = 0xb9713f, WOOD_LO = 0x643122;
   const SNOW = 0xf3faff, SNOW_LO = 0xa9d2f5;
 
+  // Extend the face upward, keeping the base and fairy lights at their original height.
+  const extra = 18;
   // Posts, each standing in a small drift
   for (const px of [-22, 19]) {
-    g.fillStyle(OUT).fillRect(px-1,-33,6,33);
-    g.fillStyle(WOOD).fillRect(px,-32,4,32);
-    g.fillStyle(WOOD_HI).fillRect(px,-32,1,32);
-    g.fillStyle(WOOD_LO).fillRect(px+3,-32,1,32);
+    g.fillStyle(OUT).fillRect(px-1,-33-extra,6,33+extra);
+    g.fillStyle(WOOD).fillRect(px,-32-extra,4,32+extra);
+    g.fillStyle(WOOD_HI).fillRect(px,-32-extra,1,32+extra);
+    g.fillStyle(WOOD_LO).fillRect(px+3,-32-extra,1,32+extra);
     g.fillStyle(SNOW_LO).fillRect(px-3,-2,10,2);
-    g.fillStyle(SNOW).fillRect(px-2,-3,8,2).fillRect(px-1,-35,6,2).fillRect(px,-36,4,1);
+    g.fillStyle(SNOW).fillRect(px-2,-3,8,2).fillRect(px-1,-35-extra,6,2).fillRect(px,-36-extra,4,1);
   }
 
   // Board: wooden frame around a deep red panel with gold pins
-  g.fillStyle(OUT).fillRect(-SIGN_HALF-1,-30,SIGN_HALF*2+2,22);
-  g.fillStyle(WOOD).fillRect(-SIGN_HALF,-29,SIGN_HALF*2,20);
-  g.fillStyle(WOOD_HI).fillRect(-SIGN_HALF,-29,SIGN_HALF*2,1).fillRect(-SIGN_HALF,-29,1,20);
-  g.fillStyle(WOOD_LO).fillRect(-SIGN_HALF,-10,SIGN_HALF*2,1).fillRect(SIGN_HALF-1,-29,1,20);
-  g.fillStyle(OUT).fillRect(-SIGN_HALF+2,-27,SIGN_HALF*2-4,16);
-  g.fillStyle(0x7a1f2e).fillRect(-SIGN_HALF+3,-26,SIGN_HALF*2-6,14);
+  g.fillStyle(OUT).fillRect(-SIGN_HALF-1,-30-extra,SIGN_HALF*2+2,22+extra);
+  g.fillStyle(WOOD).fillRect(-SIGN_HALF,-29-extra,SIGN_HALF*2,20+extra);
+  g.fillStyle(WOOD_HI).fillRect(-SIGN_HALF,-29-extra,SIGN_HALF*2,1).fillRect(-SIGN_HALF,-29-extra,1,20+extra);
+  g.fillStyle(WOOD_LO).fillRect(-SIGN_HALF,-10,SIGN_HALF*2,1).fillRect(SIGN_HALF-1,-29-extra,1,20+extra);
+  g.fillStyle(OUT).fillRect(-SIGN_HALF+2,-27-extra,SIGN_HALF*2-4,16+extra);
+  g.fillStyle(0x7a1f2e).fillRect(-SIGN_HALF+3,-26-extra,SIGN_HALF*2-6,14+extra);
   g.fillStyle(0x5c1526).fillRect(-SIGN_HALF+3,-14,SIGN_HALF*2-6,2);
   g.fillStyle(0xffce52);
-  for (const cx of [-SIGN_HALF+3, SIGN_HALF-4]) for (const cy of [-26,-13]) g.fillRect(cx,cy,1,1);
+  for (const cx of [-SIGN_HALF+3, SIGN_HALF-4]) for (const cy of [-26-extra,-13]) g.fillRect(cx,cy,1,1);
 
   // Snow settled along the top edge, with uneven drips
-  g.fillStyle(SNOW_LO).fillRect(-SIGN_HALF-1,-31,SIGN_HALF*2+2,2);
-  g.fillStyle(SNOW).fillRect(-SIGN_HALF-1,-33,SIGN_HALF*2+2,2).fillRect(-SIGN_HALF+1,-34,SIGN_HALF*2-2,1);
-  [-25,-19,-12,-4,3,9,16,23].forEach((dx, i) => {
-    g.fillStyle(SNOW).fillRect(dx,-31,2,1+i%3);
-    g.fillStyle(SNOW_LO).fillRect(dx,-30+i%3,2,1);
+  g.fillStyle(SNOW_LO).fillRect(-SIGN_HALF-1,-31-extra,SIGN_HALF*2+2,2);
+  g.fillStyle(SNOW).fillRect(-SIGN_HALF-1,-33-extra,SIGN_HALF*2+2,2).fillRect(-SIGN_HALF+1,-34-extra,SIGN_HALF*2-2,1);
+  [-31,-25,-19,-12,-4,3,9,16,23,30].forEach((dx, i) => {
+    g.fillStyle(SNOW).fillRect(dx,-31-extra,2,1+i%3);
+    g.fillStyle(SNOW_LO).fillRect(dx,-30-extra+i%3,2,1);
   });
 
   // Holly sprig on each top corner
   for (const side of [-1, 1]) {
     const hx = side*(SIGN_HALF-3);
-    g.fillStyle(0x1f7a4d).fillRect(hx-2,-35,2,2).fillRect(hx+1,-35,2,2).fillRect(hx-1,-36,3,1);
-    g.fillStyle(0xe63946).fillRect(hx,-35,1,2);
+    g.fillStyle(0x1f7a4d).fillRect(hx-2,-35-extra,2,2).fillRect(hx+1,-35-extra,2,2).fillRect(hx-1,-36-extra,3,1);
+    g.fillStyle(0xe63946).fillRect(hx,-35-extra,1,2);
   }
 
   // Fairy lights sagging below the board between the posts
@@ -139,8 +141,20 @@ export function townSign(scene: Phaser.Scene, x: number, y: number) {
   const text = (label: string, dy: number, size: number, color: string) =>
     sign.add(scene.add.text(0,dy,label,{ fontFamily:'PressStart2P, monospace', fontSize:`${size}px`, color })
       .setOrigin(.5).setResolution(2).setShadow(0,2,'#2c0b18',0,false,true));
-  text('WELCOME TO',-66,8,'#ffd166');
-  text("Codered'26",-47,12,'#fff7e0');
+  const rise = extra*SIGN_PX;
+  text('WELCOME TO',-66-rise,8,'#ffd166');
+  text("Codered'26",-47-rise,12,'#fff7e0');
+  g.fillStyle(0xb6603b).fillRect(-SIGN_HALF+8,-30,2*(SIGN_HALF-8),1);
+  const lines = ['Approved tasks earn', 'leaderboard points', 'for goodies only.'];
+  const textWidth = 2*(SIGN_HALF-8)*SIGN_PX;
+  lines.forEach((line,i)=>{
+    const caption = scene.add.text(0,-77+i*16,line,{
+      fontFamily:'Arial, sans-serif', fontStyle:'bold', fontSize:'14px',
+      color:i===2?'#ffda72':'#fff7e0'
+    }).setOrigin(.5).setResolution(2);
+    if(caption.width>textWidth)caption.setScale(textWidth/caption.width);
+    sign.add(caption);
+  });
 
   return {
     block: [x-23*SIGN_PX, y-4*SIGN_PX, 46*SIGN_PX, 4*SIGN_PX] as const,

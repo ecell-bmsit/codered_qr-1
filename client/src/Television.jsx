@@ -80,7 +80,7 @@ function Instruments({ready,phone,onBack}){
           :<NavLink to="/scan" aria-label="Scan player QR"><Icon name="scan"/>Scan</NavLink>}
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
           :<NavLink to="/campus-map" aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
-        <NavLink to="/game" aria-label="Winter Village"><Icon name="village"/>Village</NavLink>
+        <NavLink to="/game" aria-label="Village"><Icon name="village"/>Village</NavLink>
       </nav>:<MailMatrix/>}
     </div>
   </div>;

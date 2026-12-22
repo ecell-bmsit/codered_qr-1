@@ -1,8 +1,12 @@
+import {useAuth} from '../auth';
+import {villageName} from '../villages';
 import {useEffect,useRef} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {Icon} from '../arcade';
 
 export function WinterVillageGame(){
+  const {user}=useAuth();
+  const village=villageName(user.villageTheme);
   const navigate=useNavigate();
   const frame=useRef(null);
   useEffect(()=>{
@@ -20,7 +24,7 @@ export function WinterVillageGame(){
     if(window.history.state?.idx)navigate(-1);
     else navigate('/',{replace:true});
   }
-  return <main className="winter-game-page" aria-label="Winter Village">
+  return <main className="winter-game-page" data-world={user.villageTheme} aria-label={village}>
     <nav className="village-controls" aria-label="Village navigation">
       <button onClick={back} autoFocus><Icon name="arrow"/> Back</button>
       <details onKeyDown={event=>{
@@ -38,6 +42,6 @@ export function WinterVillageGame(){
         </div>
       </details>
     </nav>
-    <iframe ref={frame} title="Winter Village" src="/sprout-village/index.html" allow="fullscreen" />
+    <iframe ref={frame} key={village} data-world={user.villageTheme} title={village} src="/sprout-village/index.html" allow="fullscreen" />
   </main>;
 }

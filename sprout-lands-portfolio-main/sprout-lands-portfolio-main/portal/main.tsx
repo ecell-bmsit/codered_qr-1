@@ -1,3 +1,4 @@
+import {theme,alternate} from '../components/Hub/villageThemes';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import Phaser from 'phaser';
@@ -17,6 +18,14 @@ const scene = new GameScene(house => {
 });
 
 async function start() {
+  if(window.parent===window){location.replace('/game');return;}
+  if(alternate){
+    const label=theme==='dune'?'Dune Village':'Doom Village';
+    document.documentElement.dataset.world=theme;
+    document.title=label;
+    document.getElementById('game')!.setAttribute('aria-label',label);
+    document.getElementById('loading')!.textContent='Loading '+label+'...';
+  }
   await document.fonts.load('12px PressStart2P').catch(() => {});
   const game = new Phaser.Game({
     type: Phaser.AUTO, parent: 'game', pixelArt: true, backgroundColor: '#081532',

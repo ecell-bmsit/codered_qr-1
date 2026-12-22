@@ -32,7 +32,9 @@ test('player card saves and missing participant records',async t=>{
     return data;
   }
   const row=[{id:'demo'}];
-  const saved=await save('demo',[row,row,{...form,onboarding_completed:true}],200);
+  await save('demo',[row],400,{...form,village_theme:'other'});
+  await save('demo',[[{id:'demo',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
+  const saved=await save('demo',[row,{...form,onboarding_completed:true}],200);
   assert.equal(saved.participant.onboarding_completed,true);
   await save('demo',[],400,{...form,bio:'x'.repeat(181)});
   await save('demo',[row,null,row],409);
@@ -71,9 +73,11 @@ test('OTP login keeps participant sessions off the shared database client',async
   assert.equal(login.status,200);
   const profile=await request(base+'/api/participants/me',{
     method:'PATCH',headers:{'content-type':'application/json',cookie:login.headers.get('set-cookie').split(';')[0]},
-    body:JSON.stringify({username:'demo-login',github_profile:'https://github.com/example'})
+    body:JSON.stringify({username:'demo-login',village_theme:'dune',github_profile:'https://github.com/example'})
   });
   assert.equal(profile.status,200);
-  assert.equal((await profile.json()).participant.onboarding_completed,true);
+  const saved=(await profile.json()).participant;
+  assert.equal(saved.onboarding_completed,true);
+  assert.equal(saved.village_theme,'dune');
   assert.ok(authHeaders.length>=4&&authHeaders.every(value=>value==='Bearer test-only'));
 });

@@ -1,3 +1,4 @@
+import {alternate,theme,palette,playerSheet,villageDecor,ground,landmark,fortress,atmosphere,scatter} from './villageThemes';
 import Phaser from 'phaser';
 import { winterTexture, fir, garland, snowfall, townSign } from './winter';
 import { VILLAGE_ASSETS } from './villageAssets';
@@ -81,7 +82,7 @@ export class GameScene extends Phaser.Scene {
     this.load.setBaseURL('');
     const A = VILLAGE_ASSETS;
     for (const [key, sheet] of Object.entries(A.spritesheets)) {
-      this.load.spritesheet(key, sheet.url, { frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight });
+      this.load.spritesheet(key, alternate && key==='player' ? playerSheet() : sheet.url, { frameWidth: sheet.frameWidth, frameHeight: sheet.frameHeight });
     }
     for (const [key, url] of Object.entries(A.images)) this.load.image(key, url);
     this.load.atlas(A.atlas.key, A.atlas.image, A.atlas.data);
@@ -89,7 +90,7 @@ export class GameScene extends Phaser.Scene {
 
   create() {
     this.physics.world.setBounds(0, 0, WORLD_W, WORLD_H);
-    this.cameras.main.setBackgroundColor('#081532');
+    this.cameras.main.setBackgroundColor(alternate ? palette.dark : '#081532');
     this.obstacles = this.physics.add.staticGroup();
 
     this.createAnimations();
@@ -122,7 +123,8 @@ export class GameScene extends Phaser.Scene {
     this.wasd = this.input.keyboard!.addKeys('W,A,S,D') as any;
 
     this.spawnAnimals();
-    snowfall(this, WORLD_W, WORLD_H);
+    if(alternate)atmosphere(this,WORLD_W,WORLD_H);
+    else snowfall(this, WORLD_W, WORLD_H);
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, WORLD_W, WORLD_H);
@@ -148,7 +150,7 @@ export class GameScene extends Phaser.Scene {
       near = now;
       if (!near) return;
       sign.greet();
-      this.emote(x, y - 118, 'emoji_star');
+      this.emote(x, y - 174, 'emoji_star');
     });
   }
 
@@ -169,14 +171,17 @@ export class GameScene extends Phaser.Scene {
   /** Dar ekranlarda biraz uzaklaş ki telefonda köy sıkışık görünmesin. */
   private applyZoom() {
     const w = this.scale.width;
-    this.cameras.main.setZoom(w < 500 ? 1.2 : w < 900 ? 1.5 : 2);
+    const zoom = w < 500 ? 1.2 : w < 900 ? 1.5 : 2;
+    // Fit the complete welcome board above the spawn point and below the toolbar.
+    const plazaZoom = Math.min(w / (alternate ? 448 : 364), this.scale.height / 490);
+    this.cameras.main.setZoom(Math.min(zoom, Math.max(.7, plazaZoom)));
   }
 
   // ---------------------------------------------------------------- dünya
   private buildGround() {
     // Su: tüm dünyayı kaplayan, 4 kareli animasyonlu karo deseni
     const water = this.add.tileSprite(0, 0, WORLD_W / S, WORLD_H / S, 'water', 0).setOrigin(0).setScale(S).setDepth(-20);
-    water.setTint(0x183478);
+    water.setTint(alternate ? palette.water : 0x183478);
     let frame = 0;
     this.time.addEvent({ delay: 280, loop: true, callback: () => water.setFrame((frame = (frame + 1) % 4)) });
 
@@ -187,7 +192,7 @@ export class GameScene extends Phaser.Scene {
       ['hills', 'tiles-hills', WORLD.hills, -10],
     ];
     for (const [name, key, data, depth] of layers) {
-      const ts = map.addTilesetImage(name, winterTexture(this,key), 16, 16, 0, 0)!;
+      const ts = map.addTilesetImage(name, alternate ? ground(this,key) : winterTexture(this,key), 16, 16, 0, 0)!;
       const layer = map.createBlankLayer(name, ts)!.setScale(S).setDepth(depth);
       for (let i = 0; i < data.length; i++) {
         if (data[i] >= 0) layer.putTileAt(data[i], i % WORLD.width, Math.floor(i / WORLD.width));
@@ -200,15 +205,25 @@ export class GameScene extends Phaser.Scene {
     for (const o of WORLD.objects) {
       if (portal && o.f === 'chicken_house') {
         const y = o.y - this.textures.getFrame('village', o.f).height * S;
-        this.taskSign(o.x, y - 12, '4 BUG HUNT', o.y);
+        this.taskSign(o.x, y - (alternate ? 22 : 12), '4 BUG HUNT', o.y + (alternate ? 1 : 0));
         this.addDoor('4', o.x, o.y, y - 40);
+        if(alternate){
+          fortress(this,o.x,o.y,this.textures.getFrame('village',o.f).width*S,o.y-y,4);
+          continue;
+        }
       }
       if (o.f.startsWith('tree')) {
-        fir(this,o.x,o.y,this.textures.getFrame('village',o.f).height*S,trees++%3===0);
+        if(alternate)landmark(this,o.x,o.y,this.textures.getFrame('village',o.f).height*S,trees++);
+        else fir(this,o.x,o.y,this.textures.getFrame('village',o.f).height*S,trees++%3===0);
+        continue;
+      }
+      if(alternate&&villageDecor(this,o.x,o.y))continue;
+      if(alternate&&/^(flower|sprout|mush|bush|sunflower|tomato|wheat)/.test(o.f)){
+        scatter(this,o.x,o.y,!!o.flat,o.f);
         continue;
       }
       const sprite = this.add.image(o.x, o.y, 'village', o.f).setOrigin(0.5, 1).setScale(S);
-      sprite.setTint(0x91adf6);
+      sprite.setTint(alternate ? (theme==='dune' ? 0xffb470 : 0x77a4ad) : 0x91adf6);
       // Zemin seviyesindeki nesneler (nilüfer, köprü, ekin) hep karakterin altında; diğerleri tabanına göre sıralanır.
       sprite.setDepth(o.flat ? -5 : o.y);
     }
@@ -216,8 +231,11 @@ export class GameScene extends Phaser.Scene {
 
   private buildBuildings() {
     for (const b of buildings) {
-      const img = this.add.image(b.doorX, b.doorY, winterTexture(this,b.key,true)).setScale(BUILDING_SCALE);
-      garland(this,b.doorX,b.doorY,img.displayWidth*.82);
+      const img = this.add.image(b.doorX, b.doorY, alternate ? b.key : winterTexture(this,b.key,true)).setScale(BUILDING_SCALE);
+      if(alternate){
+        img.setVisible(false);
+        fortress(this,b.doorX,b.doorY,img.displayWidth,BUILDING_DOOR_BOTTOM[b.key]*BUILDING_SCALE,b.house);
+      }else garland(this,b.doorX,b.doorY,img.displayWidth*.82);
       img.setOrigin(0.5, BUILDING_DOOR_BOTTOM[b.key] / img.height);
       img.setDepth(b.doorY);
       if (portal) {
@@ -236,7 +254,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private taskSign(x: number, y: number, label: string, depth: number) {
-    this.add.rectangle(x, y, 106, 22, 0x452b39).setStrokeStyle(2, 0xe7ac61).setDepth(depth);
+    this.add.rectangle(x, y, 106, 22, alternate ? palette.dark : 0x452b39).setStrokeStyle(2, alternate ? palette.glow : 0xe7ac61).setDepth(depth);
     this.add.text(x, y + 1, label, { fontFamily: 'PressStart2P, monospace', fontSize: '9px', color: '#fff1bb' })
       .setOrigin(0.5).setDepth(depth);
   }
