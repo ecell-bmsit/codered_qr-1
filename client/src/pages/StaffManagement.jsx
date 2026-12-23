@@ -5,7 +5,7 @@ import {BackButton} from '../BackButton';
 export function StaffManagement(){
   const [staff,setStaff]=useState(null);
   const [cards,setCards]=useState(null);
-  const [volunteerCard,setVolunteerCard]=useState({code:'vol001',staffId:'',role:'volunteer'});
+  const [volunteerCard,setVolunteerCard]=useState({code:'',staffId:'',role:'volunteer'});
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -68,10 +68,11 @@ export function StaffManagement(){
         }catch(err){setError(err.message);}
         finally{setBusy(false);}
       }}>
-        <label>Card<input value={volunteerCard.code} onChange={event=>setVolunteerCard({...volunteerCard,code:event.target.value})} pattern="vol0[0-6][0-9]|vol070" required/></label>
+        <label>Card<select value={volunteerCard.code} onChange={event=>setVolunteerCard({...volunteerCard,code:event.target.value})} required><option value="">Choose card</option>{(cards||[]).filter(card=>!card.staff_id).map(card=><option key={card.card_code} value={card.card_code}>{card.card_code}</option>)}</select></label>
         <label>Staff<select value={`${volunteerCard.role}:${volunteerCard.staffId}`} onChange={event=>{const [role,staffId]=event.target.value.split(':');setVolunteerCard({...volunteerCard,role,staffId});}} required><option value="volunteer:">Choose staff</option>{(staff||[]).map(person=><option key={`${person.role}-${person.id}`} value={`${person.role}:${person.id}`}>{person.name} · {person.role}</option>)}</select></label>
         <button disabled={busy}>Assign volunteer card</button>
       </form>
+      {(cards||[]).filter(card=>card.staff_id).map(card=><article className="staff-row" key={card.card_code}><span>{card.card_code} · {card.staff_role}</span><button type="button" disabled={busy} onClick={async()=>{setBusy(true);setError('');setNotice('');try{await api(`/api/volunteer/qr/${card.card_code}/unassign`,{method:'PATCH'});setNotice(`Unassigned ${card.card_code}.`);await load();}catch(err){setError(err.message);}finally{setBusy(false);}}}>Unassign</button></article>)}
     </section>
   </main>;
 }
