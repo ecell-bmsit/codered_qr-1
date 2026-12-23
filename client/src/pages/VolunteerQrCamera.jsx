@@ -6,45 +6,72 @@ export function VolunteerQrCamera({onScan,paused=false}){
   const pausedRef=useRef(paused);
   const scanner=useRef(null);
   const starting=useRef(false);
+  const startPromise=useRef(null);
+  const stopping=useRef(Promise.resolve());
+  const generation=useRef(0);
   const mounted=useRef(false);
   const [state,setState]=useState('idle');
   const [error,setError]=useState('');
   callback.current=onScan;
   pausedRef.current=paused;
 
-  async function start(){
-    if(starting.current||scanner.current)return;
+  function start(){
+    if(!mounted.current||document.hidden||starting.current||scanner.current)return;
+    const version=++generation.current;
     starting.current=true;
     setState('starting');setError('');
-    let instance;
-    try{
-      const {Html5Qrcode}=await import('html5-qrcode');
-      if(!mounted.current)return;
-      instance=new Html5Qrcode(id.current,false);
-      await instance.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>{
-        const side=Math.max(80,Math.floor(Math.min(width,height)*0.7));
-        return {width:side,height:side};
-      }},value=>{if(!pausedRef.current)callback.current(value);},()=>{});
-      if(!mounted.current){await instance.stop();return;}
-      scanner.current=instance;
-      setState('running');
-    }catch(cause){
-      try{await instance?.stop();}catch{}
-      if(mounted.current){
-        setState('error');
-        setError(cause?.name==='NotAllowedError'?'Camera permission was denied. Allow camera access for this site, then retry.':cause?.message||'Camera could not start. Tap Retry camera.');
+    const priorStop=stopping.current;
+    startPromise.current=(async()=>{
+      let instance;
+      try{
+        await priorStop;
+        const {Html5Qrcode}=await import('html5-qrcode');
+        if(!mounted.current||document.hidden||version!==generation.current)return;
+        instance=new Html5Qrcode(id.current,false);
+        await instance.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>{
+          const side=Math.max(80,Math.floor(Math.min(width,height)*0.7));
+          return {width:side,height:side};
+        }},value=>{if(!pausedRef.current)callback.current(value);},()=>{});
+        if(!mounted.current||document.hidden||version!==generation.current){await instance.stop();return;}
+        scanner.current=instance;
+        setState('running');
+      }catch(cause){
+        try{await instance?.stop();}catch{}
+        if(mounted.current&&version===generation.current){
+          setState('error');
+          setError(cause?.name==='NotAllowedError'?'Camera permission was denied. Allow camera access for this site, then retry.':cause?.message||'Camera could not start. Tap Retry camera.');
+        }
+      }finally{
+        starting.current=false;
+        if(mounted.current&&version!==generation.current&&document.visibilityState==='visible')start();
       }
-    }finally{starting.current=false;}
+    })();
+  }
+
+  function suspend(){
+    generation.current++;
+    const active=scanner.current;
+    scanner.current=null;
+    if(mounted.current)setState('idle');
+    stopping.current=Promise.allSettled([startPromise.current,active?.stop()]).then(()=>{});
   }
 
   useEffect(()=>{
     mounted.current=true;
+    const onVisibility=()=>{
+      if(document.hidden)suspend();
+      else start();
+    };
+    document.addEventListener('visibilitychange',onVisibility);
+    window.addEventListener('pagehide',suspend);
+    window.addEventListener('pageshow',onVisibility);
     start();
     return()=>{
       mounted.current=false;
-      const active=scanner.current;
-      scanner.current=null;
-      if(active)active.stop().catch(()=>{});
+      document.removeEventListener('visibilitychange',onVisibility);
+      window.removeEventListener('pagehide',suspend);
+      window.removeEventListener('pageshow',onVisibility);
+      suspend();
     };
   },[]);
 
