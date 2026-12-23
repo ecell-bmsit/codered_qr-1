@@ -3,8 +3,8 @@ import {useAuth} from '../auth';
 import {WifiDetails} from './Wifi';
 
 const features=[
-  {title:'NFC networking',to:'/network',link:'Meet other players',
-    text:'Tap another player\'s NFC badge with your phone, or scan their QR code, to open their player card and connect. Your connections are listed under Meet other players.'},
+  {title:'QR networking',to:'/network',link:'Meet other players',
+    text:'Scan another player\'s badge QR code, to open their player card and connect. Your connections are listed under Meet other players.'},
   {title:'Tasks and challenges',to:'/winter-challenges',link:'Winter challenges',
     text:'Explore your village from the home page and take on the winter challenges. Standings are on the Winter leaderboard.'},
   {title:'Games',to:'/games',link:'Gaming Corner',

@@ -60,6 +60,7 @@ export function AdminHome({user,logout}){
     stats:null,
     resources:[],
     roster:[],
+    qrBadges:[],
     repos:null,
     staff:[],
     proofs:[],
@@ -80,7 +81,7 @@ export function AdminHome({user,logout}){
   const [offset,setOffset]=useState(0);
 
   async function load(){
-    const [stats,resources,roster,repos,staff,proofs,help,winter]=await Promise.allSettled([
+    const [stats,resources,roster,repos,staff,proofs,help,winter,qrBadges]=await Promise.allSettled([
       api('/api/admin/stats'),
       api('/api/admin/resources'),
       api('/api/admin/roster'),
@@ -88,7 +89,8 @@ export function AdminHome({user,logout}){
       api('/api/admin/staff'),
       api('/api/winter/review'),
       api('/api/operations/help'),
-      api('/api/winter')
+      api('/api/winter'),
+      api('/api/qr')
     ]);
     const errors={};
     if(stats.status==='rejected')errors.stats=stats.reason.message;
@@ -99,13 +101,15 @@ export function AdminHome({user,logout}){
     if(proofs.status==='rejected')errors.proofs=proofs.reason.message;
     if(help.status==='rejected')errors.help=help.reason.message;
     if(winter.status==='rejected')errors.winter=winter.reason.message;
+    if(qrBadges.status==='rejected')errors.qrBadges=qrBadges.reason.message;
     const winterData=settled(winter,null);
     if(winterData?.serverNow)setOffset(Date.parse(winterData.serverNow)-Date.now());
     setDesk({
-      status:Object.keys(errors).length===8?'error':'ready',
+      status:Object.keys(errors).length===9?'error':'ready',
       stats:settled(stats,null),
       resources:settled(resources,{resources:[]}).resources||settled(stats,{resources:[]}).resources||[],
       roster:settled(roster,{roster:[]}).roster||[],
+      qrBadges:settled(qrBadges,{badges:[]}).badges||[],
       repos:settled(repos,null),
       staff:settled(staff,{staff:[]}).staff||[],
       proofs:settled(proofs,{submissions:[]}).submissions||[],
@@ -141,9 +145,7 @@ export function AdminHome({user,logout}){
   const setupPending=desk.roster.filter(item=>!item.onboarding_completed).length;
   const setupComplete=desk.roster.filter(item=>item.onboarding_completed).length;
   const teams=new Set(desk.roster.map(item=>item.team_id).filter(Boolean)).size;
-  const nfcIssued=desk.roster.filter(item=>item.hasActiveNfc).length;
-  const nfcWritten=desk.roster.filter(item=>item.nfcWritten).length;
-  const nfcMissing=Math.max(0,(stats?.totalParticipants??desk.roster.length)-nfcIssued);
+  const qrAssigned=desk.qrBadges.filter(item=>item.tag_id).length;
   const admins=desk.staff.filter(item=>item.role==='admin').length;
   const volunteers=desk.staff.filter(item=>item.role==='volunteer').length;
   const event=eventStatus(desk.winter,now,offset);
@@ -194,8 +196,8 @@ export function AdminHome({user,logout}){
         <span>Participants</span>
       </Link>
       <Link to="/admin/tags">
-        <strong>{show(`${stats?.writtenTags??nfcWritten} / ${stats?.activeTags??nfcIssued}`,'stats')}</strong>
-        <span>Badges written</span>
+        <strong>{show(`${qrAssigned} / ${desk.qrBadges.length}`,'qrBadges')}</strong>
+        <span>QR badges assigned</span>
       </Link>
       <a href="#stock">
         <strong>{show(stockLeft,'resources')}</strong>
@@ -231,8 +233,6 @@ export function AdminHome({user,logout}){
       <dl>
         <div><dt>Teams</dt><dd>{show(teams,'roster')}</dd></div>
         <div><dt>Setup complete</dt><dd>{show(setupComplete,'roster')}</dd></div>
-        <div><dt>NFC issued</dt><dd>{show(stats?.activeTags??nfcIssued,'stats')}</dd></div>
-        <div><dt>No NFC yet</dt><dd>{show(nfcMissing,'stats')}</dd></div>
         <div><dt>Resource types</dt><dd>{show(stats?.totalResources??desk.resources.length,'stats')}</dd></div>
         <div><dt>Stock capacity</dt><dd>{show(stats?.totalCapacity??desk.resources.reduce((sum,item)=>sum+(item.total_quantity||0),0),'stats')}</dd></div>
         <div><dt>Resources issued</dt><dd>{show(stats?.totalDistributed??0,'stats')}</dd></div>
@@ -385,8 +385,8 @@ export function AdminHome({user,logout}){
     <nav className="volunteer-jobs-nav" aria-label="Admin jobs">
       <Link to="/admin/participants">Roster</Link>
       <Link to="/timer/control#review">Challenge review</Link>
-      <Link to="/volunteer/badges">Badge writing</Link>
-      <Link to="/admin/tags">Issued tags</Link>
+      <Link to="/admin/tags">QR badge assignment</Link>
+      <Link to="/admin/tags">QR badge registry</Link>
       <Link to="/admin/staff">Staff accounts</Link>
       <Link to="/staff/resources">Resource tracking</Link>
       <Link to="/admin/repositories">Repositories</Link>

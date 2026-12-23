@@ -5,13 +5,6 @@ import {useAuth} from '../auth';
 import {Icon} from '../arcade';
 
 const resendDelay=60;
-function safeParticipantReturn(requested,venturex){
-  if(!requested||!requested.startsWith('/')||requested.startsWith('//')||requested.includes('\\')||requested.includes('://'))return null;
-  if(venturex)return requested==='/venturex'||requested.startsWith('/venturex/')?requested:null;
-  if(requested.startsWith('/venturex')||requested.startsWith('/login')||requested.startsWith('/staff-login'))return null;
-  return requested;
-}
-
 export function Login(){
   const {user,loading,setUser,logout}=useAuth();
   const navigate=useNavigate();
@@ -49,9 +42,7 @@ export function Login(){
   if(user){
     const wanted=venturex?'venturex26':event==='codered'?'codered26':null;
     if(wanted&&user.eventKey&&user.eventKey!==wanted)return <main className="channel tv-login"><section className="panel login-card"><h1>Switch event</h1><p>You are signed in to {user.eventKey==='venturex26'?'VentureX 26':'CodeRed 26'}.</p><button type="button" onClick={()=>logout()}>Log out and switch</button></section></main>;
-    const requested=searchParams.get('returnTo');
-    const safe=safeParticipantReturn(requested,user.eventKey==='venturex26');
-    return <Navigate to={safe||(user.eventKey==='venturex26'?'/venturex':'/')} replace/>;
+    return <Navigate to={user.eventKey==='venturex26'?'/venturex':'/'} replace/>;
   }
 
   function chooseEvent(value){
@@ -61,10 +52,10 @@ export function Login(){
   }
 
   if(event!=='codered'&&!venturex)return <main className="channel tv-login tv-login-panel"><section className="panel login-card" aria-labelledby="event-login-title">
-    <h1 id="event-login-title">Choose your event</h1>
-    <div className="login-actions" role="group" aria-label="Event login">
-      <button type="button" onClick={()=>chooseEvent('codered')}>CodeRed 26 login</button>
-      <button type="button" onClick={()=>chooseEvent('venturex')}>VentureX 26 login</button>
+    <h1 id="event-login-title">Participant Portal</h1>
+    <div className="event-login-actions" role="group" aria-label="Choose an event">
+      <button type="button" onClick={()=>chooseEvent('codered')}>CodeRed ’26</button>
+      <button type="button" onClick={()=>chooseEvent('venturex')}>VentureX ’26</button>
     </div>
   </section></main>;
 
@@ -72,7 +63,6 @@ export function Login(){
   if(venturex&&venturexOpen===false)return <main className="channel tv-login tv-login-panel"><section className="panel login-card">
     <h1>VentureX 26 login</h1>
     <p>VentureX registration is not open yet.</p>
-    <button type="button" className="change-email" onClick={()=>chooseEvent('codered')}>CodeRed 26 login</button>
   </section></main>;
 
   async function request(action){
@@ -84,9 +74,7 @@ export function Login(){
         const result=await api(venturex?'/api/venturex/auth/otp/verify':'/api/auth/otp/verify',{method:'POST',body:JSON.stringify({email,otp})});
         if(!result.user)throw new Error('Could not sign in. Please try again.');
         setUser(result.user);
-        const requested=new URLSearchParams(window.location.search).get('returnTo');
-        const safe=safeParticipantReturn(requested,venturex);
-        navigate(safe||(venturex?'/venturex':result.user.onboardingCompleted?'/':'/profile'),{replace:true});
+        navigate(venturex?'/venturex':result.user.onboardingCompleted?'/':'/profile',{replace:true});
       }else{
         await api(venturex?'/api/venturex/auth/otp/generate':'/api/auth/otp/generate',{method:'POST',body:JSON.stringify({email})});
         setOtp('');
@@ -116,7 +104,7 @@ export function Login(){
       request(sent?'verify':'send');
     }}>
       <div className="login-heading">
-        <h1 id="login-title">{sent?'Check your inbox':venturex?'VentureX 26 login':'CodeRed 26 login'}</h1>
+        <h1 id="login-title">{sent?'Check your inbox':venturex?'VentureX 26 login':<><span className="login-event-name">CodeRed ’26</span> login</>}</h1>
         {error?<p role="alert" id="login-hint">{error}</p>:
           <p id="login-hint">{sent?email:'We’ll email you a one-time code.'}</p>}
       </div>
@@ -146,7 +134,6 @@ export function Login(){
           {pending==='resend'?'Sending…':seconds?`Resend in ${seconds}s`:'Resend code'}
         </button>
       </div>}
-      <button type="button" className="change-email" disabled={busy} onClick={()=>chooseEvent(venturex?'codered':'venturex')}>{venturex?'CodeRed 26 login':'VentureX 26 login'}</button>
     </form>
   </main>;
 }

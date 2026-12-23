@@ -35,10 +35,11 @@ export function VenturexScan(){
 
 export function VenturexNetwork(){
   const [stats,setStats]=useState(null);
-  const [connections,setConnections]=useState([]);
+  const [connections,setConnections]=useState(null);
   const [target,setTarget]=useState('');
   const [error,setError]=useState('');
   const [acting,setActing]=useState('');
+  const [opening,setOpening]=useState(false);
   useEffect(()=>{
     Promise.all([api('/api/venturex/network/stats'),api('/api/venturex/network/connections')]).then(([nextStats,nextConnections])=>{
       setStats(nextStats);setConnections(nextConnections.connections||[]);
@@ -52,7 +53,7 @@ export function VenturexNetwork(){
     }catch(cause){setError(cause.message);}finally{setActing('');}
   }
   async function open(event){
-    event.preventDefault();setError('');
+    event.preventDefault();setError('');setOpening(true);
     const raw=target.trim();
     if(!raw)return;
     try{
@@ -69,15 +70,17 @@ export function VenturexNetwork(){
       const username=raw.replace(/^@/,'');
       await api(`/api/venturex/network/profiles/${encodeURIComponent(username)}/scan`,{method:'POST'});
       window.location.assign(`/venturex/p/${encodeURIComponent(username)}`);
-    }catch(cause){setError(cause.message);}
+    }catch(cause){setError(cause.message);setOpening(false);}
   }
   return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Network</h1></div><Link to="/venturex">Back</Link></header>
-    {error&&<p role="alert">{error}</p>}
+    {error&&<p role="alert">{error} <button type="button" className="secondary" onClick={()=>window.location.reload()}>Retry</button></p>}
     {stats&&<p>{stats.connectionsMade} connections · {stats.profileViews} profile views</p>}
-      <form onSubmit={open}><label>Open a VentureX player card or QR<input value={target} onChange={e=>setTarget(e.target.value)} placeholder="username or VX26001"/></label><button>Connect</button></form>
+      <form onSubmit={open}><label>Open a VentureX player card or QR<input value={target} onChange={e=>setTarget(e.target.value)} placeholder="username or VX26001" required/></label><button disabled={opening}>{opening?'Opening…':'Open player card'}</button></form>
     <p><Link to="/venturex/scan">Scan a badge QR</Link></p>
-    {connections.some(person=>person.status==='received')&&<section className="panel"><h2>Friend requests</h2>{connections.filter(person=>person.status==='received').map(person=><article className="staff-row" key={person.id}><span>{person.name}</span><button disabled={acting===person.id} onClick={()=>respond(person,'accept')}>Accept</button><button className="secondary" disabled={acting===person.id} onClick={()=>respond(person,'decline')}>Decline</button></article>)}</section>}
-    <ul>{connections.filter(person=>person.status!=='received').map(person=><li key={person.id}><Link to={`/venturex/p/${person.username}`}>{person.name}</Link> · {person.status}</li>)}</ul>
+    {connections===null&&!error&&<p role="status">Loading connections…</p>}
+    {connections?.some(person=>person.status==='received')&&<section className="panel"><h2>Friend requests</h2>{connections.filter(person=>person.status==='received').map(person=><article className="staff-row" key={person.id}><span>{person.name}</span><button disabled={acting===person.id} onClick={()=>respond(person,'accept')}>Accept</button><button className="secondary" disabled={acting===person.id} onClick={()=>respond(person,'decline')}>Decline</button></article>)}</section>}
+    {connections?.length===0&&<p>No connections yet. Scan another player’s badge or enter their handle above.</p>}
+    {connections?.some(person=>person.status!=='received')&&<ul>{connections.filter(person=>person.status!=='received').map(person=><li key={person.id}><Link to={`/venturex/p/${person.username}`}>{person.name}</Link> · {person.status}</li>)}</ul>}
   </main>;
 }
 
@@ -100,6 +103,7 @@ export function VenturexWifi(){
   useEffect(()=>{api('/api/venturex/wifi').then(setWifi).catch(cause=>setError(cause.message));},[]);
   return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event Wi-Fi</h1></div><Link to="/venturex">Back</Link></header>
     {error&&<p role="alert">{error}</p>}
+    {!wifi&&!error&&<p role="status">Loading Wi-Fi details…</p>}
     {wifi&&<section className="panel"><p>{wifi.demo?'Demo only. Venue details will appear here.':'Choose this network in your Wi-Fi settings.'}</p><p>SSID {wifi.ssid}</p><p>Password {wifi.password}</p></section>}
   </main>;
 }
@@ -118,7 +122,9 @@ export function VenturexChallenges(){
   }
   return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Challenges</h1></div><Link to="/venturex">Back</Link></header>
     {message&&<p role="status">{message}</p>}
-    {data&&!open&&<p className="notice">Submissions open when the VentureX timer starts.</p>}
+    {!data&&!message&&<p role="status">Loading challenges…</p>}
+    {data?.tasks?.length===0&&<p>No challenges have been published yet.</p>}
+    {data&&!open&&<p className="notice">{data.timer?.finalized_at?'Results are finalized. Submissions are closed.':data.timer?.started_at?'The submission period has ended.':'Submissions open when the VentureX timer starts.'}</p>}
     {(data?.tasks||[]).map(task=><section className="panel" key={task.id}><h2>{task.title}</h2><p>{task.description}</p><p>{task.points} pts</p>
       {task.submission?<p>Status: {task.submission.status}</p>:<form onSubmit={event=>submit(event,task.id)}><label>Proof<textarea name="proof" required maxLength={2000}/></label><button disabled={busy||!open}>Send for review</button></form>}
     </section>)}
@@ -142,8 +148,9 @@ export function VenturexEvent(){
   useEffect(()=>{api('/api/venturex/event').then(setData).catch(cause=>setError(cause.message));},[]);
   return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event checkpoint</h1></div><Link to="/venturex">Back</Link></header>
     {error&&<p role="alert">{error}</p>}
+    {!data&&!error&&<p role="status">Loading event details…</p>}
     {data?.assignment&&<section className="panel"><h2>Seat assignment</h2><p>{data.assignment.participantId} · {data.assignment.teamId||'No team'} · {data.assignment.hall||'Hall TBA'} · {data.assignment.seatNumber||'Seat TBA'}</p></section>}
-    <section className="panel"><h2>Schedule</h2>{data?.schedule?.length?data.schedule.map((item,index)=><article key={index}><h3>{item.label||item.date}</h3><ul>{(item.events||[]).map((event,i)=><li key={i}>{event.time} {event.title}</li>)}</ul></article>):<p>VentureX schedule will be published here.</p>}</section>
+    <section className="panel"><h2>Schedule</h2>{data?.schedule?.length?data.schedule.map((item,index)=><article key={index}><h3>{item.label||item.date}</h3><ul>{(item.events||[]).map((event,i)=><li key={i}>{event.time} {event.title}</li>)}</ul></article>):data?<p>VentureX schedule will be published here.</p>:!error?<p role="status">Loading schedule…</p>:null}</section>
   </main>;
 }
 

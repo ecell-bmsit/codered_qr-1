@@ -2,6 +2,7 @@ import {villageName} from '../villages';
 import {useEffect,useRef,useState} from 'react';
 import {ProgramTabs} from '../Program';
 import {Link,Navigate,useNavigate} from 'react-router-dom';
+import QRCode from 'react-qr-code';
 
 import {api} from '../api';
 import {EVENT_TOOLS,Icon,Readout} from '../arcade';
@@ -28,6 +29,7 @@ function EventPass({tagState}){
     <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${badge?' is-on':''}`}>{status}</span></div>
       <p className="arc-pass-handle">@{user?.username||user?.participantId||'player'}</p>
       {badge&&<p className="arc-pass-help">QR ID {badge.badgeNumber}. Show this number at meals and help desks.</p>}
+      {badge&&<div className="arc-pass-qr" style={{background:'#fff',padding:12,width:'fit-content',margin:'12px auto'}} aria-label={`My QR badge ${badge.badgeNumber}`}><QRCode value={`${window.location.origin}${badge.path}`} size={160}/></div>}
       {!badge&&<p className="arc-pass-help">Scan a participant QR to open their profile.</p>}
       <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Scan QR badge</Link>
       {badge&&<Link className="arc-pass-scan" to={badge.path}>Open my badge</Link>}

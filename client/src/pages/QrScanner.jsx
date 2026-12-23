@@ -8,8 +8,6 @@ function destination(raw){
   if(printed)return printed;
   try{
     const url=new URL(raw,window.location.origin);
-    const badge=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/);
-    if(badge)return `/nfc/t/${badge[1]}`;
     const profile=url.pathname.match(/^\/p\/([a-z0-9_]{2,80})\/?$/i);
     if(profile)return `/p/${profile[1]}`;
   }catch{}
@@ -21,13 +19,10 @@ export function QrScanner(){
   const scanner=useRef(null);
   const running=useRef(false);
   const handled=useRef(false);
-  const nfcAbort=useRef(null);
   const resume=useRef(false);
   const startRef=useRef(null);
   const [status,setStatus]=useState('Start the camera to scan a CodeRed badge QR.');
   const [busy,setBusy]=useState(false);
-  const [nfcActive,setNfcActive]=useState(false);
-  const [mode,setMode]=useState('camera');
 
   async function getScanner(){
     if(!scanner.current){
@@ -42,43 +37,9 @@ export function QrScanner(){
     const target=destination(text);
     if(!target){setStatus('This is not a CodeRed participant badge.');return false;}
     handled.current=true;
-    nfcAbort.current?.abort();
     if(running.current&&scanner.current){running.current=false;await scanner.current.stop().catch(()=>{});}
     navigate(target);
     return true;
-  }
-
-  function stopNfc(){
-    nfcAbort.current?.abort();
-    nfcAbort.current=null;
-    setNfcActive(false);
-  }
-
-  async function startNfc(){
-    handled.current=false;
-    setBusy(true);
-    try{
-      const reader=new window.NDEFReader();
-      const controller=new AbortController();
-      nfcAbort.current=controller;
-      await reader.scan({signal:controller.signal});
-      setNfcActive(true);
-      setStatus('Ready — hold the badge to the back of your phone.');
-      reader.onreadingerror=()=>setStatus('Could not read that tag. Try holding it still, or use the camera.');
-      reader.onreading=async({message})=>{
-        const decoder=new TextDecoder();
-        for(const record of message.records){
-          if(record.recordType==='url'||record.recordType==='absolute-url'||record.recordType==='text'){
-            if(await finish(decoder.decode(record.data)))return;
-          }
-        }
-        setStatus('This is not a CodeRed participant badge.');
-      };
-    }catch(error){
-      nfcAbort.current=null;
-      setMode('camera');
-      setStatus(error?.name==='NotAllowedError'?'NFC permission was denied. Scan the badge QR instead.':'NFC could not start. Scan the badge QR instead.');
-    }finally{setBusy(false);}
   }
 
   async function start(){
@@ -127,7 +88,6 @@ export function QrScanner(){
     document.addEventListener('visibilitychange',onVisibility);
     return()=>{
       document.removeEventListener('visibilitychange',onVisibility);
-      nfcAbort.current?.abort();
       const active=scanner.current;
       if(running.current&&active){running.current=false;active.stop().catch(()=>{});}
     };
@@ -136,11 +96,9 @@ export function QrScanner(){
   return <main className="shell narrow program-fit scanner-program">
     <header><div><h1>Scan a player badge</h1><p>Scan the QR code on the badge.</p></div><Link to="/network">Back to network</Link></header>
     <p className="notice" role="status">{status}</p>
-    <ProgramPanel id={mode} className="scanner-panel">
-      {mode==='camera'&&<div id="qr-reader" className="qr-reader"/>}
-      {mode==='camera'
-        ?<div className="resource-actions"><button disabled={busy||running.current} onClick={start}>START CAMERA</button><button className="secondary" disabled={busy||!running.current} onClick={stop}>STOP</button></div>
-        :<div className="resource-actions"><button disabled={busy||nfcActive} onClick={startNfc}>START NFC SCAN</button><button className="secondary" disabled={busy||!nfcActive} onClick={stopNfc}>STOP</button></div>}
+    <ProgramPanel id="camera" className="scanner-panel">
+      <div id="qr-reader" className="qr-reader"/>
+      <div className="resource-actions"><button disabled={busy||running.current} onClick={start}>START CAMERA</button><button className="secondary" disabled={busy||!running.current} onClick={stop}>STOP</button></div>
     </ProgramPanel>
   </main>;
 }

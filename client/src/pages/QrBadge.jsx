@@ -38,7 +38,7 @@ export function QrBadge(){
     <p className="eyebrow">CODERED QR BADGE</p><h1>Badge {number}</h1>
     {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<p>Not assigned yet. Please visit the registration desk.</p>:result?.status==='login_required'?<>
       <p>Log in to view this participant badge.</p>
-      <Link className="login-link" to={`/login?event=codered&returnTo=${returnTo}`}>Participant login</Link>
+      <Link className="login-link" to="/login">Participant login</Link>
       <Link to={`/staff-login?role=volunteer&event=codered&returnTo=${returnTo}`}>Volunteer login</Link>
     </>:p?<>
       <div className="avatar" aria-hidden="true">{p.name.slice(0,1).toUpperCase()}</div>
@@ -51,3 +51,4 @@ export function QrBadge(){
     </>:<p role="status">Reading badge…</p>}
   </section></main>;
 }
+

@@ -16,7 +16,7 @@ export function StaffLogin(){
   const [params,setParams]=useSearchParams();
   const role=params.get('role')==='admin'?'admin':'volunteer';
   const eventKey=params.get('event')==='venturex'?'venturex26':'codered26';
-  const [email,setEmail]=useState(role==='volunteer'?'volunteercr26@bmsit.in':'');
+  const [email,setEmail]=useState(role==='volunteer'&&eventKey==='codered26'?'volunteercr26@bmsit.in':'');
   const [password,setPassword]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
@@ -34,7 +34,7 @@ export function StaffLogin(){
     const nextParams=new URLSearchParams(params);
     nextParams.set('role',next);
     setParams(nextParams,{replace:true});
-    setEmail(next==='volunteer'?'volunteercr26@bmsit.in':'');
+    setEmail(next==='volunteer'&&eventKey==='codered26'?'volunteercr26@bmsit.in':'');
     setError('');
   }
 
@@ -59,7 +59,7 @@ export function StaffLogin(){
     <section className="panel login-card">
       <p className="eyebrow">STAFF ACCESS</p>
       <h1>{role==='admin'?'Admin':'Volunteer'} login</h1>
-      <div className="staff-role-switch" role="group" aria-label="Event"><button type="button" aria-pressed={eventKey==='codered26'} onClick={()=>{setParams(current=>{const next=new URLSearchParams(current);next.set('event','codered');return next;});setError('');}}>CodeRed 26</button><button type="button" aria-pressed={eventKey==='venturex26'} onClick={()=>{setParams(current=>{const next=new URLSearchParams(current);next.set('event','venturex');return next;});setError('');}}>VentureX 26</button></div>
+      <div className="staff-role-switch" role="group" aria-label="Event"><button type="button" aria-pressed={eventKey==='codered26'} onClick={()=>{setParams(current=>{const next=new URLSearchParams(current);next.set('event','codered');return next;});setEmail(role==='volunteer'?'volunteercr26@bmsit.in':'');setPassword('');setError('');}}>CodeRed 26</button><button type="button" aria-pressed={eventKey==='venturex26'} onClick={()=>{setParams(current=>{const next=new URLSearchParams(current);next.set('event','venturex');return next;});setEmail('');setPassword('');setError('');}}>VentureX 26</button></div>
       <div className="staff-role-switch" role="group" aria-label="Staff login type">
         <button type="button" aria-pressed={role==='volunteer'} onClick={()=>chooseRole('volunteer')}>Volunteer</button>
         <button type="button" aria-pressed={role==='admin'} onClick={()=>chooseRole('admin')}>Admin</button>

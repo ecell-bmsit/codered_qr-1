@@ -26,7 +26,7 @@ export function BadgeRegistry(){
     if(!teams||!needle)return teams||[];
     return teams.filter(t=>`${t.teamId} ${t.members.map(m=>m.name).join(' ')}`.toLowerCase().includes(needle));
   },[teams,query]);
-  const total=(teams||[]).reduce((sum,t)=>sum+t.members.length,0);
+  const assignedCount=badges.filter(badge=>badge.tag_id).length;
   const printedFor=useMemo(()=>new Map(badges.filter(badge=>badge.tag_id).map(badge=>[badge.tag_id,badge.badge_number])),[badges]);
   async function assignBadge(event){
     event.preventDefault();setBusy(true);setError('');setNotice('');
@@ -51,7 +51,7 @@ export function BadgeRegistry(){
     <header>
       <BackButton to="/"/>
       <div>
-        <h1>Issued tags by team</h1>
+        <h1>QR badges by team</h1>
       </div>
     </header>
     {error&&<p className="error" role="alert">{error}</p>}
@@ -70,20 +70,20 @@ export function BadgeRegistry(){
       </form>
     </section>
     <section className="panel admin-tag-tools">
-      <p className="muted">{teams?`${total} tags issued across ${teams.length} teams`:'Loading tags…'}</p>
+      <p className="muted">{teams?`${assignedCount} printed QR badges assigned`:'Loading badges…'}</p>
       <label>Search team or name<input value={query} onChange={e=>setQuery(e.target.value)}/></label>
       <button type="button" onClick={()=>window.print()}>Print</button>
     </section>
-    {teams&&shown.length===0&&<div className="panel empty">No issued tags found.</div>}
+    {teams&&shown.length===0&&<div className="panel empty">No issued badges found.</div>}
     {shown.map(team=><section key={team.teamId}>
       <h2>Team {team.teamId}</h2>
       <div className="admin-tag-grid">{team.members.map(m=>{
         const printed=printedFor.get(m.tag.id);
-        const qrValue=printed?`${window.location.origin}/qr/${printed}`:m.tag.url;
+        const qrValue=printed?`${window.location.origin}/qr/${printed}`:null;
         return <article className="panel" key={m.id}>
         {qrValue
           ?<div className="admin-tag-qr"><QRCode value={qrValue} size={128}/></div>
-          :<p className="error">QR unavailable. Reissue this tag.</p>}
+          :<p className="error">QR unavailable. Assign a printed badge.</p>}
         <p><strong>{m.name}</strong></p>
         {printed&&<p>{printed}</p>}
       </article>;

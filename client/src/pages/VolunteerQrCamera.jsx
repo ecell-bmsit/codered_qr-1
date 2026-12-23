@@ -75,7 +75,7 @@ export function VolunteerQrCamera({onScan,paused=false}){
     };
   },[]);
 
-  return <div className="volunteer-qr-camera">
+  return <div className={`volunteer-qr-camera ${state==='error'?'camera-error':''}`}>
     <div id={id.current} className="qr-reader" style={{minHeight:240}}/>
     {state!=='running'&&<button type="button" disabled={state==='starting'} onClick={start}>{state==='starting'?'OPENING CAMERA…':'RETRY CAMERA'}</button>}
     {error&&<p role="alert" className="error">{error}</p>}

@@ -4,18 +4,6 @@ import {api} from '../api';
 import {coderedBadgeNumber} from '../printedQr';
 import {remaining} from '../resourceGroups';
 
-const TOKEN_IN_URL=/\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/;
-const TOKEN=/^[A-Za-z0-9_-]{32}$/;
-function tokenFromPaste(value){
-  const raw=String(value||'').trim();
-  try{
-    const url=new URL(raw);
-    const match=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/);
-    if(match)return match[1];
-  }catch{}
-  return TOKEN.test(raw)?raw:'';
-}
-
 function blockReason(resource,action){
   if(!resource)return '';
   if(action==='return')return resource.can_return?'':'No active claim to return.';
@@ -74,28 +62,6 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     else setLoaded(apply);
   }
 
-  async function inspect(token){
-    const current=armedRef.current;
-    if(!current||busyRef.current)return;
-    const open=pendingRef.current;
-    if(open?.token===token&&open.status!=='error')return;
-    const key=`${token}:${current.id}`;
-    if(Date.now()-(recent.current.get(key)||0)<2500)return;
-    const seq=++lookupSeq.current;
-    setError('');
-    setPending({token,status:'loading'});
-    try{
-      const body=await api(`/api/nfc/tags/${encodeURIComponent(token)}/check?resourceId=${encodeURIComponent(current.id)}`);
-      if(seq!==lookupSeq.current)return;
-      beep(true);
-      setPending({token,status:'ready',participant:body.participant,resource:body.resource});
-    }catch(e){
-      if(seq!==lookupSeq.current)return;
-      beep(false);
-      setPending({token,status:'error',error:e.message});
-    }
-  }
-
   async function inspectQr(number){
     const current=armedRef.current;
     if(!current||busyRef.current)return;
@@ -145,11 +111,9 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     setBusy(true);
     setError('');
     try{
-      const result=pending.number
-        ?await api(`/api/qr/${encodeURIComponent(pending.number)}/action`,{method:'POST',body:JSON.stringify({resourceId:armed.id,action,requestId:crypto.randomUUID()})})
-        :await api('/api/nfc/volunteer-action',{method:'POST',body:JSON.stringify({token:pending.token,resourceId:armed.id,action,requestId:crypto.randomUUID()})});
+      const result=await api(`/api/qr/${encodeURIComponent(pending.number)}/action`,{method:'POST',body:JSON.stringify({resourceId:armed.id,action,requestId:crypto.randomUUID()})});
       if(!result.result?.duplicate)updateStock(armed.id,action==='claim'?1:-1);
-      recent.current.set(`${pending.number||pending.token}:${armed.id}`,Date.now());
+      recent.current.set(`${pending.number}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
     }catch(e){push(false,`${armed.name}: ${e.message}`);}
@@ -164,9 +128,7 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
       inspectQr(number);
       return;
     }
-    const token=tokenFromPaste(raw);
-    if(!token)return setError('Enter a numbered QR badge or valid badge URL.');
-    inspect(token);
+    setError('Enter a CodeRed QR badge number or URL.');
   }
   function checkPaste(event){event.preventDefault();checkValue(paste);}
 

@@ -117,7 +117,7 @@ function Cabinet({location,children}){
         <Link to={home}>Home</Link>
       </>}
       {user&&!ready&&<button onClick={logout}>Log out</button>}
-      {!user&&!loading&&<Link to={venturex?'/login?event=venturex':'/login'}>Login</Link>}
+      {!user&&!loading&&<Link to={venturex?'/login':'/login'}>Login</Link>}
     </nav>}
     <div className={`tv-content${venturex?' venturex-content':''}`} key={pathname} ref={content} tabIndex={-1}
       onClickCapture={path==='/menu'?rememberMenu:undefined}>

@@ -6,6 +6,8 @@
 .volunteer-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 24px}
 .volunteer-nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:3px solid #172033;background:#fff8d9;box-shadow:4px 4px 0 #172033;text-decoration:none;font-weight:800}
 .volunteer-nav a:hover{background:#ffcf33}
+.volunteer-shell>section[id^="vx-"]{scroll-margin-top:20px}
+.volunteer-nav a:focus-visible{outline:4px solid #ffcf33;outline-offset:3px}
 .volunteer-jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .inv-hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:16px}
 .inv-hub-btn{display:grid;gap:10px;align-content:space-between;min-height:132px;padding:20px;border:3px solid #172033;background:#fff8d9;box-shadow:5px 5px 0 #172033;text-decoration:none;color:inherit}

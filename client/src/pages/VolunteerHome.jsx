@@ -8,16 +8,6 @@ import '@fontsource-variable/inter/wght.css';
 
 const POLL_MS=20000;
 
-function tokenFrom(value){
-  const raw=String(value||'').trim();
-  try{
-    const url=new URL(raw);
-    const match=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/);
-    if(match)return match[1];
-  }catch{}
-  return /^[A-Za-z0-9_-]{32}$/.test(raw)?raw:'';
-}
-
 function isLow(resource){
   const left=remaining(resource);
   const total=resource.total_quantity||0;
@@ -46,27 +36,24 @@ export function VolunteerHome({user,logout}){
   const [pendingBadge,setPendingBadge]=useState(null);
   const [badgeBusy,setBadgeBusy]=useState(false);
   const [badgeError,setBadgeError]=useState('');
-  const [desk,setDesk]=useState({status:'loading',resources:[],proofs:[],help:[],station:null,errors:{}});
+  const [desk,setDesk]=useState({status:'loading',resources:[],proofs:[],help:[],errors:{}});
   const [updatedAt,setUpdatedAt]=useState(null);
 
   async function load(){
-    const [resources,proofs,help,station]=await Promise.allSettled([
+    const [resources,proofs,help]=await Promise.allSettled([
       api('/api/operations/resources'),
       api('/api/winter/review'),
-      api('/api/operations/help'),
-      api('/api/badges/station')
+      api('/api/operations/help')
     ]);
     const errors={};
     if(resources.status==='rejected')errors.resources=resources.reason.message;
     if(proofs.status==='rejected')errors.proofs=proofs.reason.message;
     if(help.status==='rejected')errors.help=help.reason.message;
-    if(station.status==='rejected')errors.station=station.reason.message;
     setDesk({
-      status:Object.keys(errors).length===4?'error':'ready',
+      status:Object.keys(errors).length===3?'error':'ready',
       resources:settled(resources,{resources:[]}).resources||[],
       proofs:settled(proofs,{submissions:[]}).submissions||[],
       help:(settled(help,{helpRequests:[]}).helpRequests||[]).filter(item=>item.status==='pending'),
-      station:settled(station,null),
       errors
     });
     setUpdatedAt(new Date());
@@ -83,8 +70,6 @@ export function VolunteerHome({user,logout}){
   const sections=useMemo(()=>groupResources(desk.resources),[desk.resources]);
   const stockLeft=desk.resources.reduce((sum,item)=>sum+remaining(item),0);
   const lowItems=desk.resources.filter(isLow);
-  const written=desk.station?.totals?.written;
-  const issued=desk.station?.totals?.issued;
   const loading=desk.status==='loading';
 
   async function inspectBadge(value){
@@ -98,11 +83,7 @@ export function VolunteerHome({user,logout}){
         setPendingBadge({path:`/volunteer/badge/${number}`,number,participant:details.participant});
         return;
       }
-      const token=tokenFrom(raw);
-      if(!token)throw new Error('Enter a CodeRed QR URL or badge number.');
-      const details=await api(`/api/nfc/tags/${token}`);
-      if(!details.participant)throw new Error('This badge has no participant.');
-      setPendingBadge({path:`/volunteer/nfc/${token}`,participant:details.participant});
+      throw new Error('Enter a CodeRed QR badge number or URL.');
     }catch(e){setBadgeError(e.message);}finally{setBadgeBusy(false);}
   }
   function openBadge(event){event.preventDefault();inspectBadge(badge);}
@@ -134,10 +115,10 @@ export function VolunteerHome({user,logout}){
         <strong>{loading||desk.errors.resources?'—':stockLeft}</strong>
         <span>Stock left</span>
       </a>
-      <Link to="/volunteer/badges">
-        <strong>{loading||desk.errors.station?'—':`${written??0} / ${issued??0}`}</strong>
-        <span>Badges written</span>
-      </Link>
+      <a href="#badge-desk-heading">
+        <strong>QR</strong>
+        <span>Scan QR badge</span>
+      </a>
     </section>
 
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
@@ -233,7 +214,7 @@ export function VolunteerHome({user,logout}){
     </div>
 
     <nav className="volunteer-jobs-nav" aria-label="Volunteer jobs">
-      <Link to="/volunteer/badges">Badge writing</Link>
+      <a href="#badge-desk-heading">Scan QR badge</a>
       <Link to="/timer/control#review">Challenge review</Link>
       <Link to="/staff/resources">Resource tracking</Link>
       <Link to="/operations">Radio and help</Link>

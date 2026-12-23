@@ -18,7 +18,7 @@ export function ParticipantRoster(){
     return (roster||[]).filter(item=>(track==='all'||item.track===track)&&(setup==='all'||(setup==='complete')===item.onboarding_completed)&&(!needle||`${item.name} ${item.email} ${item.participantId} ${item.teamId||''} ${item.hall||''} ${item.seatNumber||''}`.toLowerCase().includes(needle)));
   },[roster,query,track,setup]);
   function exportCsv(){
-    const rows=[['Name','Email','Participant ID','Team','Track','Hall','Seat','Onboarding','Active NFC','NFC written','Activity count'],...shown.map(item=>[item.name,item.email,item.participantId,item.teamId,item.track,item.hall,item.seatNumber,item.onboarding_completed?'Complete':'Pending',item.hasActiveNfc?'Yes':'No',item.nfcWritten?'Yes':'No',item.activityCount])];
+    const rows=[['Name','Email','Participant ID','Team','Track','Hall','Seat','Onboarding','Activity count'],...shown.map(item=>[item.name,item.email,item.participantId,item.teamId,item.track,item.hall,item.seatNumber,item.onboarding_completed?'Complete':'Pending',item.activityCount])];
     const blob=new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const href=URL.createObjectURL(blob);
     const link=document.createElement('a');
@@ -51,7 +51,7 @@ export function ParticipantRoster(){
             <span><strong>{item.name}</strong><small>{item.participantId} · {item.email}</small></span>
             <span><strong>{item.teamId||'No team'}</strong><small>{item.track||'No track'}</small></span>
             <span><strong>{item.hall||'—'}</strong><small>{item.seatNumber||'No seat'}</small></span>
-            <span><strong>{item.onboarding_completed?'Ready':'Setup'}</strong><small>{item.nfcWritten?'NFC written':item.hasActiveNfc?'NFC issued':'No NFC'} · {item.activityCount} events</small></span>
+            <span><strong>{item.onboarding_completed?'Ready':'Setup'}</strong><small>{item.activityCount} events</small></span>
           </Link>)}
         </div>}
     </>}

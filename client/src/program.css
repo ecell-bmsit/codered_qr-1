@@ -130,8 +130,12 @@
 .tv-world .tv-options.program-fit nav a:is(:hover,:focus-visible) .arc-icon{color:var(--mint)}
 .tv-world .tv-options.program-fit :is(nav a,button):active{transform:none}
 @container (max-width:520px){
-  .tv-world .tv-options.program-fit nav section:not([hidden]){grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(56px,1fr)}
-  .tv-world .tv-options.program-fit nav a{min-height:56px}
+  .tv-world .tv-options.program-fit{padding-block:10px}
+  .tv-world .tv-options.program-fit > header{margin-bottom:8px}
+  .tv-world .tv-options.program-fit .program-tabs{margin-bottom:10px}
+  .tv-world .tv-options.program-fit .program-tabs button[role=tab]{min-height:48px}
+  .tv-world .tv-options.program-fit nav section:not([hidden]){grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(48px,1fr);gap:8px}
+  .tv-world .tv-options.program-fit nav a{min-height:48px;padding:6px;font-size:15px}
 }
 @container (max-width:520px){
   .tv-world .tv-options.program-fit nav section{grid-template-columns:minmax(0,1fr)}

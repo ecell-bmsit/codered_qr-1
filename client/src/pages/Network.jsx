@@ -72,8 +72,6 @@ export function Network(){
       if(printed)return navigate(printed);
       try{
         const url=new URL(raw,window.location.origin);
-        const nfc=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})$/);
-        if(nfc)return navigate(`/nfc/t/${nfc[1]}`);
         const profile=url.pathname.match(/^\/p\/([^/]+)/);
         if(profile)return await connectProfile(profile[1]);
       }catch{}
@@ -118,7 +116,7 @@ export function Network(){
       </section>
       <section className="network-entry">
         <h2>Open a player badge</h2>
-        <p>Tap their NFC badge, or enter a profile handle or badge URL here.</p>
+        <p>Scan their QR badge, or enter a profile handle or badge URL here.</p>
         <form onSubmit={open}>
           <label>Handle or badge URL
             <input value={target} onChange={event=>setTarget(event.target.value)} placeholder="@firstname_middlename_lastname" required autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="off"/>
@@ -131,7 +129,7 @@ export function Network(){
         <h2>Friend requests</h2>
         <div className="connection-grid">
           {requests.map(person=><div className="connection is-request" key={person.id}>
-            <PersonLine person={person} detail={`Tapped your badge · ${person.teamId||'Individual'}`}/>
+            <PersonLine person={person} detail={`Scanned your QR badge · ${person.teamId||'Individual'}`}/>
             <div className="network-reply">
               <button type="button" disabled={acting===person.id} onClick={()=>respond(person,'accept')}>ACCEPT</button>
               <button type="button" className="secondary" disabled={acting===person.id} onClick={()=>respond(person,'decline')}>DECLINE</button>
@@ -151,7 +149,7 @@ export function Network(){
           })}
         </div>:<div className="program-empty">
           <strong>No one here yet</strong>
-          <p>Tap another participant’s badge, or open their handle above.</p>
+          <p>Scan another participant’s QR badge, or open their handle above.</p>
         </div>}
       </section>
     </>}

@@ -8,7 +8,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Navigate,Route} from 'react-router-dom';
 import {AuthProvider,useAuth} from './auth';
-import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {VolunteerQrDesk} from './pages/VolunteerQrDesk';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {BadgeStation} from './pages/BadgeStation';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
+import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {VolunteerQrDesk} from './pages/VolunteerQrDesk';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
 import {Wifi} from './pages/Wifi';
 import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
@@ -34,11 +34,11 @@ import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
 const Loading=ScreenWait;
 const StaffLoading=ScreenWait;
 function Arcade({children}){return children;}
-function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.eventKey==='venturex26')return <Navigate to={user.role==='volunteer'?'/venturex/volunteer':user.role==='admin'?'/venturex/admin':'/venturex'} replace/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?children:<Navigate to={`/login?event=codered&returnTo=${returnTo}`} replace/>;}
+function Guard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.eventKey==='venturex26')return <Navigate to={user.role==='volunteer'?'/venturex/volunteer':user.role==='admin'?'/venturex/admin':'/venturex'} replace/>;return user?children:<Navigate to="/login" replace/>;}
 function RoleGuard({role,children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;if(user?.eventKey==='venturex26')return <Navigate to={user.role==='volunteer'?'/venturex/volunteer':'/venturex/admin'} replace/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role===role?children:<Navigate to={`/staff-login?role=${role}&event=codered&returnTo=${returnTo}`} replace/>;}
 function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return <StaffLoading/>;if(user?.eventKey==='venturex26')return <Navigate to={user.role==='volunteer'?'/venturex/volunteer':'/venturex/admin'} replace/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return ['volunteer','admin'].includes(user?.role)?children:<Navigate to={`/staff-login?role=volunteer&event=codered&returnTo=${returnTo}`} replace/>;}
-function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.eventKey==='venturex26')return <Navigate to="/venturex" replace/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);if(user?.role!=='participant')return <Navigate to={`/login?event=codered&returnTo=${returnTo}`} replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
-function VenturexGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);if(user?.role!=='participant'||user.eventKey!=='venturex26')return <Navigate to={`/login?event=venturex&returnTo=${returnTo}`} replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/venturex/profile" replace/>;return children;}
+function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.eventKey==='venturex26')return <Navigate to="/venturex" replace/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
+function VenturexGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant'||user.eventKey!=='venturex26')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/venturex/profile" replace/>;return children;}
 function VenturexStaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='volunteer'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=volunteer&event=venturex&returnTo=${returnTo}`} replace/>;}
 function VenturexAdminGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='admin'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=admin&event=venturex&returnTo=${returnTo}`} replace/>;}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
@@ -84,8 +84,8 @@ function App(){return <PortalTV>
   <Route path="/volunteer/inventory/:section" element={<StaffGuard><VolunteerInventorySection/></StaffGuard>}/>
   <Route path="/volunteer/quests" element={<Navigate to="/timer/control#review" replace/>}/>
   <Route path="/staff/resources" element={<StaffGuard><ResourceTracking/></StaffGuard>}/>
-  <Route path="/volunteer/badges" element={<StaffGuard><BadgeStation/></StaffGuard>}/>
-  <Route path="/admin/nfc" element={<Navigate to="/volunteer/badges" replace/>}/>
+  <Route path="/volunteer/badges" element={<Navigate to="/admin/tags" replace/>}/>
+  <Route path="/admin/nfc" element={<Navigate to="/admin/tags" replace/>}/>
   <Route path="/admin/overview" element={<Navigate to="/" replace/>}/>
   <Route path="/admin/tags" element={<RoleGuard role="admin"><BadgeRegistry/></RoleGuard>}/>
   <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>

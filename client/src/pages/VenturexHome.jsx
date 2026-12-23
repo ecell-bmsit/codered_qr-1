@@ -46,16 +46,17 @@ const menuSections=[
   ]},
   {title:'Player tools',tools:[
     ['/venturex/scan','scan','Scan player QR'],['/venturex/network','people','Network'],
-    ['/venturex/profile','edit','My player card']
+    ['/venturex/profile','edit','My player card'],['/venturex/challenges','schedule','Challenges'],
+    ['/venturex/games','gamepad','Games']
   ]}
 ];
 export function VenturexMenu(){
   const {logout}=useAuth();
-  const [section,setSection]=useState(menuSections[0].title);
+  const [section,setSection]=useState('event-essentials');
   return <main className="channel tv-options program-fit">
     <header><h1>Event menu</h1><button className="menu-logout" onClick={logout}><Icon name="exit"/> Log out</button></header>
-    <ProgramTabs label="Menu sections" value={section} onChange={setSection} tabs={menuSections.map(({title})=>({id:title,label:title}))}/>
-    <nav aria-label="Event tools">{menuSections.map(({title,tools})=><section key={title} hidden={title!==section} id={`panel-${title}`} role="tabpanel" aria-labelledby={`tab-${title}`}>{tools.map(([to,icon,label])=><Link key={to} to={to}><Icon name={icon}/>{label}</Link>)}</section>)}</nav>
+    <ProgramTabs label="Menu sections" value={section} onChange={setSection} tabs={menuSections.map(({title})=>({id:title.toLowerCase().replaceAll(' ','-'),label:title}))}/>
+    <nav aria-label="Event tools">{menuSections.map(({title,tools})=><section key={title} hidden={title.toLowerCase().replaceAll(' ','-')!==section} id={`panel-${title.toLowerCase().replaceAll(' ','-')}`} role="tabpanel" aria-labelledby={`tab-${title.toLowerCase().replaceAll(' ','-')}`}>{tools.map(([to,icon,label])=><Link key={to} to={to}><Icon name={icon}/>{label}</Link>)}</section>)}</nav>
   </main>;
 }
 
@@ -65,18 +66,20 @@ export function VenturexProfile(){
   const navigate=useNavigate();
   const [form,setForm]=useState(null);
   const [status,setStatus]=useState('');
-  useEffect(()=>{api('/api/venturex/me').then(({participant})=>setForm(participant)).catch(error=>setStatus(error.message));},[]);
-  if(!form)return <main className="channel tv-wait"><p role={status?'alert':'status'}>{status||'Loading profile…'}</p></main>;
+  const [saving,setSaving]=useState(false);
+  function loadProfile(){setStatus('');api('/api/venturex/me').then(({participant})=>setForm(participant)).catch(error=>setStatus(error.message));}
+  useEffect(()=>{loadProfile();},[]);
+  if(!form)return <main className="channel tv-wait"><p role={status?'alert':'status'}>{status||'Loading profile…'}</p>{status&&<button type="button" onClick={loadProfile}>Retry loading</button>}</main>;
   const firstRun=!user.onboardingCompleted&&!form.onboarding_completed;
   const handle=handleFromName(form.name)||form.username||'';
   const set=(key,value)=>setForm({...form,[key]:value});
-  async function save(event){event.preventDefault();setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({name:form.name,bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}}
-  return <main className="shell narrow"><section className="panel"><p className="eyebrow">FIRST LOGIN · PLAYER SETUP</p><h1>Create your player card</h1>{firstRun&&<p className="muted">Your handle is set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
+  async function save(event){event.preventDefault();setSaving(true);setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({name:form.name,bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}finally{setSaving(false);}}
+  return <main className="shell narrow"><section className="panel"><h1>{firstRun?'Create your player card':'Edit your player card'}</h1>{firstRun&&<p className="muted">Your handle is set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
     <label>Name<input value={form.name||''} onChange={event=>set('name',event.target.value)} required minLength="2"/></label>
     <label>Handle<input value={handle} readOnly aria-readonly="true" aria-describedby="handle-note"/><small id="handle-note" className="muted">Locked. Built from your name as firstname_middlename_lastname.</small></label>
     <label>Bio<small className="muted">{(form.bio||'').length}/180</small><textarea rows="3" value={form.bio||''} onChange={event=>set('bio',event.target.value)} maxLength="180"/></label>
     <label>LinkedIn URL (optional)<input type="url" maxLength="500" value={form.linkedin_url||''} onChange={event=>set('linkedin_url',event.target.value)}/></label>
     <label>Portfolio URL (optional)<input type="url" maxLength="500" value={form.portfolio_url||''} onChange={event=>set('portfolio_url',event.target.value)}/></label>
-    {status&&<p role="status" className="muted">{status}</p>}<button>{firstRun?'CREATE PLAYER CARD':'SAVE PLAYER CARD'}</button>
+    {status&&<p role="status" className="muted">{status}</p>}<button disabled={saving}>{saving?'SAVING…':firstRun?'CREATE PLAYER CARD':'SAVE PLAYER CARD'}</button>
   </form></section></main>;
 }
