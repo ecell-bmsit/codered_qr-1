@@ -1,3 +1,4 @@
+import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useMemo,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {api} from '../api';
@@ -40,6 +41,9 @@ function settled(result,fallback){
 export function VolunteerHome({user,logout}){
   const navigate=useNavigate();
   const [badge,setBadge]=useState('');
+  const [cameraOn,setCameraOn]=useState(false);
+  const [pendingBadge,setPendingBadge]=useState(null);
+  const [badgeBusy,setBadgeBusy]=useState(false);
   const [badgeError,setBadgeError]=useState('');
   const [desk,setDesk]=useState({status:'loading',resources:[],proofs:[],help:[],station:null,errors:{}});
   const [updatedAt,setUpdatedAt]=useState(null);
@@ -82,16 +86,29 @@ export function VolunteerHome({user,logout}){
   const issued=desk.station?.totals?.issued;
   const loading=desk.status==='loading';
 
-  function openBadge(event){
-    event.preventDefault();
-    setBadgeError('');
-    const token=tokenFrom(badge);
-    if(!token){
-      setBadgeError('Enter a valid CodeRed NFC badge URL or token.');
-      return;
-    }
-    navigate(`/volunteer/nfc/${token}`);
+  async function inspectBadge(value){
+    setCameraOn(false);setBadgeError('');setPendingBadge(null);setBadgeBusy(true);
+    try{
+      const raw=String(value||'').trim();
+      const number=raw.match(/^(?:https?:\/\/[^/]+\/qr\/)?(\d{3})\/?$/)?.[1];
+      let path;
+      if(number&&Number(number)>=1&&Number(number)<=255){
+        const result=await api(`/api/qr/${number}`);
+        if(result.status!=='assigned')throw new Error('This QR badge is not assigned yet.');
+        path=result.path;
+      }else{
+        const token=tokenFrom(raw);
+        if(!token)throw new Error('Enter a CodeRed QR URL or badge number.');
+        path=`/volunteer/nfc/${token}`;
+      }
+      const token=path?.match(/^\/volunteer\/nfc\/([A-Za-z0-9_-]{32})$/)?.[1];
+      if(!token)throw new Error('Could not read this badge.');
+      const details=await api(`/api/nfc/tags/${token}`);
+      if(!details.participant)throw new Error('This badge has no participant.');
+      setPendingBadge({path,number,participant:details.participant});
+    }catch(e){setBadgeError(e.message);}finally{setBadgeBusy(false);}
   }
+  function openBadge(event){event.preventDefault();inspectBadge(badge);}
 
   return <main className="shell volunteer-shell volunteer-dash">
     <header className="volunteer-dash-head">
@@ -128,13 +145,20 @@ export function VolunteerHome({user,logout}){
 
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
       <h2 id="badge-desk-heading">Open a participant badge</h2>
-      <p>Tap the NFC badge, or paste its URL. The resource desk uses the same inventory sections.</p>
+      <p>Scan a participant QR code. Check the details, then accept or reject the scan.</p>
+      {!pendingBadge&&<button type="button" onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'Stop camera':'Scan QR with camera'}</button>}
+      {cameraOn&&<VolunteerQrCamera onScan={inspectBadge}/>}
+      {pendingBadge&&<section className="panel" aria-label="Scanned participant">
+        <h3>{pendingBadge.participant.name}</h3>
+        <p>{pendingBadge.participant.participantId} - {pendingBadge.participant.teamId||'No team'}{pendingBadge.number?` - Badge ${pendingBadge.number}`:''}</p>
+        <div className="resource-actions"><button type="button" onClick={()=>navigate(pendingBadge.path)}>ACCEPT</button><button type="button" className="secondary" onClick={()=>{setPendingBadge(null);setBadge('');setCameraOn(true);}}>REJECT / SCAN AGAIN</button></div>
+      </section>}
       <form onSubmit={openBadge}>
-        <label>Badge URL or token
+        <label>QR URL, number, or legacy token
           <input value={badge} onChange={event=>setBadge(event.target.value)} required autoComplete="off" spellCheck="false"/>
         </label>
         {badgeError&&<p className="error" role="alert">{badgeError}</p>}
-        <button>Open resource desk</button>
+        <button disabled={badgeBusy}>{badgeBusy?'Checking-':'Check badge'}</button>
       </form>
     </section>
 

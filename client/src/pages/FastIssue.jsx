@@ -1,17 +1,10 @@
+import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
 import {remaining} from '../resourceGroups';
 
 const TOKEN_IN_URL=/\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/;
 const TOKEN=/^[A-Za-z0-9_-]{32}$/;
-function tokenFrom(message){
-  for(const record of message?.records||[]){
-    if(record.recordType!=='url'&&record.recordType!=='absolute-url')continue;
-    const match=new TextDecoder(record.encoding||'utf-8').decode(record.data).match(TOKEN_IN_URL);
-    if(match)return match[1];
-  }
-  return null;
-}
 function tokenFromPaste(value){
   const raw=String(value||'').trim();
   try{
@@ -37,10 +30,9 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
   const [pending,setPending]=useState(null);
   const [busy,setBusy]=useState(false);
   const [paste,setPaste]=useState('');
+  const [cameraOn,setCameraOn]=useState(false);
   const [log,setLog]=useState([]);
   const [error,setError]=useState('');
-  const reader=useRef(null);
-  const handler=useRef(()=>{});
   const recent=useRef(new Map());
   const lookupSeq=useRef(0);
   const audio=useRef(null);
@@ -53,13 +45,11 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
   armedRef.current=armed;
   busyRef.current=busy;
   const resources=given||loaded;
-  const nfcReady=typeof window!=='undefined'&&'NDEFReader' in window;
 
   useEffect(()=>{
     if(given)return;
     api('/api/operations/resources').then(r=>setLoaded(r.resources)).catch(e=>setError(e.message));
   },[given]);
-  useEffect(()=>()=>reader.current?.abort.abort(),[]);
   useEffect(()=>{setArmed(null);setPending(null);},[given]);
   useEffect(()=>{if(!allowReturn)setAction('claim');},[allowReturn]);
   useEffect(()=>{
@@ -105,13 +95,6 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     }
   }
 
-  handler.current=async(event)=>{
-    if(!armed)return;
-    const token=tokenFrom(event.message);
-    if(!token)return push(false,'Not a CodeRed badge.');
-    inspect(token);
-  };
-
   async function arm(resource){
     setError('');
     try{audio.current||=new AudioContext();}catch{}
@@ -120,15 +103,6 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
       setPending(null);
       setArmed(null);
       return;
-    }
-    if(nfcReady&&!reader.current){
-      try{
-        const ndef=new window.NDEFReader();const abort=new AbortController();
-        await ndef.scan({signal:abort.signal});
-        ndef.onreading=event=>handler.current(event);
-        ndef.onreadingerror=()=>push(false,'Could not read that tag. Hold it flat against the phone.');
-        reader.current={ndef,abort};
-      }catch(e){return setError(e.name==='NotAllowedError'?'NFC permission was denied. Allow NFC for this site in Chrome settings.':`NFC could not start: ${e.message}`);}
     }
     lookupSeq.current+=1;
     setPending(null);
@@ -157,12 +131,24 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     finally{setBusy(false);}
   }
 
-  function checkPaste(event){
-    event.preventDefault();
-    const token=tokenFromPaste(paste);
-    if(!token)return setError('Enter a valid CodeRed NFC badge URL or token.');
+  async function checkValue(value){
+    const raw=String(value||'').trim();
+    const number=raw.match(/^(?:https?:\/\/[^/]+\/qr\/)?(\d{3})\/?$/)?.[1];
+    if(number&&Number(number)>=1&&Number(number)<=255){
+      try{
+        const badge=await api(`/api/qr/${number}`);
+        if(badge.status!=='assigned')throw new Error('This QR badge is not assigned yet.');
+        const token=badge.path?.match(/\/volunteer\/nfc\/([A-Za-z0-9_-]{32})$/)?.[1];
+        if(!token)throw new Error('Could not resolve this QR badge.');
+        inspect(token);
+      }catch(e){setError(e.message);}
+      return;
+    }
+    const token=tokenFromPaste(raw);
+    if(!token)return setError('Enter a numbered QR badge or valid badge URL.');
     inspect(token);
   }
+  function checkPaste(event){event.preventDefault();checkValue(paste);}
 
   const confirmLabel=action==='return'?'RETURN':'ISSUE';
   const blocked=pending?.status==='ready'?blockReason(pending.resource,action):'';
@@ -174,7 +160,7 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
       <button type="button" aria-pressed={action==='return'} className={action==='return'?'':'secondary'} onClick={()=>setAction('return')}>RETURN</button>
     </div>}
     {error&&<p className="error" role="alert">{error}</p>}
-    {armed&&!pending&&<p className="notice" role="status">Reading for <strong>{armed.name}</strong> ({action==='claim'?'issue':'return'}). Hold a badge to the phone, then check the name.</p>}
+    {armed&&!pending&&<p className="notice" role="status">Reading for <strong>{armed.name}</strong> ({action==='claim'?'issue':'return'}). Scan the participant QR, then check the name.</p>}
     {pending&&<section className="fast-issue-check" aria-labelledby="fast-issue-check-name">
       {pending.status==='loading'&&<>
         <h2 id="fast-issue-check-name">Reading badge…</h2>
@@ -195,18 +181,18 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
         <button ref={revokeRef} type="button" className="secondary" disabled={busy} onClick={revoke}>REVOKE</button>
       </div>
     </section>}
-    {armed&&!nfcReady&&!pending&&<form className="fast-issue-paste" onSubmit={checkPaste}>
-      <label>Badge URL or token
+    {armed&&!pending&&<><button type="button" onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'STOP CAMERA':'SCAN QR'}</button>{cameraOn&&<VolunteerQrCamera onScan={value=>{setCameraOn(false);checkValue(value);}}/>}<form className="fast-issue-paste" onSubmit={checkPaste}>
+      <label>QR number or URL
         <input value={paste} onChange={event=>setPaste(event.target.value)} autoComplete="off" spellCheck="false"/>
       </label>
       <button type="submit" disabled={busy||pending?.status==='loading'}>CHECK BADGE</button>
-    </form>}
+    </form></>}
     {resources===null?<p className="inv-status" aria-busy="true">Loading inventory…</p>:resources.length===0?<p className="empty inv-status">{empty}</p>:
       <div className="inv-grid">{resources.map(resource=><article className={`inv-tile${armed?.id===resource.id?' is-armed':''}`} key={resource.id}>
         <h2>{resource.name}</h2>
         <p className="inv-meta">{remaining(resource)} of {resource.total_quantity} left</p>
-        <button type="button" aria-pressed={armed?.id===resource.id} aria-label={`${armed?.id===resource.id?'Stop reading':'Read tag for'} ${resource.name}`} onClick={()=>arm(resource)}>
-          {armed?.id===resource.id?'STOP READING':'READ TAG'}
+        <button type="button" aria-pressed={armed?.id===resource.id} aria-label={`${armed?.id===resource.id?'Stop scanning':'Scan QR for'} ${resource.name}`} onClick={()=>arm(resource)}>
+          {armed?.id===resource.id?'STOP SCANNING':'SCAN QR'}
         </button>
       </article>)}</div>}
     {log.length>0&&<ul className="fast-issue-log" aria-live="polite">{log.map(item=><li key={item.id} className={item.ok?'notice':'error'}>{item.text}</li>)}</ul>}

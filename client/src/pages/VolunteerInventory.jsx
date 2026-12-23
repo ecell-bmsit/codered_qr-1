@@ -54,7 +54,7 @@ export function VolunteerFoodDay(){
   const items=resources?dayItems(resources,day):null;
   return <Shell title={dayTitle(day)} backTo="/volunteer/inventory/food">
     {error&&<p className="error" role="alert">{error}</p>}
-    <p>Tap READ TAG on a meal, hold a badge, then check the name before you issue.</p>
+    <p>Choose a meal, scan the participant QR, then check the name before issuing.</p>
     {items===null&&!error?<p className="inv-status" aria-busy="true">Loading inventory…</p>:<FastIssue resources={items||[]} onResources={updater=>setResources(current=>updater(current||[]))} empty="No meals for this day."/>}
   </Shell>;
 }
@@ -66,7 +66,7 @@ export function VolunteerInventorySection(){
   if(section==='food')return <Navigate to="/volunteer/inventory/food" replace/>;
   return <Shell title={group?.title||sectionTitle(section)} backTo="/">
     {error&&<p className="error" role="alert">{error}</p>}
-    <p>{section==='accommodation'?'Issue a bag, or return one. Choose the action, tap READ TAG, then check the name.':'Tap READ TAG, hold a badge, then check the name before you issue.'}</p>
+    <p>{section==='accommodation'?'Issue a bag, or return one. Choose the action, scan the QR, then check the name.':'Choose an item, scan the QR, then check the name before issuing.'}</p>
     {resources===null&&!error?<p className="inv-status" aria-busy="true">Loading inventory…</p>:<FastIssue allowReturn={section==='accommodation'} resources={group?.items||[]} onResources={updater=>setResources(current=>updater(current||[]))} empty="No items in this section."/>}
   </Shell>;
 }
