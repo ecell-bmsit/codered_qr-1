@@ -121,6 +121,13 @@
 .tv-screen[data-program=false] .tv-content:has(.tv-login){
   padding-bottom:clamp(0px,100cqh - 304px,17cqh)
 }
+.tv-screen[data-program=false] .tv-content:has(.tv-login-panel){
+  padding-bottom:clamp(0px,100cqh - 290px,44px + 1.5cqh)
+}
+.tv-world .tv-login-panel{
+  align-items:center;
+  padding-block:6px
+}
 /* Keep the character below the longer verification form. */
 .tv-shell:has(.tv-login .arc-code) .cab-player{animation-name:cab-run}
 @media (orientation:landscape) and (max-height:460px),(orientation:portrait) and (max-height:620px){

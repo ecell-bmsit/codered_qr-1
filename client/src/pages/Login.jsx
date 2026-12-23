@@ -60,7 +60,7 @@ export function Login(){
     setSearchParams(next);
   }
 
-  if(event!=='codered'&&!venturex)return <main className="channel tv-login"><section className="panel login-card" aria-labelledby="event-login-title">
+  if(event!=='codered'&&!venturex)return <main className="channel tv-login tv-login-panel"><section className="panel login-card" aria-labelledby="event-login-title">
     <h1 id="event-login-title">Choose your event</h1>
     <div className="login-actions" role="group" aria-label="Event login">
       <button type="button" onClick={()=>chooseEvent('codered')}>CodeRed 26 login</button>
@@ -68,8 +68,8 @@ export function Login(){
     </div>
   </section></main>;
 
-  if(venturex&&venturexOpen===null)return <main className="channel tv-login"><section className="panel login-card"><h1>VentureX 26 login</h1><p role="status">Checking registration…</p></section></main>;
-  if(venturex&&venturexOpen===false)return <main className="channel tv-login"><section className="panel login-card">
+  if(venturex&&venturexOpen===null)return <main className="channel tv-login tv-login-panel"><section className="panel login-card"><h1>VentureX 26 login</h1><p role="status">Checking registration…</p></section></main>;
+  if(venturex&&venturexOpen===false)return <main className="channel tv-login tv-login-panel"><section className="panel login-card">
     <h1>VentureX 26 login</h1>
     <p>VentureX registration is not open yet.</p>
     <button type="button" className="change-email" onClick={()=>chooseEvent('codered')}>CodeRed 26 login</button>
