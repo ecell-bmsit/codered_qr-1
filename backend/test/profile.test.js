@@ -13,6 +13,7 @@ test('player card saves and missing participant records',async t=>{
   const request=global.fetch;
   let results=[];
   t.mock.method(global,'fetch',async (url,options)=>{
+    if(String(url).includes('/rest/v1/events'))return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
     assert.match(String(url),/^https:\/\/example\.supabase\.co\/rest\/v1\/participants\?/);
     const result=results.shift();
     if(result===null)return Response.json({code:'PGRST116',details:'The result contains 0 rows'},{status:406});
@@ -57,6 +58,7 @@ test('OTP login keeps participant sessions off the shared database client',async
       access_token:'fake-user-session',refresh_token:'fake-refresh',expires_in:3600,
       token_type:'bearer',user:{id:'auth-user',email:participant.email}
     });
+    if(path==='/rest/v1/events')return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
     assert.equal(path,'/rest/v1/participants');
     const headers=new Headers(options.headers);
     authHeaders.push(headers.get('authorization'));

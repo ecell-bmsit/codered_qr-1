@@ -35,6 +35,7 @@ test('houses keep their tasks in any database order and accept distinct proofs',
       return new Response(null,{status:201});
     }
     if(table==='participants')return Response.json([{id:'demo'}]);
+    if(table==='events')return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
     if(table==='winter_event')return Response.json({id:1});
     if(table==='winter_submissions')return Response.json(submissions);
     assert.equal(table,'tasks');

@@ -2,6 +2,7 @@ import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useMemo,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {api} from '../api';
+import {coderedBadgeNumber} from '../printedQr';
 import {groupResources,remaining} from '../resourceGroups';
 import '@fontsource-variable/inter/wght.css';
 
@@ -90,22 +91,18 @@ export function VolunteerHome({user,logout}){
     setCameraOn(false);setBadgeError('');setPendingBadge(null);setBadgeBusy(true);
     try{
       const raw=String(value||'').trim();
-      const number=raw.match(/^(?:https?:\/\/[^/]+\/qr\/)?(\d{3})\/?$/)?.[1];
-      let path;
-      if(number&&Number(number)>=1&&Number(number)<=255){
-        const result=await api(`/api/qr/${number}`);
-        if(result.status!=='assigned')throw new Error('This QR badge is not assigned yet.');
-        path=result.path;
-      }else{
-        const token=tokenFrom(raw);
-        if(!token)throw new Error('Enter a CodeRed QR URL or badge number.');
-        path=`/volunteer/nfc/${token}`;
+      const number=coderedBadgeNumber(raw);
+      if(number){
+        const details=await api(`/api/qr/${number}/desk`);
+        if(!details.participant)throw new Error('This badge has no participant.');
+        setPendingBadge({path:`/volunteer/badge/${number}`,number,participant:details.participant});
+        return;
       }
-      const token=path?.match(/^\/volunteer\/nfc\/([A-Za-z0-9_-]{32})$/)?.[1];
-      if(!token)throw new Error('Could not read this badge.');
+      const token=tokenFrom(raw);
+      if(!token)throw new Error('Enter a CodeRed QR URL or badge number.');
       const details=await api(`/api/nfc/tags/${token}`);
       if(!details.participant)throw new Error('This badge has no participant.');
-      setPendingBadge({path,number,participant:details.participant});
+      setPendingBadge({path:`/volunteer/nfc/${token}`,participant:details.participant});
     }catch(e){setBadgeError(e.message);}finally{setBadgeBusy(false);}
   }
   function openBadge(event){event.preventDefault();inspectBadge(badge);}

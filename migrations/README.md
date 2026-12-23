@@ -42,6 +42,10 @@ For an existing Supabase deployment, run these files in numeric order after the 
 7. `008_event_wifi.sql` (enables admin edits under Wi-Fi settings. Participants see demo values until the first save.)
 8. `009_village_theme.sql` (locks village choice after the first player card)
 9. `010_username_from_name.sql` (widen username so generated first_middle_last handles fit)
+10. `014_limit_qr_badges_to_250.sql` then `015_rename_qr_badges_cr26.sql`
+11. `016_event_foundation.sql`, `017_event_resource_action.sql`, `018_event_communications.sql`, `019_event_record_isolation.sql`, then `020_venturex_venue_and_challenges.sql`
+
+Review 014–020 in the Supabase SQL editor on a staging project first. `node scripts/apply-event-migrations.cjs` lists that order and refuses the live database unless `ALLOW_PRODUCTION_MIGRATIONS=yes` is set.
 
 The NFC migration creates tag assignment, mutual connections, audit events, and the atomic resource-action function used by Vercel serverless routes. Migration `005` repairs the legacy transaction relationships to participants and volunteers so both NFC and QR scanners can write participant resource transactions.
 

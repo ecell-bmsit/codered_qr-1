@@ -3,6 +3,7 @@ import {Link,useNavigate} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
 import {rememberHome} from '../homeCache';
+import {coderedBadgePath} from '../printedQr';
 import {Icon} from '../arcade';
 import './network.css';
 
@@ -67,8 +68,10 @@ export function Network(){
     if(!raw)return;
     setBusy(true);
     try{
+      const printed=coderedBadgePath(raw);
+      if(printed)return navigate(printed);
       try{
-        const url=new URL(raw);
+        const url=new URL(raw,window.location.origin);
         const nfc=url.pathname.match(/^\/nfc\/t\/([A-Za-z0-9_-]{32})$/);
         if(nfc)return navigate(`/nfc/t/${nfc[1]}`);
         const profile=url.pathname.match(/^\/p\/([^/]+)/);

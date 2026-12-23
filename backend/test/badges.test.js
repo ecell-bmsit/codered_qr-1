@@ -126,8 +126,11 @@ test('resolve ignores links that are not CodeRed badges',async()=>{
 
 test('marking a tag written needs a request ID so retries stay idempotent',async()=>{
   await withServer(async base=>{
-    const response=await fetch(`${base}/api/badges/00000000-0000-4000-8000-000000000001/written`,{method:'POST',headers:{cookie:cookie('admin'),'content-type':'application/json'},body:'{}'});
-    assert.equal(response.status,400);
+    const stub=stubDb(()=>[]);
+    try{
+      const response=await fetch(`${base}/api/badges/00000000-0000-4000-8000-000000000001/written`,{method:'POST',headers:{cookie:cookie('admin'),'content-type':'application/json'},body:'{}'});
+      assert.equal(response.status,400);
+    }finally{stub.restore();}
   });
 });
 
@@ -170,6 +173,24 @@ test('a participant removed by re-import is logged out on the next request',asyn
       assert.match(response.headers.get('set-cookie')||'',/token=;/);
     });
   }finally{stub.restore();}
+});
+
+test('VentureX staff cannot use the CodeRed volunteer resource check',async()=>{
+  const token=createToken();
+  const resourceId='00000000-0000-4000-8000-000000000001';
+  const cookie=`token=${jwt.sign({role:'volunteer',userId:'vx-staff',eventKey:'venturex26'},process.env.JWT_SECRET)}`;
+  await withServer(async base=>{
+    const response=await fetch(`${base}/api/nfc/tags/${token}/check?resourceId=${resourceId}`,{headers:{cookie}});
+    assert.equal(response.status,403);
+  });
+});
+
+test('stock quantity updates require administrator access',async()=>{
+  await withServer(async base=>{
+    const url=`${base}/api/admin/resources/00000000-0000-4000-8000-000000000001`;
+    assert.equal((await fetch(url,{method:'PATCH',headers:{'content-type':'application/json'},body:'{"totalQuantity":10}'})).status,401);
+    assert.equal((await fetch(url,{method:'PATCH',headers:{cookie:cookie('volunteer'),'content-type':'application/json'},body:'{"totalQuantity":10}'})).status,403);
+  });
 });
 
 test('changing a participant email is admin-only',async()=>{

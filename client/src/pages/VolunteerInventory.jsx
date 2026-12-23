@@ -4,6 +4,7 @@ import {api} from '../api';
 import {BackButton} from '../BackButton';
 import {CategoryHub,DayHub,dayItems,dayTitle,foodGroup,sectionGroup} from '../InventoryHub';
 import {sectionTitle} from '../resourceGroups';
+import {coderedBadgeNumber} from '../printedQr';
 import {FastIssue} from './FastIssue';
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 
@@ -71,22 +72,17 @@ export function VolunteerMealScan(){
     if(!resource||busy||scan)return;
     setBusy(true);setError('');
     try{
-      const url=new URL(value,window.location.origin);
-      const number=url.pathname.match(/^\/qr\/(\d{3})\/?$/)?.[1];
-      if(!number||Number(number)<1||Number(number)>255)throw new Error('Scan a numbered CodeRed QR badge.');
-      const badge=await api(`/api/qr/${number}`);
-      if(badge.status!=='assigned')throw new Error('This badge is not assigned.');
-      const token=badge.path?.match(/^\/volunteer\/nfc\/([A-Za-z0-9_-]{32})$/)?.[1];
-      if(!token)throw new Error('Could not resolve this badge.');
-      const checked=await api(`/api/nfc/tags/${token}/check?resourceId=${resource.id}`);
-      setScan({number,token,participant:checked.participant,resource:checked.resource});
+      const number=coderedBadgeNumber(value);
+      if(!number)throw new Error('Scan a numbered CodeRed QR badge.');
+      const checked=await api(`/api/qr/${number}/check?resourceId=${resource.id}`);
+      setScan({number,participant:checked.participant,resource:checked.resource});
     }catch(cause){setError(cause.message);}finally{setBusy(false);}
   }
   async function accept(){
     if(!scan||busy)return;
     setBusy(true);setError('');
     try{
-      const result=await api('/api/nfc/volunteer-action',{method:'POST',body:JSON.stringify({token:scan.token,resourceId:resource.id,action:'claim',requestId:crypto.randomUUID()})});
+      const result=await api(`/api/qr/${scan.number}/action`,{method:'POST',body:JSON.stringify({resourceId:resource.id,action:'claim',requestId:crypto.randomUUID()})});
       setScan(null);setError(result.message||'Meal issued. Ready for the next QR.');
     }catch(cause){setError(cause.message);}finally{setBusy(false);}
   }
@@ -96,7 +92,7 @@ export function VolunteerMealScan(){
     {resource&&<>
       {error&&<p role="status" className="notice">{error}</p>}
       <VolunteerQrCamera onScan={inspect} paused={busy||Boolean(scan)}/>
-      {scan&&<section className="panel fast-issue-check"><h2>{scan.participant.name}</h2><p>QR {scan.number}</p><p>{resource.name}</p>
+      {scan&&<section className="panel fast-issue-check"><h2>{scan.participant.name}</h2><p>QR ID {scan.number}</p><p>{resource.name}</p>
         {!scan.resource.can_issue&&<p role="alert" className="error">This meal cannot be issued again or is out of stock.</p>}
         <div className="resource-actions"><button disabled={busy||!scan.resource.can_issue} onClick={accept}>ACCEPT</button><button className="secondary" disabled={busy} onClick={()=>setScan(null)}>REJECT / SCAN AGAIN</button></div>
       </section>}

@@ -22,16 +22,18 @@ function useCheckpoint(path){
 
 function EventPass({tagState}){
   const {user}=useAuth();
-  const tag=tagState.value?.tag;
-  const status=tagState.status==='loading'?'Checking':tag?'Tag assigned':tagState.status==='error'?'Check failed':'Awaiting tag';
+  const badge=tagState.value?.badge;
+  const status=tagState.status==='loading'?'Checking':badge?'Badge assigned':tagState.status==='error'?'Check failed':'Awaiting badge';
   return <section className="arc-pass" aria-labelledby="pass-title">
-    <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${tag?' is-on':''}`}>{status}</span></div>
+    <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${badge?' is-on':''}`}>{status}</span></div>
       <p className="arc-pass-handle">@{user?.username||user?.participantId||'player'}</p>
-      <p className="arc-pass-help">Tap a participant tag to open their profile.</p>
+      {badge&&<p className="arc-pass-help">QR ID {badge.badgeNumber}. Show this number at meals and help desks.</p>}
+      {!badge&&<p className="arc-pass-help">Scan a participant QR to open their profile.</p>}
       <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Scan QR badge</Link>
+      {badge&&<Link className="arc-pass-scan" to={badge.path}>Open my badge</Link>}
       {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
       {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
-      {tagState.status==='ready'&&!tag&&<p className="arc-note arc-note-warn">No NFC tag has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
+      {tagState.status==='ready'&&!badge&&<p className="arc-note arc-note-warn">No printed QR badge has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
   </section>;
 }
 
@@ -41,7 +43,7 @@ export function ParticipantDashboard({user}){
 }
 
 export function PassScreen(){
-  const tagState=useCheckpoint('/api/nfc/my-tag');
+  const tagState=useCheckpoint('/api/qr/mine');
   return <main className="tv-pass"><EventPass tagState={tagState}/></main>;
 }
 

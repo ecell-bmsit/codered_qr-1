@@ -28,7 +28,7 @@ export function AuthProvider({children}){
     setShell(role);
     writeShell(role);
     if(!value)clearHomeCache();
-    else if(value.role==='participant')prefetchHome(value);
+    else if(value.role==='participant'&&value.eventKey!=='venturex26')prefetchHome(value);
   }
 
   async function refresh(){

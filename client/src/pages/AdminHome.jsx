@@ -367,6 +367,10 @@ export function AdminHome({user,logout}){
               <ItemTag>{resource.name}</ItemTag>
               <p className="inv-meta">{remaining(resource)} of {resource.total_quantity} left</p>
               {isLow(resource)&&<p className="inv-flag">Low stock</p>}
+              <form onSubmit={async event=>{event.preventDefault();const totalQuantity=Number(new FormData(event.currentTarget).get('totalQuantity'));try{await api('/api/admin/resources/'+resource.id,{method:'PATCH',body:JSON.stringify({totalQuantity})});await load();}catch(error){setMessage(error.message);}}}>
+                <label>Total quantity<input name="totalQuantity" type="number" min={resource.distributed_quantity||0} max="100000" defaultValue={resource.total_quantity} required/></label>
+                <button type="submit">Update stock</button>
+              </form>
             </article>}
           />}
         {lowItems.length>0&&<div className="volunteer-low">

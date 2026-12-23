@@ -1,6 +1,7 @@
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
+import {coderedBadgeNumber} from '../printedQr';
 import {remaining} from '../resourceGroups';
 
 const TOKEN_IN_URL=/\/nfc\/t\/([A-Za-z0-9_-]{32})\/?$/;
@@ -95,6 +96,28 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     }
   }
 
+  async function inspectQr(number){
+    const current=armedRef.current;
+    if(!current||busyRef.current)return;
+    const open=pendingRef.current;
+    if(open?.number===number&&open.status!=='error')return;
+    const key=`${number}:${current.id}`;
+    if(Date.now()-(recent.current.get(key)||0)<2500)return;
+    const seq=++lookupSeq.current;
+    setError('');
+    setPending({number,status:'loading'});
+    try{
+      const body=await api(`/api/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`);
+      if(seq!==lookupSeq.current)return;
+      beep(true);
+      setPending({number,status:'ready',participant:body.participant,resource:body.resource});
+    }catch(e){
+      if(seq!==lookupSeq.current)return;
+      beep(false);
+      setPending({number,status:'error',error:e.message});
+    }
+  }
+
   async function arm(resource){
     setError('');
     try{audio.current||=new AudioContext();}catch{}
@@ -122,9 +145,11 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
     setBusy(true);
     setError('');
     try{
-      const result=await api('/api/nfc/volunteer-action',{method:'POST',body:JSON.stringify({token:pending.token,resourceId:armed.id,action,requestId:crypto.randomUUID()})});
+      const result=pending.number
+        ?await api(`/api/qr/${encodeURIComponent(pending.number)}/action`,{method:'POST',body:JSON.stringify({resourceId:armed.id,action,requestId:crypto.randomUUID()})})
+        :await api('/api/nfc/volunteer-action',{method:'POST',body:JSON.stringify({token:pending.token,resourceId:armed.id,action,requestId:crypto.randomUUID()})});
       if(!result.result?.duplicate)updateStock(armed.id,action==='claim'?1:-1);
-      recent.current.set(`${pending.token}:${armed.id}`,Date.now());
+      recent.current.set(`${pending.number||pending.token}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
     }catch(e){push(false,`${armed.name}: ${e.message}`);}
@@ -132,16 +157,11 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
   }
 
   async function checkValue(value){
+    if(busyRef.current||pendingRef.current)return;
     const raw=String(value||'').trim();
-    const number=raw.match(/^(?:https?:\/\/[^/]+\/qr\/)?(\d{3})\/?$/)?.[1];
-    if(number&&Number(number)>=1&&Number(number)<=255){
-      try{
-        const badge=await api(`/api/qr/${number}`);
-        if(badge.status!=='assigned')throw new Error('This QR badge is not assigned yet.');
-        const token=badge.path?.match(/\/volunteer\/nfc\/([A-Za-z0-9_-]{32})$/)?.[1];
-        if(!token)throw new Error('Could not resolve this QR badge.');
-        inspect(token);
-      }catch(e){setError(e.message);}
+    const number=coderedBadgeNumber(raw);
+    if(number){
+      inspectQr(number);
       return;
     }
     const token=tokenFromPaste(raw);
@@ -181,12 +201,12 @@ export function FastIssue({resources:given,onResources,empty='No items on this p
         <button ref={revokeRef} type="button" className="secondary" disabled={busy} onClick={revoke}>REVOKE</button>
       </div>
     </section>}
-    {armed&&!pending&&<><button type="button" onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'STOP CAMERA':'SCAN QR'}</button>{cameraOn&&<VolunteerQrCamera onScan={value=>{setCameraOn(false);checkValue(value);}}/>}<form className="fast-issue-paste" onSubmit={checkPaste}>
+    {armed&&<><button type="button" onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'STOP CAMERA':'SCAN QR'}</button>{cameraOn&&<VolunteerQrCamera onScan={checkValue} paused={busy||Boolean(pending)}/>}{!pending&&<form className="fast-issue-paste" onSubmit={checkPaste}>
       <label>QR number or URL
         <input value={paste} onChange={event=>setPaste(event.target.value)} autoComplete="off" spellCheck="false"/>
       </label>
       <button type="submit" disabled={busy||pending?.status==='loading'}>CHECK BADGE</button>
-    </form></>}
+    </form>}</>}
     {resources===null?<p className="inv-status" aria-busy="true">Loading inventory…</p>:resources.length===0?<p className="empty inv-status">{empty}</p>:
       <div className="inv-grid">{resources.map(resource=><article className={`inv-tile${armed?.id===resource.id?' is-armed':''}`} key={resource.id}>
         <h2>{resource.name}</h2>

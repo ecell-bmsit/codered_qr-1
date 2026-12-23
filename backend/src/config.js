@@ -12,10 +12,11 @@ module.exports = {
   clientOrigins:(process.env.CLIENT_ORIGINS || 'http://localhost:5173').split(',').map(v=>v.trim()).filter(Boolean),
   supabaseUrl:required('SUPABASE_URL'), supabaseServiceRoleKey:required('SUPABASE_SERVICE_ROLE_KEY'), jwtSecret:required('JWT_SECRET'),
   nfcEncryptionKey:process.env.NFC_TOKEN_ENCRYPTION_KEY?.trim() || required('JWT_SECRET'),
-  publicAppUrl:(process.env.PUBLIC_APP_URL || 'https://codered-portal.vercel.app').replace(/\/$/,''),
+  publicAppUrl:(process.env.PUBLIC_APP_URL || 'https://ecell-bmsit-events.vercel.app').replace(/\/$/,''),
   smtpHost:process.env.SMTP_HOST?.trim(), smtpPort:Number(process.env.SMTP_PORT||587),
   smtpUser:process.env.SMTP_USER?.trim(), smtpPass:process.env.SMTP_PASS,
   smtpFrom:process.env.SMTP_FROM?.trim(),
   submissionsOpen:process.env.SUBMISSIONS_OPEN==='true',
   eventSchedule:json('EVENT_SCHEDULE_JSON',[]),
+  venturexSchedule:json('VENTUREX_SCHEDULE_JSON',[]),
 };

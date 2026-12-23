@@ -20,12 +20,12 @@ const ordinal=floor=>floor===2?'nd':floor===3?'rd':'th';
 
 function FloorPlan({floor,viewBox}){const data=[...common(floor),...rooms[floor]];return <div className="map-frame"><svg className="campus-map" viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="map-title map-description"><title id="map-title">CodeRed venue, floor {floor}</title><desc id="map-description">Room, lift, washroom, water and stair locations. A red cross marks blocked stairs.</desc><defs><pattern id="map-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#c8d4e2" strokeWidth="1"/></pattern><pattern id="stairs" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 3H12M0 9H12" stroke="#8893a3" strokeWidth="1"/></pattern></defs><rect width="1350" height="560" fill="url(#map-grid)"/><path className="map-corridor" d="M180 230H1150V370H180z"/><text className="corridor-label" x="665" y="307">MAIN CORRIDOR</text>{data.map(([id,label,type,x,y,w,h,vertical,mark])=><g key={id} className="map-room"><rect x={x} y={y} width={w} height={h} rx="3" fill={type==='stairs'?'url(#stairs)':fills[type]||'#edf0f4'}/><foreignObject x={x} y={y} width={w} height={h}><div className={vertical?'vertical':''}>{label}</div></foreignObject>{mark&&<text className="blocked" x={x+w/2} y={y+h/2+14}>{mark}</text>}</g>)}</svg></div>}
 
-export function CampusMap(){
+export function CampusMap({homePath='/',title='Campus map'}={}){
   const [floor,setFloor]=useState(2);
   const [view,setView]=useState(()=>matchMedia('(max-aspect-ratio: 1/1)').matches?'west':'all');
   const active=views.find(([id])=>id===view);
   return <main className="shell campus-map-page program-fit">
-    <header><div><h1>Campus map</h1></div><Link to="/">Back to hub</Link></header>
+    <header><div><h1>{title}</h1></div><Link to={homePath}>Back to hub</Link></header>
     <ProgramTabs label="Choose floor" value={String(floor)} onChange={value=>setFloor(Number(value))}
       tabs={[2,3,4].map(value=>({id:String(value),label:`${value}${ordinal(value)} floor`}))}/>
     <ProgramPanel id={String(floor)} className="map-panel">

@@ -4,10 +4,12 @@ import {BackButton} from '../BackButton';
 
 export function StaffManagement(){
   const [staff,setStaff]=useState(null);
+  const [cards,setCards]=useState(null);
+  const [volunteerCard,setVolunteerCard]=useState({code:'vol001',staffId:'',role:'volunteer'});
   const [notice,setNotice]=useState('');
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
-  const load=()=>api('/api/admin/staff').then(r=>setStaff(r.staff));
+  const load=()=>Promise.all([api('/api/admin/staff'),api('/api/volunteer/qr').catch(()=>({cards:[]}))]).then(([accounts,printed])=>{setStaff(accounts.staff);setCards(printed.cards||[]);});
   useEffect(()=>{load().catch(e=>setError(e.message));},[]);
   async function create(e){
     e.preventDefault();
@@ -51,6 +53,25 @@ export function StaffManagement(){
           :staff.length===0?<div className="panel empty">No staff accounts found.</div>
           :<div className="review-list">{staff.map(person=><article className="panel staff-row" key={`${person.role}-${person.id}`}><div><strong>{person.name}</strong><small>{person.email}</small></div><span className="badge">{person.role}</span></article>)}</div>}
       </section>
+    </section>
+    <section className="panel">
+      <h2>Volunteer cards</h2>
+      <p className="muted">Cards identify staff and never sign anyone in. Event access is granted separately from the card.</p>
+      {cards===null?<p>Loading cards…</p>:<p>{cards.filter(card=>!card.staff_id).length} unassigned of {cards.length}.</p>}
+      <form onSubmit={async event=>{
+        event.preventDefault();
+        setBusy(true);setError('');setNotice('');
+        try{
+          await api(`/api/volunteer/qr/${volunteerCard.code}/assignment`,{method:'PUT',body:JSON.stringify({staffId:volunteerCard.staffId,role:volunteerCard.role})});
+          setNotice(`Assigned ${volunteerCard.code}.`);
+          await load();
+        }catch(err){setError(err.message);}
+        finally{setBusy(false);}
+      }}>
+        <label>Card<input value={volunteerCard.code} onChange={event=>setVolunteerCard({...volunteerCard,code:event.target.value})} pattern="vol0[0-6][0-9]|vol070" required/></label>
+        <label>Staff<select value={`${volunteerCard.role}:${volunteerCard.staffId}`} onChange={event=>{const [role,staffId]=event.target.value.split(':');setVolunteerCard({...volunteerCard,role,staffId});}} required><option value="volunteer:">Choose staff</option>{(staff||[]).map(person=><option key={`${person.role}-${person.id}`} value={`${person.role}:${person.id}`}>{person.name} · {person.role}</option>)}</select></label>
+        <button disabled={busy}>Assign volunteer card</button>
+      </form>
     </section>
   </main>;
 }

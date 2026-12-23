@@ -1,12 +1,14 @@
 const express=require('express');
 const db=require('../db');
 const {requireAuth}=require('../auth');
+const {attachCoderedEvent,withEvent,runEventQuery}=require('../event');
 const router=express.Router();
 const ids=new Set(['snake','pong','bricks','dodge','memory']);
 router.use(requireAuth);
+router.use(attachCoderedEvent);
 router.get('/:id/leaderboard',async(req,res,next)=>{try{
   if(!ids.has(req.params.id))return res.status(404).json({message:'Unknown game'});
-  const result=await db.from('game_scores').select('participant_id,score,participants(name,username)').eq('game_id',req.params.id).order('score',{ascending:req.params.id==='memory'}).order('updated_at',{ascending:true}).limit(50);
+  const result=await runEventQuery(req.event,scope=>withEvent(db.from('game_scores').select('participant_id,score,participants(name,username)').eq('game_id',req.params.id),scope).order('score',{ascending:req.params.id==='memory'}).order('updated_at',{ascending:true}).limit(50));
   if(result.error)throw result.error;
   res.set('Cache-Control','no-store').json({leaders:result.data.map((row,i)=>({rank:i+1,id:row.participant_id,name:row.participants?.username||row.participants?.name||'Participant',score:row.score}))});
 }catch(error){next(error);}});

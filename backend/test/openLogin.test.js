@@ -20,6 +20,7 @@ test('OTP verify creates a participant for a new email',async()=>{
     const query={
       select:()=>query,
       eq:()=>query,
+      ilike:()=>query,
       insert:row=>{inserted=row;return query;},
       maybeSingle:async()=>({data:inserted?created:null,error:null}),
       single:async()=>({data:created,error:null})
@@ -43,6 +44,30 @@ test('OTP verify creates a participant for a new email',async()=>{
   });
 });
 
+test('OTP verify does not create a CodeRed participant while registration is closed',async()=>{
+  const original=db.from;
+  db.from=table=>{
+    const query={
+      select:()=>query,
+      eq:()=>query,
+      ilike:()=>query,
+      insert:()=>{throw new Error('closed registration must not insert');},
+      maybeSingle:async()=>({data:table==='events'?{id:'cr',event_key:'codered26',status:'preparing'}:null,error:null}),
+      single:async()=>({data:null,error:null})
+    };
+    return query;
+  };
+  db.createOtpAuth=()=>({verifyOtp:async()=>({error:null})});
+  try{await withServer(async base=>{
+    const response=await fetch(base+'/api/auth/otp/verify',{
+      method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({email:'walkin@example.com',otp:'123456'})
+    });
+    assert.equal(response.status,423);
+    assert.deepEqual(await response.json(),{message:'CodeRed registration is not open'});
+  });}finally{db.from=original;}
+});
+
 test('OTP verify reuses an existing participant',async()=>{
   const participant={id:'known',name:'Known Player',email:'known@example.com',participant_id:'CR-001',onboarding_completed:true};
   let inserts=0;
@@ -50,6 +75,7 @@ test('OTP verify reuses an existing participant',async()=>{
     const query={
       select:()=>query,
       eq:()=>query,
+      ilike:()=>query,
       insert:()=>{inserts+=1;return query;},
       maybeSingle:async()=>({data:participant,error:null}),
       single:async()=>({data:participant,error:null})

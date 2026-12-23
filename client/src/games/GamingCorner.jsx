@@ -17,11 +17,11 @@ function record(user,s){
   if(best!==null&&(s.id==='memory'?s.score>=Number(best):s.score<=Number(best)))return;
   try{localStorage.setItem(bestKey(user,s.id),s.score);}catch{}
 }
-function Preview({game,user,index}){
+function Preview({game,user,index,lobbyPath}){
   const canvas=useRef(null);
   useEffect(()=>{draw(canvas.current.getContext('2d'),createGame(game.id),true);},[game]);
   const best=bestScore(user,game.id);
-  return <Link className="gc-card" state={{fromLobby:true}} style={{'--accent':game.color}} to={'/games/'+game.id}>
+  return <Link className="gc-card" state={{fromLobby:true}} style={{'--accent':game.color}} to={lobbyPath+'/'+game.id}>
     <span className="gc-number">0{index+1}</span>
     <canvas width="400" height="400" ref={canvas} aria-hidden="true"/>
     <strong>{game.name}</strong>
@@ -34,21 +34,21 @@ function scoreLine(s){
   if(s.id==='memory')return s.pairs.size/2+'/8 pairs · '+s.score+(s.score===1?' turn':' turns');
   return 'Score '+s.score;
 }
-function GameLeaderboard({game,user}){
+function GameLeaderboard({game,user,apiRoot}){
   const [leaders,setLeaders]=useState([]),[error,setError]=useState('');
   useEffect(()=>{
     let active=true;
-    const load=()=>api(`/api/games/${game.id}/leaderboard`).then(data=>{if(active){setLeaders(data.leaders);setError('');}}).catch(e=>{if(active)setError(e.message);});
+    const load=()=>api(`${apiRoot}/${game.id}/leaderboard`).then(data=>{if(active){setLeaders(data.leaders);setError('');}}).catch(e=>{if(active)setError(e.message);});
     load();const timer=setInterval(load,15000);
     return ()=>{active=false;clearInterval(timer);};
-  },[game.id]);
+  },[game.id,apiRoot]);
   return <div className="gc-leaders" role="tabpanel" aria-label={`${game.name} leaderboard`}>
     <p>{game.id==='memory'?'Fewest turns wins':'Highest score wins'} · Updates every 15 seconds</p>
     {error?<p role="alert">{error}</p>:leaders.length?<ol>{leaders.map(player=><li key={player.id} className={player.id===user.userId?'is-you':''}><b>#{player.rank}</b><span>{player.name}</span><strong>{player.score}{game.id==='memory'?' turns':''}</strong></li>)}</ol>:<p>Be the first to set a score.</p>}
   </div>;
 }
 const arrows={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};
-function Play({game,user}){
+function Play({game,user,apiRoot}){
   const canvas=useRef(null),engine=useRef(null);
   const [phase,setPhase]=useState('ready');
   const [score,setScore]=useState('');
@@ -82,7 +82,7 @@ function Play({game,user}){
       if(dirty||(!snake&&!memory)||head!==state.body?.[0]||faces!==state.flipped?.length||state.end)paint();
       if(state.end){
         record(user,state);setEnding(state.end);change('finished');
-        api(`/api/games/${game.id}/score`,{method:'POST',body:JSON.stringify({score:state.score})})
+        api(`${apiRoot}/${game.id}/score`,{method:'POST',body:JSON.stringify({score:state.score})})
           .then(()=>setSaveError('')).catch(e=>setSaveError(`Score could not be shared: ${e.message}`));
       }else frame=requestAnimationFrame(loop);
     }
@@ -137,7 +137,7 @@ function Play({game,user}){
       window.removeEventListener('blur',pause);
       document.removeEventListener('visibilitychange',pause);
     };
-  },[game,user.userId,memory,snake]);
+  },[game,user.userId,memory,snake,apiRoot]);
   const best=bestScore(user,game.id);
   return <section className="gc-play" style={{'--accent':game.color}}>
     <div className="gc-info">
@@ -162,25 +162,25 @@ function Play({game,user}){
   </section>;
 }
 
-export function GamingCorner(){
+export function GamingCorner({apiRoot='/api/games',lobbyPath='/games'}={}){
   const {user}=useAuth();
   const {id}=useParams();
   const location=useLocation();
   const game=games.find(g=>g.id===id);
   const board=games.find(g=>g.id===location.state?.board);
-  if(id&&!game)return <Navigate replace to="/games"/>;
+  if(id&&!game)return <Navigate replace to={lobbyPath}/>;
   if(!game&&board)return <main className="gc-lobby">
     <h1>Leader<span>board</span></h1>
-    <div className="gc-tabs" role="tablist" aria-label="Leaderboard game">{games.map(g=><Link key={g.id} role="tab" aria-selected={g===board} to="/games" replace state={{board:g.id}}>{g.name}</Link>)}</div>
-    <GameLeaderboard game={board} user={user}/>
-    <Link className="gc-more" to="/games" replace><Icon name="back"/>All games</Link>
+    <div className="gc-tabs" role="tablist" aria-label="Leaderboard game">{games.map(g=><Link key={g.id} role="tab" aria-selected={g===board} to={lobbyPath} replace state={{board:g.id}}>{g.name}</Link>)}</div>
+    <GameLeaderboard game={board} user={user} apiRoot={apiRoot}/>
+    <Link className="gc-more" to={lobbyPath} replace><Icon name="back"/>All games</Link>
   </main>;
   if(!game)return <main className="gc-lobby">
     <h1>Gaming <span>Corner</span></h1>
-    <nav aria-label="Choose a game">{games.map((g,i)=><Preview key={g.id} index={i} game={g} user={user}/>)}</nav>
-    <Link className="gc-more" to="/games" state={{board:games[0].id}}>Leaderboard<Icon name="arrow"/></Link>
+    <nav aria-label="Choose a game">{games.map((g,i)=><Preview key={g.id} index={i} game={g} user={user} lobbyPath={lobbyPath}/>)}</nav>
+    <Link className="gc-more" to={lobbyPath} state={{board:games[0].id}}>Leaderboard<Icon name="arrow"/></Link>
   </main>;
   return <main className="gc">
-    <Play key={game.id} game={game} user={user}/>
+    <Play key={game.id} game={game} user={user} apiRoot={apiRoot}/>
   </main>;
 }

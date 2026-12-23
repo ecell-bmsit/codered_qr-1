@@ -50,6 +50,19 @@ test('the portal origin is allowed while unrelated origins remain blocked',async
   }finally{await new Promise(resolve=>server.close(resolve));}
 });
 
+test('Vercel API rewrite serves VentureX badge and volunteer card routes',async()=>{
+  const server=require('node:http').createServer((req,res)=>{
+    const route=new URL(req.url,'http://localhost').searchParams.get('route');
+    req.query={route};
+    serverlessHandler(req,res);
+  }).listen(0);
+  try{
+    const {port}=server.address();
+    assert.equal((await fetch(`http://127.0.0.1:${port}/api/index.js?route=venturex/qr/CR26001`)).status,400);
+    assert.equal((await fetch(`http://127.0.0.1:${port}/api/index.js?route=volunteer/qr/vol000`)).status,400);
+  }finally{await new Promise(resolve=>server.close(resolve));}
+});
+
 test('Vercel API rewrite preserves POST methods and nested auth routes',async()=>{
   const server=require('node:http').createServer((req,res)=>{
     req.query={route:'auth/otp/generate'};
