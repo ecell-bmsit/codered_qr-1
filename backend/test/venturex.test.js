@@ -77,7 +77,34 @@ test('volunteer cards reject invalid IDs and never act as login credentials',asy
   assert.equal((await fetch(`${base}/api/volunteer/qr/vol000`)).status,400);
   assert.equal((await fetch(`${base}/api/volunteer/qr/CR26001`)).status,400);
   assert.equal((await fetch(`${base}/api/volunteer/qr`)).status,401);
+  assert.equal((await fetch(`${base}/api/volunteer/qr/vol001/unassign`,{method:'PATCH'})).status,401);
 }));
+test('volunteer card unassign requires administrator access',async()=>{
+  const cookie=`token=${jwt.sign({role:'volunteer',userId:'vol-1',eventKey:'codered26'},process.env.JWT_SECRET)}`;
+  await request(async base=>{
+    const response=await fetch(`${base}/api/volunteer/qr/vol001/unassign`,{method:'PATCH',headers:{cookie}});
+    assert.equal(response.status,403);
+  });
+});
+test('VentureX admin cannot unassign a card held only by CodeRed staff',async()=>{
+  const original=db.from;
+  db.from=table=>{
+    const filters=[];
+    const q={select:()=>q,eq:(key,value)=>{filters.push([key,value]);return q;},maybeSingle:async()=>{
+      if(table==='events')return {data:{id:'vx',event_key:'venturex26'},error:null};
+      if(table==='volunteer_qr_cards')return {data:{staff_id:'vol-cr',staff_role:'volunteer'},error:null};
+      if(table==='staff_event_access')return {data:filters.some(([key,value])=>key==='staff_id'&&value==='admin-vx')?{staff_id:'admin-vx'}:null,error:null};
+      return {data:null,error:null};
+    }};
+    return q;
+  };
+  const cookie=`token=${jwt.sign({role:'admin',userId:'admin-vx',eventKey:'venturex26'},process.env.JWT_SECRET)}`;
+  try{await request(async base=>{
+    const response=await fetch(`${base}/api/volunteer/qr/vol001/unassign`,{method:'PATCH',headers:{cookie}});
+    assert.equal(response.status,403);
+    assert.deepEqual(await response.json(),{message:'Card holder is not assigned to your event'});
+  });}finally{db.from=original;}
+});
 test('volunteer card assignment requires staff event access',async()=>{
   const original=db.from;
   db.from=table=>{
@@ -106,7 +133,7 @@ test('volunteer card assignment requires staff event access',async()=>{
 test('VentureX administrator session can reach volunteer card APIs',async()=>{
   const original=db.from;
   db.from=table=>{
-    const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:null,error:{code:'42P01'}}),order:async()=>({data:table==='volunteer_qr_cards'?[{card_code:'vol001',staff_id:null,staff_role:null,assigned_at:null}]:[],error:null})};
+    const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:table==='events'?{id:'vx',event_key:'venturex26'}:table==='staff_event_access'?{staff_id:'admin-1'}:null,error:null}),order:async()=>({data:table==='volunteer_qr_cards'?[{card_code:'vol001',staff_id:null,staff_role:null,assigned_at:null}]:[],error:null})};
     return q;
   };
   const cookie=`token=${jwt.sign({role:'admin',userId:'admin-1',eventKey:'venturex26'},process.env.JWT_SECRET)}`;

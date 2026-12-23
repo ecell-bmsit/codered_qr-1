@@ -11,7 +11,8 @@ export function VenturexAdmin(){
   const [access,setAccess]=useState([]);
   const [badges,setBadges]=useState([]);
   const [assign,setAssign]=useState({badge:'',participantId:''});
-  const [volunteerCard,setVolunteerCard]=useState({code:'vol001',staffId:'',role:'volunteer'});
+  const [volunteerCard,setVolunteerCard]=useState({code:'',staffId:'',role:'volunteer'});
+  const [volunteerCards,setVolunteerCards]=useState([]);
   const [lostBadge,setLostBadge]=useState('');
   const [wifi,setWifi]=useState({ssid:'',password:''});
   const [challenges,setChallenges]=useState(null);
@@ -23,10 +24,10 @@ export function VenturexAdmin(){
     Promise.all([
       api('/api/venturex/admin/roster'),api('/api/venturex/admin/resources'),
       api('/api/venturex/help'),api('/api/venturex/admin/staff'),api('/api/venturex/staff/access'),
-      api('/api/venturex/admin/badges')
-    ]).then(([roster,stock,help,accounts,grants,printed])=>{
+      api('/api/venturex/admin/badges'),api('/api/volunteer/qr')
+    ]).then(([roster,stock,help,accounts,grants,printed,cards])=>{
       setParticipants(roster.participants);setResources(stock.resources);setRequests(help.helpRequests);
-      setStaff(accounts.staff);setAccess(grants.access);setBadges(printed.badges);
+      setStaff(accounts.staff);setAccess(grants.access);setBadges(printed.badges);setVolunteerCards(cards.cards||[]);
     }).catch(cause=>setError(cause.message));
     api('/api/venturex/wifi').then(network=>setWifi({ssid:network.ssid||'',password:network.password||''})).catch(()=>{});
     api('/api/venturex/challenges').then(setChallenges).catch(()=>{});
@@ -67,6 +68,8 @@ export function VenturexAdmin(){
     event.preventDefault();setBusy(true);setError('');setNotice('');
     try{
       await api(`/api/volunteer/qr/${volunteerCard.code}/assignment`,{method:'PUT',body:JSON.stringify({staffId:volunteerCard.staffId,role:volunteerCard.role})});
+      const cards=await api('/api/volunteer/qr');
+      setVolunteerCards(cards.cards||[]);
       setNotice(`Assigned ${volunteerCard.code}.`);
     }catch(cause){setError(cause.message);}finally{setBusy(false);}
   }
@@ -109,10 +112,11 @@ export function VenturexAdmin(){
     <section className="panel"><h2>Challenges</h2><p>{challenges?.timer?.started_at?'Timer started':'Timer not started'}</p><button disabled={busy} onClick={()=>challengeAction('start')}>Start 24-hour timer</button><button disabled={busy} onClick={()=>challengeAction('finalize')}>Finalize results</button>
       {(challenges?.pending||[]).map(item=><article className="staff-row" key={item.id}><span>{item.proof_text}</span><button disabled={busy} onClick={()=>challengeAction('approved',item.id)}>Approve</button><button disabled={busy} onClick={()=>challengeAction('rejected',item.id)}>Reject</button></article>)}
     </section>
-    <section className="panel"><h2>Volunteer cards</h2><p>Cards identify staff and never sign anyone in.</p>
-      <form onSubmit={assignVolunteerCard}><label>Card<input value={volunteerCard.code} onChange={event=>setVolunteerCard({...volunteerCard,code:event.target.value})} pattern="vol0[0-6][0-9]|vol070" required/></label>
+    <section className="panel"><h2>Volunteer cards</h2><p>Cards identify staff and never sign anyone in. {volunteerCards.filter(card=>!card.staff_id).length} unassigned of {volunteerCards.length}.</p>
+      <form onSubmit={assignVolunteerCard}><label>Card<select value={volunteerCard.code} onChange={event=>setVolunteerCard({...volunteerCard,code:event.target.value})} required><option value="">Choose card</option>{volunteerCards.filter(card=>!card.staff_id).map(card=><option key={card.card_code} value={card.card_code}>{card.card_code}</option>)}</select></label>
         <label>Staff<select value={`${volunteerCard.role}:${volunteerCard.staffId}`} onChange={event=>{const [role,staffId]=event.target.value.split(':');setVolunteerCard({...volunteerCard,role,staffId});}} required><option value="volunteer:">Choose staff</option>{staff.filter(person=>access.some(row=>row.staff_id===person.id&&row.staff_role===person.role)).map(person=><option key={`${person.role}-${person.id}`} value={`${person.role}:${person.id}`}>{person.name} · {person.role}</option>)}</select></label>
         <button disabled={busy}>Assign volunteer card</button></form>
+      {volunteerCards.filter(card=>card.staff_id).map(card=><article className="staff-row" key={card.card_code}><span>{card.card_code} · {card.staff_role}</span><button type="button" disabled={busy} onClick={async()=>{setBusy(true);setError('');setNotice('');try{await api(`/api/volunteer/qr/${card.card_code}/unassign`,{method:'PATCH'});const cards=await api('/api/volunteer/qr');setVolunteerCards(cards.cards||[]);setNotice(`Unassigned ${card.card_code}.`);}catch(cause){setError(cause.message);}finally{setBusy(false);}}}>Unassign</button></article>)}
     </section>
     <section className="panel"><h2>Staff access</h2><p>Grant VentureX access to existing staff accounts.</p>{staff.map(person=><article className="staff-row" key={`${person.role}-${person.id}`}><span>{person.name} · {person.role} · {person.email}</span><button disabled={busy} onClick={()=>toggle(person)}>{access.some(row=>row.staff_id===person.id&&row.staff_role===person.role)?'Remove access':'Grant access'}</button></article>)}</section>
   </main>;
