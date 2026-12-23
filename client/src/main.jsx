@@ -9,7 +9,7 @@ import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/L
 import {StaffManagement} from './pages/StaffManagement';
 import {BadgeRegistry} from './pages/BadgeRegistry';
 import {ParticipantDetail} from './pages/ParticipantDetail';
-import {VolunteerFoodDay,VolunteerFoodDays,VolunteerInventoryHome,VolunteerInventorySection} from './pages/VolunteerInventory';
+import {VolunteerFoodDay,VolunteerFoodDays,VolunteerInventoryHome,VolunteerInventorySection,VolunteerMealScan} from './pages/VolunteerInventory';
 import {ResourceTracking} from './pages/ResourceTracking';
 import {RepositoryAudit} from './pages/RepositoryAudit';
 import {QrScanner} from './pages/QrScanner';
@@ -50,6 +50,7 @@ function App(){return <PortalTV>
   <Route path="/volunteer/inventory" element={<StaffGuard><VolunteerInventoryHome/></StaffGuard>}/>
   <Route path="/volunteer/inventory/food" element={<StaffGuard><VolunteerFoodDays/></StaffGuard>}/>
   <Route path="/volunteer/inventory/food/:day" element={<StaffGuard><VolunteerFoodDay/></StaffGuard>}/>
+  <Route path="/volunteer/inventory/food/:day/:resourceId" element={<StaffGuard><VolunteerMealScan/></StaffGuard>}/>
   <Route path="/volunteer/inventory/:section" element={<StaffGuard><VolunteerInventorySection/></StaffGuard>}/>
   <Route path="/volunteer/quests" element={<Navigate to="/timer/control#review" replace/>}/>
   <Route path="/staff/resources" element={<StaffGuard><ResourceTracking/></StaffGuard>}/>
