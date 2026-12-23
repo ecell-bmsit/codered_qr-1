@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import styles from './SeatingMap.module.css';
 import { SEATING_DATA } from '../lib/seatingData';
 
@@ -133,9 +133,6 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
 
     const targetLab = activeData ? activeData.lab : (lab || 'APJ');
 
-    const containerRef = useRef(null);
-    const [viewBox, setViewBox] = useState('0 0 1000 800');
-
     const CORNER_RADIUS = 12;
 
     const layout = useMemo(() => {
@@ -155,187 +152,84 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
         return allBlocks;
     }, [targetLab]);
 
-    useEffect(() => {
-        if (layout.length > 0) {
-            const seats = layout.filter(b => b.type === 'seat');
-            const xs = seats.map(b => b.x);
-            const maxX = Math.max(...xs) + 200;
-            setViewBox(`0 0 ${maxX} 800`);
-        }
-    }, [layout]);
-
-    useEffect(() => {
-        if (activeData && containerRef.current) {
-            const target = layout.find(b =>
-                b.type === 'seat' &&
-                b.data.team.trim().toLowerCase() === activeData.team.trim().toLowerCase()
-            );
-            if (target) {
-                const container = containerRef.current;
-                const clientW = container.clientWidth;
-                const scrollLeft = target.x - clientW / 2;
-                container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
-            }
-        }
-    }, [activeData, layout]);
+    const mapWidth = Math.max(1000, ...layout.map(block => block.x + 115));
 
     return (
         <div className={styles.container}>
-            <div className={styles.scrollContainer} ref={containerRef}>
-                <svg
-                    className={styles.mapSvg}
-                    viewBox={viewBox}
-                    preserveAspectRatio="xMidYMid meet"
-                    xmlns="http://www.w3.org/2000/svg"
-                >
-                    <defs>
-                        <linearGradient id="blockGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" stopColor="rgba(255,255,255,0.1)" />
-                            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-                        </linearGradient>
-                    </defs>
+            <svg
+                className={styles.mapSvg}
+                viewBox={`0 0 ${mapWidth} 800`}
+                preserveAspectRatio="xMidYMid meet"
+                role="img"
+                aria-label={targetLab + ' Lab team seating'}
+            >
+                <g transform="translate(50, 200)">
+                    <rect
+                        x="0" y="0"
+                        width="60" height="400"
+                        className={styles.stageRect}
+                    />
+                    <text
+                        x="30" y="200"
+                        transform="rotate(-90, 30, 200)"
+                        className={styles.stageText}
+                        style={{ fontSize: '14px' }}
+                    >
+                        {targetLab.toUpperCase()}
+                    </text>
+                </g>
 
-                    <g transform="translate(50, 200)">
-                        <rect
-                            x="0" y="0"
-                            width="60" height="400"
-                            className={styles.stageRect}
-                        />
-                        <text
-                            x="30" y="200"
-                            transform="rotate(-90, 30, 200)"
-                            className={styles.stageText}
-                            style={{ fontSize: '14px' }}
+                <g transform="translate(67, 660)">
+                    <rect className={styles.entryBackground} width="92" height="34" />
+                    <text x="10" y="22" className={styles.entryText}>ENTRY ▲</text>
+                </g>
+
+                {layout.map(block => {
+                    if (block.type !== 'seat') return null;
+
+                    const isActive = activeData &&
+                        block.data.team.trim().toLowerCase() === activeData.team.trim().toLowerCase();
+
+                    let corners = [false, false, false, false];
+                    if (block.posType === 'top-outer') corners = [true, true, false, false];
+                    if (block.posType === 'top-inner') corners = [false, false, true, true];
+                    if (block.posType === 'bottom-inner') corners = [true, true, false, false];
+                    if (block.posType === 'bottom-outer') corners = [false, false, true, true];
+                    if (block.posType === 'grid') corners = [true, true, true, true];
+
+                    const pathD = getRoundedRectPath(
+                        -block.width / 2,
+                        -block.height / 2,
+                        block.width,
+                        block.height,
+                        CORNER_RADIUS,
+                        corners
+                    );
+
+                    const isGrid = block.posType === 'grid';
+
+                    return (
+                        <g
+                            key={block.data.seatId}
+                            transform={`translate(${block.x}, ${block.y}) rotate(${block.rotation})`}
                         >
-                            {targetLab.toUpperCase()}
-                        </text>
-                    </g>
+                            <title>{`${block.data.team} - ${block.data.seatId}`}</title>
 
-                    <g transform="translate(140, 700)" className="group">
-                        <defs>
-                            <filter id="glow">
-                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
-                                <feMerge>
-                                    <feMergeNode in="coloredBlur" />
-                                    <feMergeNode in="SourceGraphic" />
-                                </feMerge>
-                            </filter>
-                        </defs>
+                            <path
+                                d={pathD}
+                                className={`${isActive ? styles.blockActive : styles.blockInactive}`}
+                            />
 
-                        <rect x="-50" y="-20" width="100" height="40" rx="20"
-                            fill="rgba(0,0,0,0.6)"
-                            stroke="#fff"
-                            strokeWidth="1.5"
-                            filter="url(#glow)"
-                        />
-
-                        <rect x="-46" y="-16" width="92" height="32" rx="16"
-                            fill="rgba(255,255,255,0.1)"
-                            stroke="none"
-                        />
-
-                        <text x="-10" y="5"
-                            style={{
-                                fontFamily: 'sans-serif',
-                                fontSize: '11px',
-                                fontWeight: 800,
-                                fill: '#fff',
-                                letterSpacing: '2px',
-                                textShadow: '0 0 5px rgba(255,255,255,0.5)'
-                            }}
-                            textAnchor="middle"
-                        >
-                            ENTRY
-                        </text>
-
-                        <path
-                            d="M35,-8 L28,4 L42,4 Z"
-                            fill="#fff"
-                        />
-                    </g>
-
-                    {layout.map((block, idx) => {
-                        if (block.type !== 'seat') return null;
-
-                        const isActive = activeData &&
-                            block.data.team.trim().toLowerCase() === activeData.team.trim().toLowerCase();
-
-                        let corners = [false, false, false, false];
-                        if (block.posType === 'top-outer') corners = [true, true, false, false];
-                        if (block.posType === 'top-inner') corners = [false, false, true, true];
-                        if (block.posType === 'bottom-inner') corners = [true, true, false, false];
-                        if (block.posType === 'bottom-outer') corners = [false, false, true, true];
-                        if (block.posType === 'grid') corners = [true, true, true, true];
-
-                        const pathD = getRoundedRectPath(
-                            -block.width / 2,
-                            -block.height / 2,
-                            block.width,
-                            block.height,
-                            CORNER_RADIUS,
-                            corners
-                        );
-
-                        const isGrid = block.posType === 'grid';
-
-                        return (
-                            <g
-                                key={`block-${idx}`}
-                                transform={`translate(${block.x}, ${block.y}) rotate(${block.rotation})`}
-                                className="group cursor-pointer"
-                            >
-                                <title>{`${block.data.team} - ${block.data.seatId}`}</title>
-
-                                <path
-                                    d={pathD}
-                                    className={`${isActive ? styles.blockActive : styles.blockInactive}`}
-                                />
-
-                                <path
-                                    d={pathD}
-                                    fill="url(#blockGradient)"
-                                    pointerEvents="none"
-                                />
-
-                                <text
-                                    x="0"
-                                    y={isGrid ? "5" : "10"}
-                                    textAnchor="middle"
-                                    style={{
-                                        fontFamily: 'sans-serif',
-                                        fontSize: isGrid ? '14px' : '10px',
-                                        fill: isActive ? '#000' : '#fff',
-                                        fontWeight: 700,
-                                        pointerEvents: 'none',
-                                        textTransform: 'uppercase'
-                                    }}
-                                >
-                                    {isGrid ? block.data.team : (block.data.team.length > 10 ? block.data.team.slice(0, 9) + '..' : block.data.team)}
-                                </text>
-
-                                {isActive && (
-                                    <text
-                                        x="0"
-                                        y="35"
-                                        className={styles.activeText}
-                                        textAnchor="middle"
-                                        style={{ fill: '#000', fontSize: '10px', letterSpacing: '1px' }}
-                                    >
-                                        YOU
-                                    </text>
-                                )}
-                            </g>
-                        );
-                    })}
-                </svg>
-            </div>
-
-            {!teamName && (
-                <div className={styles.overlay}>
-                    <h2 className={styles.overlayTitle}>LAB SEATING</h2>
-                    <p className={styles.overlaySub}>Scroll to explore</p>
-                </div>
-            )}
+                            <text x="0" y="-1" className={isActive ? styles.activeText : styles.teamText}>
+                                {isGrid ? block.data.team : (block.data.team.length > 10 ? block.data.team.slice(0, 9) + '..' : block.data.team)}
+                            </text>
+                            <text x="0" y="23" className={isActive ? styles.activeSeatId : styles.seatId}>
+                                {block.data.seatId}
+                            </text>
+                        </g>
+                    );
+                })}
+            </svg>
         </div>
     );
 }
