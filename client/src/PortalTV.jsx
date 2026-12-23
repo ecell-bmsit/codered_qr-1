@@ -96,7 +96,9 @@ function Cabinet({location,children}){
     (target||screen).focus({preventScroll:true});
   },[key,path,navigation,loading]);
   const ready=user?.onboardingCompleted;
-  const program=path!=='/'&&path!=='/login';
+  const program=path!=='/'&&path!=='/venturex'&&path!=='/login';
+  const venturex=path.startsWith('/venturex')||(path==='/login'&&location.search.includes('event=venturex'));
+  const home=venturex?'/venturex':'/';
   function rememberMenu(event){
     const link=event.target.closest('a');
     if(link)lastMenu.current={key,href:link.pathname,top:content.current.scrollTop};
@@ -105,19 +107,19 @@ function Cabinet({location,children}){
     if(window.history.state?.idx)navigate(-1);
     else navigate('/',{replace:true});
   }
-  return <Television program={program} ready={ready} onBack={back}>
+  return <Television program={program} ready={ready} venturex={venturex} onBack={back}>
     {program&&<nav className="tv-toolbar" data-ready={ready} aria-label="Portal" onKeyDown={event=>event.stopPropagation()}>
-      <strong>{eventName}</strong>
+      <strong>{venturex?'VentureX’26':eventName}</strong>
       {ready&&<>
         <button onClick={back}>
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2"/></svg>Back
         </button>
-        <Link to="/">Home</Link>
+        <Link to={home}>Home</Link>
       </>}
       {user&&!ready&&<button onClick={logout}>Log out</button>}
-      {!user&&!loading&&<Link to="/login">Login</Link>}
+      {!user&&!loading&&<Link to={venturex?'/login?event=venturex':'/login'}>Login</Link>}
     </nav>}
-    <div className="tv-content" key={pathname} ref={content} tabIndex={-1}
+    <div className={`tv-content${venturex?' venturex-content':''}`} key={pathname} ref={content} tabIndex={-1}
       onClickCapture={path==='/menu'?rememberMenu:undefined}>
       <ErrorBoundary>{loading?<ScreenWait/>:children}</ErrorBoundary>
     </div>

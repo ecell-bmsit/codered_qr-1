@@ -1,6 +1,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {api} from './api';
 import {clearHomeCache,prefetchHome} from './homeCache';
+import {clearVenturexCache} from './venturexCache';
 
 const AuthContext=createContext(null);
 const SHELL_KEY='codered:shell';
@@ -27,7 +28,7 @@ export function AuthProvider({children}){
     const role=value?.role||'';
     setShell(role);
     writeShell(role);
-    if(!value)clearHomeCache();
+    if(!value){clearHomeCache();clearVenturexCache();}
     else if(value.role==='participant'&&value.eventKey!=='venturex26')prefetchHome(value);
   }
 

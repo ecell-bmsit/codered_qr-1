@@ -24,9 +24,12 @@ export function VenturexScan(){
     if(!path){setMessage('Scan a VentureX participant QR.');return;}
     navigate(path);
   }
-  return <main className="shell narrow"><header><div><h1>Scan a VentureX badge</h1></div><Link to="/venturex/network">Back to network</Link></header>
-    <p className="notice" role="status">{message}</p>
-    <VolunteerQrCamera onScan={inspect}/>
+  return <main className="shell narrow venturex-scan"><header><div><p className="eyebrow">VENTUREX 26 · NETWORK</p><h1>Scan a badge</h1><p>Point your camera at another player’s VentureX QR code.</p></div><Link to="/venturex/network">Back to network</Link></header>
+    <section className="venturex-scan-card" aria-label="Badge scanner">
+      <div className="venturex-scan-heading"><span className="venturex-scan-live" aria-hidden="true"/><span>Camera scanner</span></div>
+      <VolunteerQrCamera onScan={inspect}/>
+      <p className="venturex-scan-status" role="status">{message}</p>
+    </section>
   </main>;
 }
 

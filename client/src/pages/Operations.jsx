@@ -23,7 +23,7 @@ function Feed({paged,label,items,render}){
   return <div className="operations-feed review-list" aria-label={label}>{items.map(item=>render(item))}</div>;
 }
 
-export function Operations(){
+export function Operations({apiRoot='/api/operations',homePath='/'}) {
   const {user}=useAuth();
   const participant=user.role==='participant';
   const admin=user.role==='admin';
@@ -36,7 +36,7 @@ export function Operations(){
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
 
-  const load=()=>Promise.all([api('/api/operations/announcements'),api('/api/operations/help')]).then(([a,h])=>{
+  const load=()=>Promise.all([api(`${apiRoot}/announcements`),api(`${apiRoot}/help`)]).then(([a,h])=>{
     setAnnouncements(a.announcements);
     setRequests(h.helpRequests);
   });
@@ -50,8 +50,8 @@ export function Operations(){
     const form=e.currentTarget;
     setBusy(true);setError('');setMessage('');
     try{
-      const result=await api('/api/operations/help',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
-      setMessage(result.message);
+      const result=await api(`${apiRoot}/help`,{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+      setMessage(result.message||'Help request sent.');
       form.reset();
       await load();
     }catch(err){setError(err.message);}
@@ -63,7 +63,7 @@ export function Operations(){
     const form=e.currentTarget;
     setBusy(true);setError('');setMessage('');
     try{
-      const result=await api('/api/operations/announcements',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+      const result=await api(`${apiRoot}/announcements`,{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
       setMessage(result.message);
       form.reset();
       await load();
@@ -74,7 +74,7 @@ export function Operations(){
   async function resolve(id){
     setBusy(true);setError('');setMessage('');
     try{
-      await api(`/api/operations/help/${id}/resolve`,{method:'PATCH',body:'{}'});
+      await api(`${apiRoot}/help/${id}/resolve`,{method:'PATCH',body:'{}'});
       await load();
     }catch(err){setError(err.message);}
     finally{setBusy(false);}
@@ -84,7 +84,7 @@ export function Operations(){
 
   return <main className={`shell operations-desk${staff?' volunteer-shell':''}`} data-pane={pane}>
     <header>
-      <BackButton to="/"/>
+      <BackButton to={homePath}/>
       <div>
         <h1>Radio and help desk</h1>
       </div>

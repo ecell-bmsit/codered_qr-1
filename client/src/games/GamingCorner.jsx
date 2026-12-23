@@ -7,9 +7,9 @@ import {draw} from './draw.js';
 import {api} from '../api';
 import './games.css';
 
-function bestKey(user,id){return 'codered:games:'+user.userId+':'+id;}
+function bestKey(user,id){return `codered:games:${user.eventKey||'codered26'}:${user.userId}:${id}`;}
 function bestScore(user,id){
-  try{return localStorage.getItem(bestKey(user,id));}catch{return null;}
+  try{return localStorage.getItem(bestKey(user,id))??(user.eventKey==='venturex26'?null:localStorage.getItem('codered:games:'+user.userId+':'+id));}catch{return null;}
 }
 function record(user,s){
   if(s.id==='memory'&&s.pairs.size!==16)return;

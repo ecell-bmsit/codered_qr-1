@@ -1,6 +1,6 @@
 import {QrBadge} from './pages/QrBadge';
 import {VenturexBadge} from './pages/VenturexBadge';
-import {VenturexHome,VenturexProfile} from './pages/VenturexHome';
+import {VenturexHome,VenturexProfile,VenturexMenu} from './pages/VenturexHome';
 import {VenturexPass,VenturexScan,VenturexNetwork,VenturexPublicProfile,VenturexEvent,VenturexWifi,VenturexChallenges,VenturexSeating,VolunteerQrCard} from './pages/VenturexPages';
 import {VenturexVolunteer} from './pages/VenturexVolunteer';
 import {VenturexAdmin} from './pages/VenturexAdmin';
@@ -47,6 +47,8 @@ function App(){return <PortalTV>
   <Route path="/venturex/qr/:code" element={<VenturexBadge/>}/>
   <Route path="/volunteer/qr/:code" element={<VolunteerQrCard/>}/>
   <Route path="/venturex" element={<VenturexGuard><VenturexHome/></VenturexGuard>}/>
+  <Route path="/venturex/menu" element={<VenturexGuard><VenturexMenu/></VenturexGuard>}/>
+  <Route path="/venturex/operations" element={<VenturexGuard><Operations apiRoot="/api/venturex" homePath="/venturex"/></VenturexGuard>}/>
   <Route path="/venturex/profile" element={<VenturexGuard allowOnboarding><VenturexProfile/></VenturexGuard>}/>
   <Route path="/venturex/pass" element={<VenturexGuard><VenturexPass/></VenturexGuard>}/>
   <Route path="/venturex/scan" element={<VenturexGuard><VenturexScan/></VenturexGuard>}/>

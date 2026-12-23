@@ -66,6 +66,19 @@
 .arc-theme .map-legend i{border-radius:4px;border-color:var(--void)}
 .arc-theme .map-legend b{color:#c01a3c}
 .arc-theme .qr-reader{border-radius:12px;background:var(--void)}
+.venturex-scan{max-width:860px}
+.venturex-scan>header{align-items:center}
+.venturex-scan>header p:not(.eyebrow){color:#485469}
+.venturex-scan-card{padding:clamp(14px,3vw,28px);border:3px solid #172033;border-radius:24px;background:#fff8d9;box-shadow:8px 8px 0 #172033}
+.venturex-scan-heading{display:flex;align-items:center;gap:10px;margin:0 0 16px;color:#172033;font:800 13px/1.2 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.venturex-scan-live{width:9px;height:9px;border-radius:50%;background:#ec4e55;box-shadow:0 0 0 4px rgb(236 78 85/.16)}
+.venturex-scan .volunteer-qr-camera{display:grid;justify-items:center;gap:14px}
+.venturex-scan .qr-reader{width:100%;aspect-ratio:4/3;min-height:0!important;max-height:min(58dvh,490px);overflow:hidden;border:2px solid #7fe39a;border-radius:16px;background:#090712}
+.venturex-scan .qr-reader video{display:block;width:100%!important;height:100%!important;object-fit:cover!important}
+.venturex-scan .qr-reader>div{max-width:100%}
+.venturex-scan .volunteer-qr-camera>button{width:min(100%,280px)}
+.venturex-scan-status{margin:16px 0 0;color:#485469;font-size:14px;text-align:center}
+.venturex-scan .error{width:100%;margin:0}
 .arc-theme .upload-qr{border:3px dashed var(--void);border-radius:12px;background:#fff}
 .arc-theme .shell .upload-qr input{border:0;padding:0;background:none}
 .arc-theme .avatar{border:4px solid var(--void);border-radius:18px;background:var(--screen);color:var(--mint);font:400 40px/1 var(--display);box-shadow:inset 0 0 0 3px rgb(255 255 255/.14)}
@@ -77,5 +90,11 @@
   .arc-theme .shell>header>div{flex:1 1 100%}
   .arc-theme .shell>header>a{order:-1}
   .arc-theme .shell>header h1{overflow-wrap:break-word}
+  .venturex-scan{padding-bottom:36px}
+  .venturex-scan>header{margin-bottom:20px}
+  .venturex-scan-card{border-radius:18px}
+  .venturex-scan .qr-reader{aspect-ratio:3/4;max-height:min(62dvh,520px)}
 }
 @media(prefers-reduced-motion:reduce){.arc-theme :is(.shell,.center) button{transition:none}}
+
+

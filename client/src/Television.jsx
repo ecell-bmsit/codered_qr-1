@@ -43,7 +43,8 @@ function MailMatrix(){
   </div>;
 }
 
-function Instruments({ready,phone,onBack}){
+function Instruments({ready,phone,onBack,venturex}){
+  const root=venturex?'/venturex':'';
   const mark=<svg className="cab-logo" viewBox="0 0 36 22" aria-hidden="true" fill="currentColor">
     <path d="M4 1h12v5H6v10h10v5H4v-2H1V4h3zm15 0h13v3h3v8h-4v3h2v3h2v3h-6v-3h-2v-4h-3v7h-5zm5 5v4h6V6z" fillRule="evenodd"/>
   </svg>;
@@ -62,31 +63,31 @@ function Instruments({ready,phone,onBack}){
     </div>
     <div className="instrument piece">
       <span>Piece</span>
-      {ready?<NavLink to="/menu" className="readout" aria-label="Menu">
+      {ready?<NavLink to={`${root}/menu`} className="readout" aria-label="Menu">
         {mark}<b><Icon name="menu"/>Menu</b>
       </NavLink>:<div className="readout">{mark}<b>CodeRed</b></div>}
     </div>
     <div className="instrument signal">
       <span>Signal</span>
-      {ready?<NavLink to="/operations" className="readout" aria-label="Announcements and help">
+      {ready?<NavLink to={`${root}/operations`} className="readout" aria-label="Announcements and help">
         {waveform}<b>Updates</b>
       </NavLink>:<div className="readout">{waveform}</div>}
     </div>
     <div className="instrument matrix">
       <span>Matrix</span>
       {ready?<nav className="readout" aria-label="Quick tools">
-        <NavLink to="/network" aria-label="Networking"><Icon name="people"/>Network</NavLink>
-        {phone?<NavLink to="/" end><Icon name="home"/>Home</NavLink>
+        <NavLink to={`${root}/network`} aria-label="Networking"><Icon name="people"/>Network</NavLink>
+        {phone?<NavLink to={root||'/'} end><Icon name="home"/>Home</NavLink>
           :<button type="button" onClick={onBack}><Icon name="back"/>Back</button>}
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
-          :<NavLink to="/campus-map" aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
-        <NavLink to="/game" aria-label="Village"><Icon name="village"/>Village</NavLink>
+          :<NavLink to={venturex?'/venturex/map':'/campus-map'} aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
+        <NavLink to={venturex?'/venturex/games':'/game'} aria-label={venturex?'Games':'Village'}><Icon name={venturex?'gamepad':'village'}/>{venturex?'Games':'Village'}</NavLink>
       </nav>:<MailMatrix/>}
     </div>
   </div>;
 }
 
-export function Television({children,program=false,ready=false,onBack}){
+export function Television({children,program=false,ready=false,venturex=false,onBack}){
   const phone=useMedia('(max-aspect-ratio: 1/1)');
   const reduced=useMedia('(prefers-reduced-motion: reduce)');
   const [paused,setPaused]=useState(null);
@@ -97,7 +98,7 @@ export function Television({children,program=false,ready=false,onBack}){
       <TubeFinish phone={phone}/>
       <div className="tv-screen" data-program={program}>
         {!program&&<nav className="cab-nav" aria-label="Cabinet">
-          <strong>{eventName}</strong>
+          <strong>{venturex?'VentureX’26':eventName}</strong>
           <button className="cab-pause" aria-label={stopped?'Play animation':'Pause animation'}
             title={stopped?'Play animation':'Pause animation'} onClick={()=>setPaused(!stopped)}>
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
@@ -107,7 +108,7 @@ export function Television({children,program=false,ready=false,onBack}){
         </nav>}
         {children}
       </div>
-      <Instruments ready={ready} phone={phone} onBack={onBack}/>
+      <Instruments ready={ready} phone={phone} venturex={venturex} onBack={onBack}/>
     </div>
   </div>;
 }
