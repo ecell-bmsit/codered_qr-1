@@ -1,3 +1,4 @@
+import {QrBadge} from './pages/QrBadge';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,Navigate,Route} from 'react-router-dom';
@@ -34,6 +35,7 @@ function StaffGuard({children}){const {user,loading}=useAuth();if(loading)return
 function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/profile" replace/>;return children;}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
 function App(){return <PortalTV>
+  <Route path="/qr/:number" element={<QrBadge/>}/>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>
   <Route path="/pass" element={<ParticipantGuard><PassScreen/></ParticipantGuard>}/>

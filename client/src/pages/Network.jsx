@@ -104,7 +104,7 @@ export function Network(){
   return <main className="shell narrow network-page">
     <header>
       <div><h1>Your network</h1></div>
-      <Link className="network-scan" to="/scan"><Icon name="scan"/> Tap on tag</Link>
+      <Link className="network-scan" to="/scan"><Icon name="scan"/> Scan QR badge</Link>
     </header>
     {loading&&<p className="tv-wait-line" role="status">Loading your network…</p>}
     {loadError&&<p className="error" role="alert">{loadError} <button type="button" className="secondary" onClick={load}>Try again</button></p>}

@@ -41,7 +41,7 @@ export function Login(){
         if(!result.user)throw new Error('Could not sign in. Please try again.');
         setUser(result.user);
         const requested=new URLSearchParams(window.location.search).get('returnTo');
-        const safe=requested?.startsWith('/nfc/t/')?requested:null;
+        const safe=(/^\/qr\/\d{3}$/.test(requested||'')||requested?.startsWith('/nfc/t/'))?requested:null;
         navigate(safe||(result.user.onboardingCompleted?'/':'/profile'),{replace:true});
       }else{
         await api('/api/auth/otp/generate',{method:'POST',body:JSON.stringify({email})});

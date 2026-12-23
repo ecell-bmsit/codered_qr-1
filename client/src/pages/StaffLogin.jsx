@@ -33,7 +33,7 @@ export function StaffLogin(){
       const result=await api('/api/auth/staff/login',{method:'POST',body:JSON.stringify({email,password,role})});
       setUser(result.user);
       const requested=params.get('returnTo');
-      navigate(requested?.startsWith(`/${role}/`)?requested:'/');
+      navigate((requested?.startsWith(`/${role}/`)||/^\/qr\/\d{3}$/.test(requested||''))?requested:'/');
     }catch(cause){
       setError(cause.message);
     }finally{

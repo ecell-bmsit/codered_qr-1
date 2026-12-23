@@ -28,7 +28,7 @@ function EventPass({tagState}){
     <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${tag?' is-on':''}`}>{status}</span></div>
       <p className="arc-pass-handle">@{user?.username||user?.participantId||'player'}</p>
       <p className="arc-pass-help">Tap a participant tag to open their profile.</p>
-      <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Tap on tag</Link>
+      <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Scan QR badge</Link>
       {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
       {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
       {tagState.status==='ready'&&!tag&&<p className="arc-note arc-note-warn">No NFC tag has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
