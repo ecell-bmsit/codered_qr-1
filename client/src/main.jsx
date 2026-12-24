@@ -49,7 +49,7 @@ const portalRoutes = <>
   <Route path="/volunteer/qr/:code" element={<VolunteerQrCard/>}/>
   <Route path="/venturex" element={<VenturexGuard><VenturexHome/></VenturexGuard>}/>
   <Route path="/venturex/menu" element={<VenturexGuard><VenturexMenu/></VenturexGuard>}/>
-  <Route path="/venturex/operations" element={<VenturexGuard><Operations apiRoot="/api/venturex" homePath="/venturex"/></VenturexGuard>}/>
+  <Route path="/venturex/operations" element={<VenturexGuard><Operations apiRoot="/api/venturex" homePath="/venturex" hideBack/></VenturexGuard>}/>
   <Route path="/venturex/profile" element={<VenturexGuard allowOnboarding><VenturexProfile/></VenturexGuard>}/>
   <Route path="/venturex/pass" element={<VenturexGuard><VenturexPass/></VenturexGuard>}/>
   <Route path="/venturex/scan" element={<VenturexGuard><VenturexScan/></VenturexGuard>}/>
@@ -59,7 +59,7 @@ const portalRoutes = <>
   <Route path="/venturex/wifi" element={<VenturexGuard><VenturexWifi/></VenturexGuard>}/>
   <Route path="/venturex/challenges" element={<VenturexGuard><VenturexChallenges/></VenturexGuard>}/>
   <Route path="/venturex/seating" element={<VenturexGuard><VenturexSeating/></VenturexGuard>}/>
-  <Route path="/venturex/map" element={<VenturexGuard><CampusMap homePath="/venturex" title="VentureX campus map"/></VenturexGuard>}/>
+  <Route path="/venturex/map" element={<VenturexGuard><CampusMap homePath="/venturex" title="VentureX campus map" hideBack/></VenturexGuard>}/>
   <Route path="/venturex/games/:id?" element={<VenturexGuard><React.Suspense fallback={<Loading/>}><GamingCorner apiRoot="/api/venturex/games" lobbyPath="/venturex/games"/></React.Suspense></VenturexGuard>}/>
   <Route path="/venturex/volunteer" element={<VenturexStaffGuard><VenturexVolunteer/></VenturexStaffGuard>}/>
   <Route path="/venturex/admin" element={<VenturexAdminGuard><VenturexAdmin/></VenturexAdminGuard>}/>
@@ -103,8 +103,8 @@ const portalRoutes = <>
   <Route path="/games/:id?" element={<ParticipantGuard><React.Suspense fallback={<Loading/>}><GamingCorner/></React.Suspense></ParticipantGuard>}/>
   <Route path="/game" element={<ParticipantGuard><WinterVillageGame/></ParticipantGuard>}/>
   <Route path="/campus-map" element={<ParticipantGuard><Arcade><CampusMap/></Arcade></ParticipantGuard>}/>
-  <Route path="/demo/seating" element={<Seating/>}/>
-  <Route path="/seating" element={<Navigate to="/demo/seating" replace/>}/>
+  <Route path="/demo/seating" element={<Navigate to="/seating" replace/>}/>
+  <Route path="/seating" element={<Seating/>}/>
   <Route path="/scan" element={<ParticipantGuard><Arcade><QrScanner/></Arcade></ParticipantGuard>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
 </>;

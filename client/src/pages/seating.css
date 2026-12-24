@@ -27,13 +27,13 @@
   --seat-ivory: #f6f2ea;
   --seat-red: #ed2024;
   --seat-gray: #c7c7c7;
-  --seat-rule: color-mix(in srgb, var(--seat-ivory) 24%, var(--seat-black));
-  --seat-muted: color-mix(in srgb, var(--seat-ivory) 68%, var(--seat-black));
+  --seat-rule: #b8b8b8;
+  --seat-muted: #555;
   --seat-label: Consolas, ui-monospace, monospace;
   --seat-body: 'Seating Lil Grotesk', Arial, sans-serif;
   --seat-display: 'Seating Valentine', Georgia, serif;
-  color: var(--seat-ivory);
-  background: var(--seat-black);
+  color: var(--seat-black);
+  background: #fff;
   font-family: var(--seat-body);
   height: 100dvh;
   min-height: 0;
@@ -381,7 +381,6 @@
 }
 
 .seating-team-block,
-.seating-empty-block,
 .seating-reserved {
   grid-row: span var(--seat-span);
   display: grid;
@@ -415,7 +414,6 @@
   color: var(--seat-black);
   box-shadow: inset 0 0 0 2px var(--seat-red);
 }
-.seating-empty-block { border-color: var(--seat-muted); border-style: dashed; }
 .seating-reserved {
   background: var(--seat-gray);
   color: var(--seat-black);
@@ -492,7 +490,6 @@
   .seating-block:first-of-type .seating-chair-row > span:first-child { margin-bottom: 0; }
   .seating-block:last-of-type .seating-chair-guide > span:first-child { visibility: visible; }
   .seating-team-block,
-  .seating-empty-block,
   .seating-reserved { grid-row: auto; grid-column: span var(--seat-span); padding-inline: 1px; font-size: clamp(7.5px, 2.15vw, 12px); }
   .seating-team-block { gap: 1px; }
   .seating-team-block strong { font-size: inherit; overflow-wrap: anywhere; }
@@ -506,4 +503,21 @@
     animation: none;
     transition: none;
   }
+}
+
+.seating-header { border-bottom-color: var(--seat-rule); }
+.seating-back,
+.seating-halls button { color: var(--seat-black); }
+.seating-back:hover,
+.seating-halls button[aria-pressed='true'] {
+  border-color: var(--seat-black);
+  background: var(--seat-black);
+  color: #fff;
+}
+.seating-halls button[aria-pressed='true'] > span { color: #fff; }
+.seating-search input,
+.seating-map-frame,
+.seating-search-status span { background: #fff; color: var(--seat-black); border-color: var(--seat-rule); }
+.seating-plan {
+  background-image: linear-gradient(to right, #0000000c 1px, transparent 1px), linear-gradient(to bottom, #0000000c 1px, transparent 1px);
 }

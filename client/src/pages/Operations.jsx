@@ -23,7 +23,7 @@ function Feed({paged,label,items,render}){
   return <div className="operations-feed review-list" aria-label={label}>{items.map(item=>render(item))}</div>;
 }
 
-export function Operations({apiRoot='/api/operations',homePath='/'}) {
+export function Operations({apiRoot='/api/operations',homePath='/',hideBack=false}) {
   const {user}=useAuth();
   const participant=user.role==='participant';
   const admin=user.role==='admin';
@@ -84,7 +84,7 @@ export function Operations({apiRoot='/api/operations',homePath='/'}) {
 
   return <main className={`shell operations-desk${staff?' volunteer-shell':''}`} data-pane={pane}>
     <header>
-      <BackButton to={homePath}/>
+      {!hideBack&&<BackButton to={homePath}/>}
       <div>
         <h1>Radio and help desk</h1>
       </div>

@@ -13,8 +13,8 @@
 }
 
 .stageRect {
-    fill: var(--seat-ivory);
-    stroke: var(--seat-ivory);
+    fill: #000;
+    stroke: #000;
     stroke-width: 2px;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .stageText {
-    fill: var(--seat-black);
+    fill: #fff;
     text-anchor: middle;
 }
 

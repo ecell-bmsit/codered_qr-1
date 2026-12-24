@@ -8,7 +8,7 @@ export function VenturexPass(){
   const [badge,setBadge]=useState(undefined);
   const [error,setError]=useState('');
   useEffect(()=>{api('/api/venturex/pass').then(body=>setBadge(body.badge)).catch(cause=>setError(cause.message));},[]);
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event pass</h1></div><Link to="/venturex">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event pass</h1></div></header>
     {error&&<p role="alert">{error}</p>}
     {badge===undefined&&!error&&<p role="status">Checking badge…</p>}
     {badge===null&&<p>No VentureX badge is assigned yet. Visit the registration desk.</p>}
@@ -24,7 +24,7 @@ export function VenturexScan(){
     if(!path){setMessage('Scan a VentureX participant QR.');return;}
     navigate(path);
   }
-  return <main className="shell narrow venturex-scan"><header><div><p className="eyebrow">VENTUREX 26 · NETWORK</p><h1>Scan a badge</h1><p>Point your camera at another player’s VentureX QR code.</p></div><Link to="/venturex/network">Back to network</Link></header>
+  return <main className="shell narrow venturex-scan"><header><div><p className="eyebrow">VENTUREX 26 · NETWORK</p><h1>Scan a badge</h1><p>Point your camera at another player’s VentureX QR code.</p></div></header>
     <section className="venturex-scan-card" aria-label="Badge scanner">
       <div className="venturex-scan-heading"><span className="venturex-scan-live" aria-hidden="true"/><span>Camera scanner</span></div>
       <VolunteerQrCamera onScan={inspect}/>
@@ -59,6 +59,7 @@ export function VenturexNetwork(){
     try{
       const badge=venturexBadgePath(raw);
       if(badge)return window.location.assign(badge);
+      if(/^https?:\/\//i.test(raw)&&new URL(raw).origin!==window.location.origin)throw new Error('Use a VentureX badge URL or player handle.');
       try{
         const url=new URL(raw,window.location.origin);
         const profile=url.pathname.match(/^\/venturex\/p\/([^/]+)\/?$/);
@@ -72,7 +73,7 @@ export function VenturexNetwork(){
       window.location.assign(`/venturex/p/${encodeURIComponent(username)}`);
     }catch(cause){setError(cause.message);setOpening(false);}
   }
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Network</h1></div><Link to="/venturex">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Network</h1></div></header>
     {error&&<p role="alert">{error} <button type="button" className="secondary" onClick={()=>window.location.reload()}>Retry</button></p>}
     {stats&&<p>{stats.connectionsMade} connections · {stats.profileViews} profile views</p>}
       <form onSubmit={open}><label>Open a VentureX player card or QR<input value={target} onChange={e=>setTarget(e.target.value)} placeholder="username or VX26001" required/></label><button disabled={opening}>{opening?'Opening…':'Open player card'}</button></form>
@@ -101,7 +102,7 @@ export function VenturexWifi(){
   const [wifi,setWifi]=useState(null);
   const [error,setError]=useState('');
   useEffect(()=>{api('/api/venturex/wifi').then(setWifi).catch(cause=>setError(cause.message));},[]);
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event Wi-Fi</h1></div><Link to="/venturex">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event Wi-Fi</h1></div></header>
     {error&&<p role="alert">{error}</p>}
     {!wifi&&!error&&<p role="status">Loading Wi-Fi details…</p>}
     {wifi&&<section className="panel"><p>{wifi.demo?'Demo only. Venue details will appear here.':'Choose this network in your Wi-Fi settings.'}</p><p>SSID {wifi.ssid}</p><p>Password {wifi.password}</p></section>}
@@ -120,7 +121,7 @@ export function VenturexChallenges(){
     try{await api('/api/venturex/challenges/submit',{method:'POST',body:JSON.stringify({taskId,proof:new FormData(event.currentTarget).get('proof')})});setMessage('Proof sent.');await load();}
     catch(cause){setMessage(cause.message);}finally{setBusy(false);}
   }
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Challenges</h1></div><Link to="/venturex">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Challenges</h1></div></header>
     {message&&<p role="status">{message}</p>}
     {!data&&!message&&<p role="status">Loading challenges…</p>}
     {data?.tasks?.length===0&&<p>No challenges have been published yet.</p>}
@@ -136,7 +137,7 @@ export function VenturexSeating(){
   const [data,setData]=useState(null);
   const [error,setError]=useState('');
   useEffect(()=>{api('/api/venturex/event').then(setData).catch(cause=>setError(cause.message));},[]);
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Seating</h1></div><Link to="/venturex/event">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Seating</h1></div></header>
     {error&&<p role="alert">{error}</p>}
     {data?.assignment?<section className="panel"><p>Hall {data.assignment.hall||'TBA'}</p><p>Seat {data.assignment.seatNumber||'TBA'}</p><p>Team {data.assignment.teamId||'No team'}</p></section>:!error&&<p role="status">{data?'No seat is assigned yet.':'Loading seating…'}</p>}
   </main>;
@@ -146,7 +147,7 @@ export function VenturexEvent(){
   const [data,setData]=useState(null);
   const [error,setError]=useState('');
   useEffect(()=>{api('/api/venturex/event').then(setData).catch(cause=>setError(cause.message));},[]);
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event checkpoint</h1></div><Link to="/venturex">Back</Link></header>
+  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event checkpoint</h1></div></header>
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p role="status">Loading event details…</p>}
     {data?.assignment&&<section className="panel"><h2>Seat assignment</h2><p>{data.assignment.participantId} · {data.assignment.teamId||'No team'} · {data.assignment.hall||'Hall TBA'} · {data.assignment.seatNumber||'Seat TBA'}</p></section>}

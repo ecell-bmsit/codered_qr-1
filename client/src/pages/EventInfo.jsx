@@ -25,6 +25,7 @@ export function EventInfo(){
         tabs={[{id:'seat',label:'Seat assignment'},{id:'schedule',label:'Schedule'}]}/>
       {tab==='seat'?<ProgramPanel id="seat" className="assignment">
         <dl>{fields.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{data.assignment[key]||'Not assigned'}</dd></div>)}</dl>
+        <Link to="/seating">View seating plan</Link>
       </ProgramPanel>:<ProgramPanel id="schedule">
         {schedule.length===0?<div className="program-empty"><strong>Schedule not published yet</strong><p>Organizers will publish the confirmed December schedule here.</p></div>:<>
           {schedule.length>1&&<div className="program-chips" role="group" aria-label="Choose day">
