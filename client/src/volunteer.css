@@ -421,3 +421,23 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 @media(prefers-reduced-motion:reduce){
   .inv-tile,.volunteer-nav a{transition:none}
 }
+
+.volunteer-shell .volunteer-qr-camera{max-width:460px;margin:12px auto;scroll-margin:12px}
+.volunteer-shell .camera-error .qr-reader{display:none}
+.volunteer-shell .badge-review{
+  width:min(460px,94vw);max-height:92dvh;padding:clamp(16px,4vw,28px);
+  background:#fffdf3;color:#172033;border:3px solid currentColor;overflow-wrap:anywhere;
+}
+.badge-review::backdrop{background:rgb(12 19 32 / 76%)}
+.volunteer-shell .badge-review[open]{display:grid;gap:14px}
+.volunteer-shell .badge-review h2{margin:0;font:800 clamp(30px,7vw,44px)/1.08 'Inter Variable',sans-serif}
+.volunteer-shell .badge-review p{margin:0;line-height:1.4}
+.volunteer-shell .badge-review label{display:flex;align-items:center;gap:12px;margin:0;padding:14px;background:#fff1bd;font-size:18px;font-weight:700;cursor:pointer}
+.volunteer-shell .badge-review input{margin:0;width:24px;height:24px;min-height:0;accent-color:#172033}
+.badge-decisions{display:flex;flex-wrap:wrap;gap:12px}
+.badge-decisions button{flex:1 1 120px;min-height:56px;padding:10px}
+.badge-decisions button:disabled{opacity:.55;cursor:default}
+.badge-review small{font-size:14px}
+
+.volunteer-shell .badge-decisions button:not(.secondary){background:#a51c32;color:white}
+.volunteer-shell .badge-decisions button:not(.secondary):enabled:hover{background:#831429}

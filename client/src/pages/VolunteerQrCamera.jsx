@@ -4,6 +4,7 @@ export function VolunteerQrCamera({onScan,paused=false}){
   const id=useRef(`volunteer-qr-${crypto.randomUUID()}`);
   const callback=useRef(onScan);
   const pausedRef=useRef(paused);
+  const lastRead=useRef({});
   const scanner=useRef(null);
   const starting=useRef(false);
   const startPromise=useRef(null);
@@ -12,6 +13,9 @@ export function VolunteerQrCamera({onScan,paused=false}){
   const mounted=useRef(false);
   const [state,setState]=useState('idle');
   const [error,setError]=useState('');
+  useEffect(()=>{
+    if(state==='running')document.getElementById(id.current)?.closest('.volunteer-shell .volunteer-qr-camera')?.scrollIntoView({block:'nearest'});
+  },[state]);
   callback.current=onScan;
   pausedRef.current=paused;
 
@@ -31,7 +35,18 @@ export function VolunteerQrCamera({onScan,paused=false}){
         await instance.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>{
           const side=Math.max(80,Math.floor(Math.min(width,height)*0.7));
           return {width:side,height:side};
-        }},value=>{if(!pausedRef.current)callback.current(value);},()=>{});
+        }},value=>{
+          if(version!==generation.current)return;
+          if(pausedRef.current){
+            if(lastRead.current.value===value)lastRead.current.time=Date.now();
+            return;
+          }
+          // Require a gap before reading the same badge again, even after a long review.
+          const now=Date.now();
+          const repeat=lastRead.current.value===value&&now-lastRead.current.time<1400;
+          lastRead.current={value,time:now};
+          if(!repeat)callback.current(value);
+        },()=>{});
         if(!mounted.current||document.hidden||version!==generation.current){await instance.stop();return;}
         scanner.current=instance;
         setState('running');

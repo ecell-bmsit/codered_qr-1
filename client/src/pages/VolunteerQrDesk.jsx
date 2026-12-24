@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
-import {useLocation,useParams} from 'react-router-dom';
+import {useLocation,useNavigate,useParams} from 'react-router-dom';
 import {api} from '../api';
 import {BackButton} from '../BackButton';
 import {CategoryHub,DayHub,dayItems,dayTitle,foodGroup,sectionGroup} from '../InventoryHub';
@@ -7,6 +7,7 @@ import {canReturn,remaining,sectionTitle} from '../resourceGroups';
 
 export function VolunteerQrDesk(){
   const {number}=useParams();
+  const navigate=useNavigate();
   const location=useLocation();
   const rest=location.pathname.replace(`/volunteer/badge/${number}`,'').replace(/^\//,'').split('/').filter(Boolean);
   const section=rest[0];
@@ -46,6 +47,7 @@ export function VolunteerQrDesk(){
   return <main className="shell volunteer-shell nfc-desk">
     <header>
       <BackButton to={backTo}/>
+      <button type="button" disabled={!!busy} onClick={()=>navigate("/",{state:{scanNext:true}})}>Scan next badge</button>
       <div className="nfc-identity">
         <h1>{title}</h1>
         <p>{data.participant.name} · {data.participant.participantId} · {data.participant.teamId||'No team'} · {number}</p>

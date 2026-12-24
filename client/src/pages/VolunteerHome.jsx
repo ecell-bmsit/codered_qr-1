@@ -1,6 +1,7 @@
+import {BadgeReview} from './BadgeReview';
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useMemo,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {api} from '../api';
 import {coderedBadgeNumber} from '../printedQr';
 import {groupResources,remaining} from '../resourceGroups';
@@ -32,7 +33,8 @@ function settled(result,fallback){
 export function VolunteerHome({user,logout}){
   const navigate=useNavigate();
   const [badge,setBadge]=useState('');
-  const [cameraOn,setCameraOn]=useState(false);
+  const location=useLocation();
+  const [cameraOn,setCameraOn]=useState(Boolean(location.state?.scanNext));
   const [pendingBadge,setPendingBadge]=useState(null);
   const [badgeBusy,setBadgeBusy]=useState(false);
   const [badgeError,setBadgeError]=useState('');
@@ -73,7 +75,8 @@ export function VolunteerHome({user,logout}){
   const loading=desk.status==='loading';
 
   async function inspectBadge(value){
-    setCameraOn(false);setBadgeError('');setPendingBadge(null);setBadgeBusy(true);
+    if(badgeBusy||pendingBadge)return;
+    setBadgeError('');setBadgeBusy(true);
     try{
       const raw=String(value||'').trim();
       const number=coderedBadgeNumber(raw);
@@ -123,20 +126,18 @@ export function VolunteerHome({user,logout}){
 
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
       <h2 id="badge-desk-heading">Open a participant badge</h2>
-      <p>Scan a participant QR code. Check the details, then accept or reject the scan.</p>
-      {!pendingBadge&&<button type="button" onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'Stop camera':'Scan QR with camera'}</button>}
-      {cameraOn&&<VolunteerQrCamera onScan={inspectBadge}/>}
-      {pendingBadge&&<section className="panel" aria-label="Scanned participant">
-        <h3>{pendingBadge.participant.name}</h3>
-        <p>{pendingBadge.participant.participantId} - {pendingBadge.participant.teamId||'No team'}{pendingBadge.number?` - Badge ${pendingBadge.number}`:''}</p>
-        <div className="resource-actions"><button type="button" onClick={()=>navigate(pendingBadge.path)}>ACCEPT</button><button type="button" className="secondary" onClick={()=>{setPendingBadge(null);setBadge('');setCameraOn(true);}}>REJECT / SCAN AGAIN</button></div>
-      </section>}
+      <p>Scan a badge, then ask the participant to say their name.</p>
+      <button type="button" disabled={badgeBusy} onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'Stop camera':'Scan QR with camera'}</button>
+      {badgeBusy&&<p role="status">Checking badge…</p>}
+      {cameraOn&&<VolunteerQrCamera onScan={inspectBadge} paused={badgeBusy||Boolean(pendingBadge)}/>}
+      {pendingBadge&&<BadgeReview {...pendingBadge} onAccept={()=>navigate(pendingBadge.path)}
+        onRevoke={()=>{setPendingBadge(null);setBadge('');}}/>}
       <form onSubmit={openBadge}>
-        <label>QR URL, number, or legacy token
+        <label>QR URL or badge number
           <input value={badge} onChange={event=>setBadge(event.target.value)} required autoComplete="off" spellCheck="false"/>
         </label>
         {badgeError&&<p className="error" role="alert">{badgeError}</p>}
-        <button disabled={badgeBusy}>{badgeBusy?'Checking-':'Check badge'}</button>
+        <button disabled={badgeBusy}>{badgeBusy?'Checking…':'Check badge'}</button>
       </form>
     </section>
 
