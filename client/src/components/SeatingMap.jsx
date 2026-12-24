@@ -152,13 +152,15 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
         return allBlocks;
     }, [targetLab]);
 
+    const isKalpanaChawla = targetLab === 'Kalpana Chawla';
     const mapWidth = Math.max(1000, ...layout.map(block => block.x + 115));
+    const viewBox = isKalpanaChawla ? '28 25 850 700' : `0 0 ${mapWidth} 800`;
 
     return (
-        <div className={styles.container}>
+        <div className={isKalpanaChawla ? `${styles.container} ${styles.portraitMap}` : styles.container}>
             <svg
                 className={styles.mapSvg}
-                viewBox={`0 0 ${mapWidth} 800`}
+                viewBox={viewBox}
                 preserveAspectRatio="xMidYMid meet"
                 role="img"
                 aria-label={targetLab + ' Lab team seating'}
@@ -180,8 +182,10 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
                 </g>
 
                 <g transform="translate(67, 660)">
-                    <rect className={styles.entryBackground} width="92" height="34" />
-                    <text x="10" y="22" className={styles.entryText}>ENTRY ▲</text>
+                    <g className={styles.entry}>
+                        <rect className={styles.entryBackground} width="92" height="34" />
+                        <text x="10" y="22" className={styles.entryText}>ENTRY ▲</text>
+                    </g>
                 </g>
 
                 {layout.map(block => {
