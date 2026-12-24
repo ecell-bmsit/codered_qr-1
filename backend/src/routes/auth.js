@@ -27,7 +27,7 @@ function existingAuthUser(error){
   return /already|exist|registered/.test(message);
 }
 
-async function sendLoginCode(email){
+async function sendLoginCode(email,eventKey='codered26'){
   if(otpEmail.hasSmtp()){
     let result=await db.auth.admin.generateLink({type:'magiclink',email});
     if(result.error&&missingAuthUser(result.error)){
@@ -38,7 +38,7 @@ async function sendLoginCode(email){
     if(result.error)throw result.error;
     const code=result.data?.properties?.email_otp;
     if(!code)throw new Error('Supabase did not provide an email OTP');
-    await otpEmail.sendOtp(email,code);
+    await otpEmail.sendOtp(email,code,eventKey);
     return;
   }
   const {error:otpError}=await db.createOtpAuth().signInWithOtp({email,options:{shouldCreateUser:true}});

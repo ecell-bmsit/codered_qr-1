@@ -135,7 +135,7 @@ router.post('/auth/otp/generate',limiter('otp-generate'),async(req,res,next)=>{t
   if(!validEmail(email))return res.status(400).json({message:'A valid email is required'});
   const event=await venturexEvent();
   if(!eventOpen(event,res))return;
-  await sendLoginCode(email);
+  await sendLoginCode(email,'venturex26');
   res.json({message:'A login code has been sent'});
 }catch(error){next(error);}});
 router.post('/auth/otp/verify',limiter('otp-verify',{failuresOnly:true}),async(req,res,next)=>{try{
