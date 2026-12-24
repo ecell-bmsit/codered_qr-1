@@ -2,6 +2,7 @@ import {BadgeReview} from './BadgeReview';
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
+import {useInventoryAction} from '../useInventory';
 import {coderedBadgeNumber} from '../printedQr';
 import {remaining} from '../resourceGroups';
 
@@ -13,7 +14,8 @@ function blockReason(resource,action){
   return resource.can_issue?'':'Cannot issue this item.';
 }
 
-export function FastIssue({resources,onResources,empty='No items on this page.',allowReturn=false,fixed=false}){
+export function FastIssue({resources,refresh,empty='No items on this page.',allowReturn=false,fixed=false}){
+  const {submit,discard}=useInventoryAction();
   const [armedId,setArmedId]=useState(fixed?resources[0].id:null);
   const armed=resources.find(item=>item.id===armedId);
   const [action,setAction]=useState('claim');
@@ -39,11 +41,6 @@ export function FastIssue({resources,onResources,empty='No items on this page.',
     osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+(ok?0.12:0.3));
   }
   const push=(ok,text)=>{beep(ok);setLog(current=>[{id:crypto.randomUUID(),ok,text},...current].slice(0,8));};
-
-  function updateStock(resourceId,delta){
-    const apply=list=>list.map(r=>r.id===resourceId?{...r,distributed_quantity:r.distributed_quantity+delta}:r);
-    onResources(apply);
-  }
 
   async function inspectQr(number){
     const current=armed;
@@ -83,6 +80,7 @@ export function FastIssue({resources,onResources,empty='No items on this page.',
   }
 
   function revoke(){
+    discard();
     lookupSeq.current+=1;
     if(pending?.status==='ready')setLog(current=>[{id:crypto.randomUUID(),ok:true,text:'Scan revoked. Ready for the next badge.'},...current].slice(0,8));
     setPending(null);
@@ -96,13 +94,12 @@ export function FastIssue({resources,onResources,empty='No items on this page.',
     setBusy(true);
     setError('');
     try{
-      const result=await api(`/api/qr/${encodeURIComponent(pending.number)}/action`,{method:'POST',body:JSON.stringify({resourceId:armed.id,action,requestId:crypto.randomUUID()})});
-      if(!result.result?.duplicate)updateStock(armed.id,action==='claim'?1:-1);
+      const result=await submit(`/api/qr/${encodeURIComponent(pending.number)}/action`,{resourceId:armed.id,action});
       recent.current.set(`${pending.number}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
     }catch(e){setError(e.message);push(false,`${armed.name}: ${e.message}`);}
-    finally{setBusy(false);}
+    finally{setBusy(false);refresh();}
   }
 
   async function checkValue(value){

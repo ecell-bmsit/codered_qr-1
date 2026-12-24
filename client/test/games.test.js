@@ -25,18 +25,27 @@ test('ping pong returns paddle hits and ends at five points',()=>{
   assert.equal(s.end,'You win!');
 });
 
-test('brick breaker clears a wall or runs out of lives',()=>{
+test('brick breaker scores hits, adds a new row and ends on a miss or a low wall',()=>{
   const s=createGame('bricks');
-  Object.assign(s,{bricks:[s.bricks[0]],x:26,y:65,wait:0});
+  const brick=s.bricks[0];
+  Object.assign(s,{bricks:[brick],x:brick.x+20,y:brick.y+28,wait:0});
   step(s,1/120);
   assert.equal(s.score,1);
-  assert.equal(s.end,'Wall cleared!');
-  const loss=createGame('bricks');
-  for(let i=0;i<3;i++){
-    Object.assign(loss,{y:414,wait:0});
-    step(loss,1/120);
-  }
-  assert.equal(loss.end,'Game over');
+  assert.equal(s.bricks.length,0);
+  assert.ok(s.vy>0);
+  step(s,1/120);
+  assert.equal(s.bricks.length,8);
+  assert.equal(s.end,'');
+
+  Object.assign(s,{y:414,wait:0});
+  step(s,1/120);
+  assert.equal(s.end,'Game over');
+
+  const wall=createGame('bricks');
+  Object.assign(wall,{wait:0,next:0});
+  wall.bricks[0].y=296;
+  step(wall,1/120);
+  assert.equal(wall.end,'The wall reached you');
 });
 
 test('meteor dodge counts passed rocks once and detects a hit',()=>{

@@ -16,89 +16,72 @@ function destination(raw){
 
 export function QrScanner(){
   const navigate=useNavigate();
-  const scanner=useRef(null);
-  const running=useRef(false);
-  const handled=useRef(false);
-  const resume=useRef(false);
-  const startRef=useRef(null);
+  const [enabled,setEnabled]=useState(false);
+  const [visible,setVisible]=useState(!document.hidden);
   const [status,setStatus]=useState('Start the camera to scan a CodeRed badge QR.');
-  const [busy,setBusy]=useState(false);
-
-  async function getScanner(){
-    if(!scanner.current){
-      const {Html5Qrcode}=await import('html5-qrcode');
-      scanner.current=new Html5Qrcode('qr-reader',false);
-    }
-    return scanner.current;
-  }
-
-  async function finish(text){
-    if(handled.current)return false;
-    const target=destination(text);
-    if(!target){setStatus('This is not a CodeRed participant badge.');return false;}
-    handled.current=true;
-    if(running.current&&scanner.current){running.current=false;await scanner.current.stop().catch(()=>{});}
-    navigate(target);
-    return true;
-  }
-
-  async function start(){
-    setBusy(true);
-    setStatus('Requesting camera access…');
-    handled.current=false;
-    try{
-      const active=await getScanner();
-      await active.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>{
-        const size=Math.floor(Math.min(width,height)*.72);
-        return {width:size,height:size};
-      },aspectRatio:1},finish,()=>{});
-      running.current=true;
-      setStatus('Point the camera at a CodeRed badge QR.');
-    }catch(error){
-      setStatus(error?.message?.includes('Permission')?'Camera permission was denied. Allow camera access in browser settings.':'Camera could not start. Use the phone camera app to scan the QR instead.');
-    }finally{setBusy(false);}
-  }
-  startRef.current=start;
-
-  async function stop(){
-    resume.current=false;
-    if(!running.current||!scanner.current)return;
-    setBusy(true);
-    try{running.current=false;await scanner.current.stop();setStatus('Camera stopped.');}
-    catch{setStatus('Camera already stopped.');}
-    finally{setBusy(false);}
-  }
+  const cameraQueue=useRef(Promise.resolve());
 
   useEffect(()=>{
-    const onVisibility=async()=>{
-      if(document.hidden){
-        if(running.current&&scanner.current){
-          resume.current=true;
-          running.current=false;
-          await scanner.current.stop().catch(()=>{});
-          setStatus('Camera paused while this tab is in the background.');
-        }
-        return;
-      }
-      if(resume.current){
-        resume.current=false;
-        startRef.current?.();
-      }
-    };
+    const onVisibility=()=>setVisible(!document.hidden);
     document.addEventListener('visibilitychange',onVisibility);
-    return()=>{
-      document.removeEventListener('visibilitychange',onVisibility);
-      const active=scanner.current;
-      if(running.current&&active){running.current=false;active.stop().catch(()=>{});}
-    };
+    return ()=>document.removeEventListener('visibilitychange',onVisibility);
   },[]);
+
+  useEffect(()=>{
+    if(!enabled)return;
+    if(!visible){setStatus('Camera paused while this tab is in the background.');return;}
+    let cancelled=false;
+    let handled=false;
+    let scanner;
+    let started=false;
+    function finish(text){
+      if(cancelled||handled||document.hidden)return;
+      const target=destination(text);
+      if(!target){setStatus('This is not a CodeRed participant badge.');return;}
+      handled=true;
+      setEnabled(false);
+      navigate(target);
+    }
+
+    setStatus('Requesting camera access…');
+    // A permission prompt can outlive the page. Queue teardown behind startup
+    // so even a late stream is stopped before another session can start.
+    cameraQueue.current=cameraQueue.current.then(async()=>{
+      try{
+        const {Html5Qrcode}=await import('html5-qrcode');
+        if(cancelled||document.hidden)return;
+        scanner=new Html5Qrcode('qr-reader',false);
+        await scanner.start({facingMode:'environment'},{fps:10,qrbox:(width,height)=>{
+          const size=Math.floor(Math.min(width,height)*.72);
+          return {width:size,height:size};
+        },aspectRatio:1},finish,()=>{});
+        started=true;
+        if(!cancelled)setStatus('Point the camera at a CodeRed badge QR.');
+      }catch(error){
+        if(cancelled)return;
+        setEnabled(false);
+        setStatus(/permission|NotAllowedError/i.test(String(error))?'Camera permission was denied. Allow camera access in browser settings.':'Camera could not start. Use the phone camera app to scan the QR instead.');
+      }
+    });
+    return ()=>{
+      cancelled=true;
+      cameraQueue.current=cameraQueue.current.then(async()=>{
+        if(started)await scanner.stop();
+      }).catch(()=>{});
+    };
+  },[enabled,visible,navigate]);
+
+  function stop(){
+    setEnabled(false);
+    setStatus('Camera stopped.');
+  }
 
   return <main className="shell narrow program-fit scanner-program">
     <header><div><h1>Scan a player badge</h1><p>Scan the QR code on the badge.</p></div><Link to="/network">Back to network</Link></header>
     <p className="notice" role="status">{status}</p>
     <ProgramPanel id="camera" className="scanner-panel">
       <div id="qr-reader" className="qr-reader"/>
-      <div className="resource-actions"><button disabled={busy||running.current} onClick={start}>START CAMERA</button><button className="secondary" disabled={busy||!running.current} onClick={stop}>STOP</button></div>
+      <div className="resource-actions"><button disabled={enabled} onClick={()=>setEnabled(true)}>START CAMERA</button><button className="secondary" disabled={!enabled} onClick={stop}>STOP</button></div>
     </ProgramPanel>
   </main>;
 }

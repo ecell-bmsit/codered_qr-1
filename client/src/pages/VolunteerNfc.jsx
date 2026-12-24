@@ -1,40 +1,39 @@
-import {useCallback,useEffect,useState} from 'react';
+import {useState} from 'react';
 import {Link,useLocation,useParams} from 'react-router-dom';
-import {api} from '../api';
+import {useInventory,useInventoryAction} from '../useInventory';
 import {BackButton} from '../BackButton';
 import {CategoryHub,DayHub,dayItems,dayTitle,foodGroup,sectionGroup} from '../InventoryHub';
 import {canReturn,remaining,sectionTitle} from '../resourceGroups';
 
 export function VolunteerNfc(){
   const {token}=useParams();
+  return <ParticipantDesk key={token} token={token}/>;
+}
+
+function ParticipantDesk({token}){
   const location=useLocation();
   const rest=location.pathname.replace(`/volunteer/nfc/${token}`,'').replace(/^\//,'').split('/').filter(Boolean);
   const section=rest[0];
   const day=section==='food'?rest[1]:undefined;
-  const [data,setData]=useState(null);
+  const {data,refresh,error:loadError}=useInventory(`/api/nfc/tags/${encodeURIComponent(token)}`,{requireVolunteer:true});
+  const {submit}=useInventoryAction();
   const [busy,setBusy]=useState('');
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
-  const load=useCallback(()=>api(`/api/nfc/tags/${encodeURIComponent(token)}`).then(body=>{
-    if(body.viewerRole!=='volunteer')throw new Error('Volunteer login required');
-    setData(body);
-  }),[token]);
-  useEffect(()=>{load().catch(e=>setError(e.message));},[load]);
 
   async function act(resource,action){
-    if(!confirm(`${action==='claim'?'Issue':'Return'} ${resource.name} ${action==='claim'?'to':'from'} ${data.participant.name}?`))return;
+    if(loadError||!confirm(`${action==='claim'?'Issue':'Return'} ${resource.name} ${action==='claim'?'to':'from'} ${data.participant.name}?`))return;
     setBusy(`${resource.id}:${action}`);
     setError('');
     setMessage('');
     try{
-      const result=await api('/api/nfc/volunteer-action',{method:'POST',body:JSON.stringify({token,resourceId:resource.id,action,requestId:crypto.randomUUID()})});
+      const result=await submit('/api/nfc/volunteer-action',{token,resourceId:resource.id,action});
       setMessage(result.message);
-      await load();
     }catch(e){setError(e.message);}
-    finally{setBusy('');}
+    finally{await refresh();setBusy('');}
   }
 
-  if(!data)return <main className="center"><section className="panel"><h1>{error||'Reading participant badge…'}</h1><BackButton to="/"/></section></main>;
+  if(!data)return <main className="center"><section className="panel"><h1>{loadError||'Reading participant badge…'}</h1><BackButton to="/"/></section></main>;
 
   const base=`/volunteer/nfc/${token}`;
   const food=foodGroup(data.resources);
@@ -55,6 +54,7 @@ export function VolunteerNfc(){
       </div>
     </header>
     {message&&<p className="notice success" role="status">{message}</p>}
+    {loadError&&<p className="notice error" role="alert">{loadError}</p>}
     {error&&<p className="notice error" role="alert">{error}</p>}
     {!section&&!day&&<>
       <p>Choose a section for this participant. Food opens days, then that day’s meals.</p>
@@ -71,10 +71,10 @@ export function VolunteerNfc(){
       <h2>{resource.name}</h2>
       <p className="inv-meta">{remaining(resource)} remaining · {resource.claim_count}/{resource.claim_limit} claims{resource.team_scoped?' · team item':''}</p>
       <div className={`resource-actions${returnable?'':' is-issue-only'}`}>
-        <button type="button" disabled={Boolean(busy)||!resource.can_issue} onClick={()=>act(resource,'claim')} aria-label={`Issue ${resource.name}`}>
+        <button type="button" disabled={Boolean(loadError||busy)||!resource.can_issue} onClick={()=>act(resource,'claim')} aria-label={`Issue ${resource.name}`}>
           {busy===`${resource.id}:claim`?'WORKING…':'ISSUE'}
         </button>
-        {returnable&&<button type="button" className="secondary" disabled={Boolean(busy)||!resource.can_return} onClick={()=>act(resource,'return')} aria-label={`Return ${resource.name}`}>
+        {returnable&&<button type="button" className="secondary" disabled={Boolean(loadError||busy)||!resource.can_return} onClick={()=>act(resource,'return')} aria-label={`Return ${resource.name}`}>
           {busy===`${resource.id}:return`?'WORKING…':'RETURN'}
         </button>}
       </div>

@@ -1,20 +1,22 @@
 import {BadgeReview} from './BadgeReview';
 import {useEffect,useState} from 'react';
 import {api} from '../api';
+import {useInventory,useInventoryAction} from '../useInventory';
 import {useAuth} from '../auth';
 import {venturexBadgeNumber} from '../printedQr';
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 
 export function VenturexVolunteer(){
   const {logout}=useAuth();
-  const [resources,setResources]=useState(null);
+  const {resources,refresh,error}=useInventory('/api/venturex/resources');
+  const {submit,discard}=useInventoryAction();
   const [resource,setResource]=useState(null);
   const [scan,setScan]=useState(null);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
   const [help,setHelp]=useState([]);
   const [pending,setPending]=useState([]);
-  useEffect(()=>{api('/api/venturex/resources').then(body=>setResources(body.resources)).catch(error=>setMessage(error.message));api('/api/venturex/help').then(body=>setHelp(body.helpRequests)).catch(()=>{});api('/api/venturex/challenges').then(body=>setPending(body.pending||[])).catch(()=>{});},[]);
+  useEffect(()=>{api('/api/venturex/help').then(body=>setHelp(body.helpRequests)).catch(()=>{});api('/api/venturex/challenges').then(body=>setPending(body.pending||[])).catch(()=>{});},[]);
   async function review(id,action){
     setBusy(true);setMessage('');
     try{await api('/api/venturex/challenges/action',{method:'POST',body:JSON.stringify({action,submission:id,note:action==='rejected'?'Needs more detail':''})});setPending(current=>current.filter(item=>item.id!==id));setMessage('Challenge review saved.');}
@@ -34,15 +36,15 @@ export function VenturexVolunteer(){
     if(!scan||busy)return;
     setBusy(true);setMessage('');
     try{
-      const result=await api(`/api/venturex/resources/${resource.id}/action`,{method:'POST',body:JSON.stringify({badgeId:scan.badgeId,action,requestId:crypto.randomUUID()})});
+      const result=await submit(`/api/venturex/resources/${resource.id}/action`,{badgeId:scan.badgeId,action});
       setMessage(result.message);
       setScan(null);
-      setResources(current=>current.map(item=>item.id===resource.id?{...item,distributed_quantity:item.distributed_quantity+(action==='claim'?1:-1)}:item));
-    }catch(error){setMessage(error.message);}finally{setBusy(false);}
+    }catch(error){setMessage(error.message);}finally{setBusy(false);refresh();}
   }
   return <main className="shell volunteer-shell"><header><div><h1>VentureX volunteer desk</h1><p>Choose a resource, scan a QR, then confirm.</p></div><button type="button" className="secondary" onClick={logout}>Log out</button></header>
     {message&&!scan&&<p role="status" className="notice">{message}</p>}
-    {resources===null&&!message&&<p role="status">Loading resources…</p>}
+    {error&&<p role="alert" className="error">{error}</p>}
+    {resources===null&&!message&&!error&&<p role="status">Loading resources…</p>}
     {resources?.length===0&&<p>No resources are available yet. Ask an administrator to add one.</p>}
     {!resource&&<><div className="inv-grid">{resources?.map(item=><article className="inv-tile" key={item.id}><h2>{item.name}</h2><p>{Math.max(0,item.total_quantity-item.distributed_quantity)} left</p><button onClick={()=>{setResource(item);setScan(null);setMessage('');}}>OPEN SCANNER</button></article>)}</div>
       <section className="panel"><h2>Help queue</h2>{help.filter(item=>item.status==='pending').map(item=><article className="staff-row" key={item.id}><span>{item.description}</span><button onClick={async()=>{try{await api(`/api/venturex/help/${item.id}/resolve`,{method:'PATCH'});setHelp(current=>current.map(row=>row.id===item.id?{...row,status:'resolved'}:row));}catch(error){setMessage(error.message);}}}>Resolve</button></article>)}</section>
@@ -52,7 +54,7 @@ export function VenturexVolunteer(){
       {scan&&<BadgeReview participant={scan.participant} number={scan.badgeId} resource={scan.resource}
         busy={busy} error={message} blocked={!scan.resource.can_issue?'Cannot issue. Check stock and claim limit.':''}
         onAccept={()=>act('claim')} onReturn={scan.resource.can_return?()=>act('return'):null}
-        onRevoke={()=>{setScan(null);setMessage('');}}/>}
+        onRevoke={()=>{discard();setScan(null);setMessage('');}}/>}
     </>}
   </main>;
 }
