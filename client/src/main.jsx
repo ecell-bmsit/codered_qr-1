@@ -6,7 +6,8 @@ import {VenturexVolunteer} from './pages/VenturexVolunteer';
 import {VenturexAdmin} from './pages/VenturexAdmin';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
-import {BrowserRouter,Navigate,Route} from 'react-router-dom';
+import {BrowserRouter,Navigate,Route,createRoutesFromChildren,matchRoutes} from 'react-router-dom';
+import {Analytics} from '@vercel/analytics/react';
 import {AuthProvider,useAuth} from './auth';
 import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {VolunteerQrDesk} from './pages/VolunteerQrDesk';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
 import {Wifi} from './pages/Wifi';
@@ -42,7 +43,7 @@ function VenturexGuard({children,allowOnboarding=false}){const {user,loading}=us
 function VenturexStaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='volunteer'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=volunteer&event=venturex&returnTo=${returnTo}`} replace/>;}
 function VenturexAdminGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='admin'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=admin&event=venturex&returnTo=${returnTo}`} replace/>;}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
-function App(){return <PortalTV>
+const portalRoutes = <>
   <Route path="/qr/:number" element={<QrBadge/>}/>
   <Route path="/venturex/qr/:code" element={<VenturexBadge/>}/>
   <Route path="/volunteer/qr/:code" element={<VolunteerQrCard/>}/>
@@ -106,5 +107,22 @@ function App(){return <PortalTV>
   <Route path="/seating" element={<Navigate to="/demo/seating" replace/>}/>
   <Route path="/scan" element={<ParticipantGuard><Arcade><QrScanner/></Arcade></ParticipantGuard>}/>
   <Route path="*" element={<Navigate to="/" replace/>}/>
-</PortalTV>}
+</>;
+
+const routes = createRoutesFromChildren(portalRoutes);
+
+// Report route patterns only. URLs can contain NFC tokens and participant IDs.
+function sanitizePageview(event) {
+  const {origin, pathname} = new URL(event.url, window.location.origin);
+  const path = matchRoutes(routes, pathname)?.at(-1)?.route.path;
+  if (!path || path === '*') return null;
+  return {...event, url: origin + path.replace(/\?$/, '')};
+}
+
+function App() {
+  return <>
+    <PortalTV>{portalRoutes}</PortalTV>
+    <Analytics beforeSend={sanitizePageview}/>
+  </>;
+}
 createRoot(document.getElementById('root')).render(<React.StrictMode><ErrorBoundary><BrowserRouter><AuthProvider><App/></AuthProvider></BrowserRouter></ErrorBoundary></React.StrictMode>);
