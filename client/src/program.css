@@ -196,7 +196,20 @@
 .tv-world .tv-content .scanner-program .scanner-panel{gap:10px}
 .tv-world .tv-content .scanner-program .qr-reader{flex:1;min-height:0}
 .tv-world .tv-content .scanner-program .qr-reader video{max-height:100%}
-.tv-world .tv-content .scanner-program .resource-actions{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tv-world .tv-content .scanner-program .resource-actions{
+  flex:none;
+  display:grid;
+  grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+  gap:8px;
+  width:min(100%,520px);
+  margin-inline:auto;
+}
+.tv-world .tv-content .scanner-program .resource-actions button{
+  min-width:0;
+  min-height:44px;
+  padding-inline:6px;
+  white-space:normal;
+}
 
 /* Winter challenges */
 .tv-world .tv-content .winter-challenges.program-fit{max-width:none;min-height:0;width:min(100%,780px)}
