@@ -1,4 +1,5 @@
 const db=require('./db');
+const {isAllowedCoderedParticipant,closedLoginMessage}=require('./participantLogin');
 const MISSING=new Set(['42P01','PGRST205']);
 const EVENT_TTL_MS=60000;
 const STAFF_TTL_MS=20000;
@@ -73,19 +74,24 @@ async function requireCoderedAccess(req,res){
     return null;
   }
   const event=await coderedEvent();
-  if(!event)return {id:null,event_key:'codered26'};
   if(req.user?.role==='participant'){
-    const row=await db.from('participants').select('id,event_id').eq('id',req.user.userId).maybeSingle();
+    const row=await db.from('participants').select('id,event_id,email,participant_id').eq('id',req.user.userId).maybeSingle();
     if(row.error)throw row.error;
     if(!row.data){
       res.status(401).json({message:'This account is no longer registered'});
       return null;
     }
-    if(row.data.event_id&&row.data.event_id!==event.id){
+    if(event&&row.data.event_id&&row.data.event_id!==event.id){
       res.status(403).json({message:'This endpoint is not available for VentureX'});
       return null;
     }
-  }else if(['admin','volunteer'].includes(req.user?.role)){
+    if(!isAllowedCoderedParticipant(row.data)){
+      res.status(403).json({message:closedLoginMessage});
+      return null;
+    }
+  }
+  if(!event)return {id:null,event_key:'codered26'};
+  if(['admin','volunteer'].includes(req.user?.role)){
     if(!(await staffAllowed(req.user,event.id))){
       res.status(403).json({message:'This staff account is not assigned to CodeRed'});
       return null;

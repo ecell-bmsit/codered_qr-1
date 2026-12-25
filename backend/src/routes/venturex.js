@@ -1,4 +1,3 @@
-const {randomUUID}=require('node:crypto');
 const express=require('express');
 const db=require('../db');
 const {optionalUser,requireAuth,issueSession}=require('../auth');
@@ -26,6 +25,8 @@ async function venturexEvent(){
 async function allowed(user,eventId){
   if(user.eventKey!=='venturex26')return false;
   if(user.role==='participant'){
+    const event=await venturexEvent();
+    if(!event||event.status!=='open')return false;
     const result=await db.from('participants').select('id').eq('id',user.userId).eq('event_id',eventId).maybeSingle();
     if(result.error)throw result.error;
     return Boolean(result.data);
@@ -136,6 +137,10 @@ router.post('/auth/otp/generate',limiter('otp-generate'),async(req,res,next)=>{t
   if(!validEmail(email))return res.status(400).json({message:'A valid email is required'});
   const event=await venturexEvent();
   if(!eventOpen(event,res))return;
+  let participant=await db.from('participants').select('id').eq('email',email).eq('event_id',event.id).maybeSingle();
+  if(!participant.error&&!participant.data)participant=await db.from('participants').select('id').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
+  if(participant.error)throw participant.error;
+  if(!participant.data)return res.status(403).json({message:'This email is not registered for VentureX 26'});
   await sendLoginCode(email,'venturex26');
   res.json({message:'A login code has been sent'});
 }catch(error){next(error);}});
@@ -150,16 +155,7 @@ router.post('/auth/otp/verify',limiter('otp-verify',{failuresOnly:true}),async(r
   let participant=await db.from('participants').select('*').eq('email',email).eq('event_id',event.id).maybeSingle();
   if(!participant.error&&!participant.data)participant=await db.from('participants').select('*').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
   if(participant.error)throw participant.error;
-  if(!participant.data){
-    const created=await db.from('participants').insert({event_id:event.id,email,name:email.split('@')[0].replace(/[._+-]+/g,' ').slice(0,100)||'Player',participant_id:'VX-OPEN-'+randomUUID().replace(/-/g,'').slice(0,10).toUpperCase(),qr_code:randomUUID(),onboarding_completed:false}).select('*').single();
-    if(created.error?.code==='23505'){
-      participant=await db.from('participants').select('*').eq('email',email).eq('event_id',event.id).maybeSingle();
-      if(!participant.error&&!participant.data)participant=await db.from('participants').select('*').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
-    }
-    else participant=created;
-    if(participant.error)throw participant.error;
-  }
-  if(!participant.data)return res.status(409).json({message:'Could not create VentureX participant'});
+  if(!participant.data){fail(req);return res.status(403).json({message:'This email is not registered for VentureX 26'});}
   succeed(req);
   issueSession(res,{userId:participant.data.id,role:'participant',eventId:event.id,eventKey:'venturex26',name:participant.data.name,email});
   res.json({user:{userId:participant.data.id,role:'participant',eventId:event.id,eventKey:'venturex26',name:participant.data.name,email,participantId:participant.data.participant_id,onboardingCompleted:participant.data.onboarding_completed===true}});

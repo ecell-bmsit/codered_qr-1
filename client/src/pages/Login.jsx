@@ -62,7 +62,7 @@ export function Login(){
   if(venturex&&venturexOpen===null)return <main className="channel tv-login tv-login-panel"><section className="panel login-card"><h1>VentureX 26 login</h1><p role="status">Checking registration…</p></section></main>;
   if(venturex&&venturexOpen===false)return <main className="channel tv-login tv-login-panel"><section className="panel login-card">
     <h1>VentureX 26 login</h1>
-    <p>VentureX registration is not open yet.</p>
+    <p>VentureX participant login is closed until participants are finalized.</p>
   </section></main>;
 
   async function request(action){
@@ -106,7 +106,7 @@ export function Login(){
       <div className="login-heading">
         <h1 id="login-title">{sent?'Check your inbox':venturex?'VentureX 26 login':<><span className="login-event-name">CodeRed ’26</span> login</>}</h1>
         {error?<p role="alert" id="login-hint">{error}</p>:
-          <p id="login-hint">{sent?email:'We’ll email you a one-time code.'}</p>}
+          <p id="login-hint">{sent?email:venturex?'We’ll email you a one-time code.':'Use the email registered for CodeRed ’26. We’ll send a one-time code.'}</p>}
       </div>
       {sent?<label key="code">
         <span>Login code <small>6–8 digits</small></span>

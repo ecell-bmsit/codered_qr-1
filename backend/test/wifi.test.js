@@ -10,7 +10,7 @@ const {createApp}=require('../src/app');
 test('event Wi-Fi defaults, access, validation and updates',async t=>{
   let saved=null,missing=true;
   t.mock.method(db,'from',table=>{
-    if(table==='participants')return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{id:'test'}})})})};
+    if(table==='participants')return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{id:'test',email:'demo@example.com',participant_id:'CR-001'}})})})};
     if(table==='events')return {select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:{code:'PGRST205'}})})})};
     if(table==='staff_event_access')return {select:()=>({eq:()=>({eq:()=>({eq:()=>({maybeSingle:async()=>({data:{staff_id:'test'},error:null})})})})})};
     assert.equal(table,'event_wifi');

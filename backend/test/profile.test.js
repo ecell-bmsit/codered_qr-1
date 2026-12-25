@@ -15,6 +15,9 @@ test('player card saves and missing participant records',async t=>{
   t.mock.method(global,'fetch',async (url,options)=>{
     if(String(url).includes('/rest/v1/events'))return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
     assert.match(String(url),/^https:\/\/example\.supabase\.co\/rest\/v1\/participants\?/);
+    const select=new URL(url).searchParams.get('select')||'';
+    if(select==='id,event_id,email,participant_id')return Response.json({id:'demo',email:'demo@example.com',participant_id:'CR-001'});
+    if(select==='id'&&results.length===0)return Response.json({id:'demo'});
     const result=results.shift();
     if(result===null)return Response.json({code:'PGRST116',details:'The result contains 0 rows'},{status:406});
     return Response.json(result);
@@ -32,9 +35,9 @@ test('player card saves and missing participant records',async t=>{
     if(status===401)assert.match(res.headers.get('set-cookie'),/token=;/);
     return data;
   }
-  const row=[{id:'demo',name:'Demo Player'}];
+  const row=[{id:'demo',name:'Demo Player',email:'demo@example.com',participant_id:'CR-001'}];
   await save('demo',[row],400,{...form,village_theme:'other'});
-  await save('demo',[[{id:'demo',name:'Demo Player',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
+  await save('demo',[[{id:'demo',name:'Demo Player',email:'demo@example.com',participant_id:'CR-001',onboarding_completed:true}]],409,{...form,village_theme:'doom'});
   const saved=await save('demo',[row,{...form,username:'demo_player',onboarding_completed:true}],200);
   assert.equal(saved.participant.onboarding_completed,true);
   assert.equal(saved.participant.username,'demo_player');
@@ -50,7 +53,7 @@ test('OTP login keeps participant sessions off the shared database client',async
   await new Promise(resolve=>server.once('listening',resolve));
   t.after(()=>new Promise(resolve=>server.close(resolve)));
   const base='http://127.0.0.1:'+server.address().port;
-  const participant={id:'demo-login',name:'Login Player',email:'login@example.com',onboarding_completed:false};
+  const participant={id:'demo-login',name:'Login Player',email:'login@example.com',participant_id:'CR-001',onboarding_completed:false};
   const authHeaders=[];
   t.mock.method(global,'fetch',async (url,options)=>{
     const path=new URL(url).pathname;
@@ -60,6 +63,8 @@ test('OTP login keeps participant sessions off the shared database client',async
     });
     if(path==='/rest/v1/events')return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
     assert.equal(path,'/rest/v1/participants');
+    const select=new URL(url).searchParams.get('select')||'';
+    if(select==='id,event_id,email,participant_id')return Response.json({...participant});
     const headers=new Headers(options.headers);
     authHeaders.push(headers.get('authorization'));
     if(options.method==='PATCH'){

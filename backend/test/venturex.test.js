@@ -11,7 +11,7 @@ function stub(rows){
   const original=db.from;
   db.from=table=>{
     const filters=[];
-    const q={select:()=>q,eq:(key,value)=>{filters.push([key,value]);return q;},maybeSingle:async()=>({data:(rows[table]||[]).find(row=>filters.every(([key,value])=>row[key]===value))||null,error:null})};
+    const q={select:()=>q,eq:(key,value)=>{filters.push([key,value]);return q;},ilike:(key,value)=>{filters.push([key,value]);return q;},maybeSingle:async()=>({data:(rows[table]||[]).find(row=>filters.every(([key,value])=>row[key]===value))||null,error:null})};
     return q;
   };
   return()=>{db.from=original;};
@@ -40,6 +40,14 @@ test('VentureX OTP stays closed while event is preparing',async()=>{
     assert.deepEqual(await status.json(),{eventKey:'venturex26',status:'preparing',registrationOpen:false});
     const response=await fetch(`${base}/api/venturex/auth/otp/generate`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'player@example.com'})});
     assert.equal(response.status,423);
+  });}finally{restore();}
+});
+test('VentureX OTP does not create a participant when registration is open',async()=>{
+  const restore=stub({events:[{id:'vx',event_key:'venturex26',status:'open'}],participants:[]});
+  try{await request(async base=>{
+    const response=await fetch(`${base}/api/venturex/auth/otp/generate`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:'player@example.com'})});
+    assert.equal(response.status,403);
+    assert.deepEqual(await response.json(),{message:'This email is not registered for VentureX 26'});
   });}finally{restore();}
 });
 test('VentureX participant session cannot use CodeRed participant APIs',async()=>{

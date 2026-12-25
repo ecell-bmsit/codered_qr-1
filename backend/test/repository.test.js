@@ -21,7 +21,7 @@ test('repository status loads when participants.github_link is missing',async()=
       if(table==='event_settings')return{data:{submissions_open:false},error:null};
       if(table==='participants'&&query.columns.includes('github_link'))return{data:null,error:{code:'42703',message:'column participants.github_link does not exist'}};
       if(table==='participants'&&query.columns.includes('github_profile'))return{data:{id:participantId,name:'Ada',team_id:null,team_role:null,github_profile:'https://github.com/ada/project'},error:null};
-      if(table==='participants')return{data:{id:participantId,event_id:null},error:null};
+      if(table==='participants')return{data:{id:participantId,event_id:null,email:'ada@example.com',participant_id:'CR-001'},error:null};
       return{data:null,error:null};
     }};
     return query;

@@ -10,7 +10,16 @@ otpEmail.hasSmtp=()=>false;
 const {createApp}=require('../src/app');
 
 function stubDb({participant=null}={}){
-  db.from=()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:participant,error:null}),single:async()=>({data:null,error:{message:'x'}})})})});
+  db.from=table=>{
+    const query={
+      select:()=>query,
+      eq:()=>query,
+      ilike:()=>query,
+      maybeSingle:async()=>({data:table==='events'?{id:'cr',event_key:'codered26',status:'open'}:table==='participants'?participant:null,error:null}),
+      single:async()=>({data:null,error:{message:'x'}})
+    };
+    return query;
+  };
   db.createOtpAuth=()=>({signInWithOtp:async()=>({error:null}),verifyOtp:async()=>({error:{message:'bad'}})});
 }
 async function withServer(fn){
@@ -38,15 +47,20 @@ test('OTP verify: failures are limited per email+IP',async()=>{
   });
 });
 
-test('OTP generate accepts any valid email',async()=>{
-  limit.reset();stubDb();
+test('OTP generate accepts a registered roster email and rejects others',async()=>{
+  limit.reset();
+  stubDb();
   await withServer(async base=>{
     const unknown=await post(base,'/api/auth/otp/generate',{email:'nobody@x.in'});
-    const known=await post(base,'/api/auth/otp/generate',{email:'someone@x.in'});
     const invalid=await post(base,'/api/auth/otp/generate',{email:'not-an-email'});
-    assert.equal(unknown.status,200);assert.equal(known.status,200);
-    assert.deepEqual(await unknown.json(),await known.json());
+    assert.equal(unknown.status,403);
     assert.equal(invalid.status,400);
+  });
+  stubDb({participant:{id:'known',email:'someone@x.in',participant_id:'CR-001',event_id:'cr'}});
+  await withServer(async base=>{
+    const known=await post(base,'/api/auth/otp/generate',{email:'someone@x.in'});
+    assert.equal(known.status,200);
+    assert.deepEqual(await known.json(),{message:'A login code has been sent'});
   });
 });
 
