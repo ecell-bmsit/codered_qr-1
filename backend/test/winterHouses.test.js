@@ -9,26 +9,32 @@ process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-only';
 process.env.JWT_SECRET = 'winter-test-only';
 
 const { createApp } = require('../src/app');
-const { WINTER_TASKS, HOUSE_COUNT, TASKS_PER_HOUSE } = require('../src/winterTasks');
+const { WINTER_TASKS, HOUSE_COUNT, CHALLENGE_HOUSES, tasksForHouse } = require('../src/winterTasks');
 
-test('20 non-project challenges map 5 per house in round-robin order and match SQL migration', () => {
+test('20 un-Googleable challenges map across 3 houses (7/7/6) and match SQL migration', () => {
+  assert.equal(HOUSE_COUNT, 3);
+  assert.deepEqual(CHALLENGE_HOUSES, [1, 2, 3]);
   assert.equal(WINTER_TASKS.length, 20);
   assert.equal(new Set(WINTER_TASKS.map(t => t.id)).size, 20);
   assert.equal(new Set(WINTER_TASKS.map(t => t.order)).size, 20);
+  assert.equal(tasksForHouse(4).length, 0);
+
+  const expectedChains = {
+    1: [1, 4, 7, 10, 13, 16, 19],
+    2: [2, 5, 8, 11, 14, 17, 20],
+    3: [3, 6, 9, 12, 15, 18],
+  };
+
+  for (const house of CHALLENGE_HOUSES) {
+    const chain = tasksForHouse(house);
+    assert.deepEqual(chain.map(t => t.order), expectedChains[house]);
+    assert.deepEqual(chain.map(t => t.slot), chain.map((_, i) => i + 1));
+  }
 
   const uuidPattern = /^c0260000-0000-4000-8000-\d{12}$/;
   const validCategories = new Set(['general', 'fun', 'technical', 'social']);
-  const bannedProjectTerms = /\b(your project|their project|commit link|hackathon project|team's demo|another team’s demo|another team's demo|fix a bug|repository)\b/i;
-
-  for (let house = 1; house <= HOUSE_COUNT; house++) {
-    const chain = WINTER_TASKS.filter(t => t.house === house);
-    assert.equal(chain.length, TASKS_PER_HOUSE);
-    assert.deepEqual(
-      chain.map(t => t.order),
-      [house, house + 4, house + 8, house + 12, house + 16]
-    );
-    assert.deepEqual(chain.map(t => t.slot), [1, 2, 3, 4, 5]);
-  }
+  const validProofTypes = new Set(['text', 'link']);
+  const bannedTerms = /\b(silent echo|three light switches|pangram|111221|haiku|six-word|ridiculous holiday|broadcast script|rhyming riddle|paper airplane|paper tower)\b/i;
 
   const sql = fs.readFileSync(
     path.join(__dirname, '../../migrations/026_winter_20_challenges.sql'),
@@ -39,15 +45,15 @@ test('20 non-project challenges map 5 per house in round-robin order and match S
   for (const task of WINTER_TASKS) {
     assert.match(task.id, uuidPattern);
     assert.ok(validCategories.has(task.category), `Invalid category: ${task.category}`);
-    assert.equal(task.proof_type, 'text');
+    assert.ok(validProofTypes.has(task.proof_type), `Invalid proof_type: ${task.proof_type}`);
     assert.equal(task.requires_proof, true);
-    assert.doesNotMatch(`${task.title} ${task.description}`, bannedProjectTerms);
-    const expectedTuple = `('${task.id}'::uuid, '${esc(task.title)}', '${esc(task.description)}', ${task.points}, '${task.category}')`;
+    assert.doesNotMatch(`${task.title} ${task.description}`, bannedTerms);
+    const expectedTuple = `('${task.id}'::uuid, '${esc(task.title)}', '${esc(task.description)}', ${task.points}, '${task.category}', '${task.proof_type}')`;
     assert.ok(sql.includes(expectedTuple), `SQL migration out of sync for task ${task.order}`);
   }
 });
 
-test('houses unlock sequentially per participant, hide locked prompts, and stay isolated', async t => {
+test('houses 1-3 unlock sequentially per participant, hide locked prompts, and stay isolated', async t => {
   const request = global.fetch;
   const server = createApp().listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
@@ -67,7 +73,6 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
   };
 
   const ids = WINTER_TASKS.map(task => task.id);
-  // Seed only the first three rows in reverse order to verify fallback + stable house ordering.
   const tasks = WINTER_TASKS.slice(0, 3).reverse().map(task => ({
     id: task.id,
     title: task.title,
@@ -110,12 +115,13 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
     return Response.json(tasks);
   });
 
-  // Initial state: only tasks 1-4 unlocked; 5-20 locked and descriptions hidden from participants.
+  // Initial state: only tasks 1-3 unlocked across Houses 1-3; 4-20 locked and hidden.
   const initial = await (await request(url, { headers: p1 })).json();
   assert.equal(initial.tasks.length, 20);
   assert.deepEqual(initial.tasks.map(task => task.order), WINTER_TASKS.map(task => task.order));
-  assert.deepEqual(initial.tasks.filter(task => !task.locked).map(task => task.order), [1, 2, 3, 4]);
-  assert.deepEqual(initial.tasks.filter(task => task.active).map(task => task.order), [1, 2, 3, 4]);
+  assert.deepEqual(initial.tasks.filter(task => !task.locked).map(task => task.order), [1, 2, 3]);
+  assert.deepEqual(initial.tasks.filter(task => task.active).map(task => task.order), [1, 2, 3]);
+  assert.ok(initial.tasks.every(task => task.house !== 4));
   for (const lockedTask of initial.tasks.filter(task => task.locked)) {
     assert.equal(lockedTask.description, '');
     assert.equal(lockedTask.title, `Locked challenge #${lockedTask.order}`);
@@ -123,11 +129,11 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
 
   // Staff can inspect all 20 task titles and descriptions.
   const staffView = await (await request(url, { headers: staff })).json();
-  assert.equal(staffView.tasks[4].title, WINTER_TASKS[4].title);
-  assert.equal(staffView.tasks[4].description, WINTER_TASKS[4].description);
+  assert.equal(staffView.tasks[3].title, WINTER_TASKS[3].title);
+  assert.equal(staffView.tasks[3].description, WINTER_TASKS[3].description);
 
-  // Submitting locked tasks before prerequisites fails with 423 and does not write rows.
-  for (const lockedOrder of [5, 9, 13, 17, 6, 8]) {
+  // Submitting locked tasks before prerequisites fails with 423.
+  for (const lockedOrder of [4, 7, 10, 13, 16, 19, 5, 6]) {
     const target = WINTER_TASKS[lockedOrder - 1];
     const blocked = await request(url + '/submit', {
       headers: p1,
@@ -142,14 +148,14 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
   assert.equal((await request(url + '/submit', { headers: p1, method: 'POST', body: JSON.stringify({ taskId: 'not-a-task', proof: 'hi' }) })).status, 400);
   assert.equal((await request(url + '/submit', { headers: p1, method: 'POST', body: JSON.stringify({ taskId: ids[0], proof: '   ' }) })).status, 400);
 
-  // Submit Task 1 (House 1, slot 1) -> unlocks Task 5 (House 1, slot 2).
+  // Submit Task 1 (House 1, slot 1) -> unlocks Task 4 (House 1, slot 2).
   const submit1 = await request(url + '/submit', {
     headers: p1,
     method: 'POST',
-    body: JSON.stringify({ taskId: ids[0], proof: 'Met P002 from Pune who loves chess' }),
+    body: JSON.stringify({ taskId: ids[0], proof: 'https://drive.google.com/file/d/demo CR-002' }),
   });
   assert.equal(submit1.status, 201);
-  assert.equal((await submit1.json()).unlockedTaskId, ids[4]);
+  assert.equal((await submit1.json()).unlockedTaskId, ids[3]);
 
   // Duplicate submission for Task 1 is rejected with 409.
   assert.equal((await request(url + '/submit', {
@@ -158,44 +164,44 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
     body: JSON.stringify({ taskId: ids[0], proof: 'Second try' }),
   })).status, 409);
 
-  // After Task 1, House 1 active task is Task 5 with prompt revealed; 9, 13, 17 remain locked.
+  // After Task 1, House 1 active task is Task 4; Houses 2 and 3 remain on Tasks 2 and 3.
   const afterTask1 = await (await request(url, { headers: p1 })).json();
   const h1After1 = afterTask1.tasks.filter(task => task.house === 1);
   assert.deepEqual(h1After1.map(task => [task.order, task.locked, task.active]), [
     [1, false, false],
-    [5, false, true],
-    [9, true, false],
+    [4, false, true],
+    [7, true, false],
+    [10, true, false],
     [13, true, false],
-    [17, true, false],
+    [16, true, false],
+    [19, true, false],
   ]);
-  assert.equal(h1After1[1].title, WINTER_TASKS[4].title);
-  assert.equal(h1After1[1].description, WINTER_TASKS[4].description);
+  assert.equal(h1After1[1].title, WINTER_TASKS[3].title);
+  assert.equal(h1After1[1].description, WINTER_TASKS[3].description);
   assert.equal(h1After1[2].description, '');
+  assert.deepEqual(afterTask1.tasks.filter(task => task.active).map(task => task.order), [2, 3, 4]);
 
-  // Other houses still show tasks 2, 3, 4 as active.
-  assert.deepEqual(afterTask1.tasks.filter(task => task.active).map(task => task.order), [2, 3, 4, 5]);
-
-  // Another participant (demo-2) is unaffected and still has only tasks 1-4 unlocked.
+  // Another participant (demo-2) is unaffected and still has only tasks 1-3 unlocked.
   const p2View = await (await request(url, { headers: p2 })).json();
-  assert.deepEqual(p2View.tasks.filter(task => !task.locked).map(task => task.order), [1, 2, 3, 4]);
+  assert.deepEqual(p2View.tasks.filter(task => !task.locked).map(task => task.order), [1, 2, 3]);
 
-  // Rejecting Task 5 must NOT soft-lock Task 9; submitting Task 5 unlocks Task 9.
-  const submit5 = await request(url + '/submit', {
+  // Rejecting Task 4 must NOT soft-lock Task 7.
+  const submit4 = await request(url + '/submit', {
     headers: p1,
     method: 'POST',
-    body: JSON.stringify({ taskId: ids[4], proof: 'Birthday twin P010' }),
+    body: JSON.stringify({ taskId: ids[3], proof: 'Winter, Doom, Dune; FOR GOODIES ONLY' }),
   });
-  assert.equal(submit5.status, 201);
-  assert.equal((await submit5.json()).unlockedTaskId, ids[8]);
-  submissions.find(s => s.task_id === ids[4]).status = 'rejected';
+  assert.equal(submit4.status, 201);
+  assert.equal((await submit4.json()).unlockedTaskId, ids[6]);
+  submissions.find(s => s.task_id === ids[3]).status = 'rejected';
 
-  const afterReject5 = await (await request(url, { headers: p1 })).json();
-  const task9 = afterReject5.tasks.find(task => task.order === 9);
-  assert.equal(task9.locked, false);
-  assert.equal(task9.active, true);
+  const afterReject4 = await (await request(url, { headers: p1 })).json();
+  const task7 = afterReject4.tasks.find(task => task.order === 7);
+  assert.equal(task7.locked, false);
+  assert.equal(task7.active, true);
 
-  // Finish remaining tasks in House 1 (9, 13, 17).
-  for (const [idx, expectedNext] of [[8, ids[12]], [12, ids[16]], [16, null]]) {
+  // Finish remaining tasks in House 1 (7, 10, 13, 16, 19).
+  for (const [idx, expectedNext] of [[6, ids[9]], [9, ids[12]], [12, ids[15]], [15, ids[18]], [18, null]]) {
     const r = await request(url + '/submit', {
       headers: p1,
       method: 'POST',
@@ -205,9 +211,9 @@ test('houses unlock sequentially per participant, hide locked prompts, and stay 
     assert.equal((await r.json()).unlockedTaskId, expectedNext);
   }
 
-  // Finish Houses 2, 3, and 4 sequentially as well (15 remaining tasks).
-  for (const house of [2, 3, 4]) {
-    const chain = WINTER_TASKS.filter(task => task.house === house);
+  // Finish Houses 2 (7 tasks) and 3 (6 tasks) sequentially.
+  for (const house of [2, 3]) {
+    const chain = tasksForHouse(house);
     for (let i = 0; i < chain.length; i++) {
       const r = await request(url + '/submit', {
         headers: p1,

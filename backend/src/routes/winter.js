@@ -4,9 +4,9 @@ const {requireAuth}=require('../auth');
 const {rankPlayers}=require('../winterRanking');
 const {attachCoderedEvent,coderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');
 const {
-  TASKS_PER_HOUSE,
   TASK_IDS,
   TASKS_BY_ID,
+  tasksForHouse,
   firstMissingPrerequisite,
   nextInHouse,
   toTaskRow,
@@ -107,7 +107,7 @@ router.post('/submit',async(req,res,next)=>{try{if(req.user.role!=='participant'
  if(seed.error)throw seed.error;
  const result=await writeWithEvent(req.event,fields=>db.from('winter_submissions').insert({user_id:req.user.userId,task_id:task.id,proof_text:proof,...fields}));if(result.error)return res.status(409).json({message:result.error.code==='23505'?'You already submitted this challenge.':'Submissions are closed or could not be saved.'});
  const nextTask=nextInHouse(task.id);
- res.status(201).json({message:nextTask?`Proof sent to the volunteers. Task ${nextTask.order} is now unlocked!`:`Proof sent to the volunteers. All ${TASKS_PER_HOUSE} challenges in House ${task.house} are submitted!`,unlockedTaskId:nextTask?.id||null});}catch(e){next(e);}});
+ res.status(201).json({message:nextTask?`Proof sent to the volunteers. Task ${nextTask.order} is now unlocked!`:`Proof sent to the volunteers. All ${tasksForHouse(task.house).length} challenges in House ${task.house} are submitted!`,unlockedTaskId:nextTask?.id||null});}catch(e){next(e);}});
 router.get('/review',staff,async(req,res,next)=>{try{const current=await db.from('winter_event').select('*').eq('id',1).single();if(current.error)throw current.error;await lockEndedEvent(current.data);const r=await runEventQuery(req.event,scope=>withEvent(db.from('winter_submissions').select('id,proof_text,created_at,participants(name,participant_id),tasks(title,points)').eq('status','pending'),scope).order('created_at'));if(r.error)throw r.error;res.json({submissions:r.data});}catch(e){next(e);}});
 router.post('/action',staff,async(req,res,next)=>{try{const {action,submission,note}=req.body;if(!['start','reset','set','notice','clear-notice','approved','rejected'].includes(action))return res.status(400).json({message:'Invalid action'});if(['start','reset','set','notice','clear-notice'].includes(action)&&req.user.role!=='admin')return res.status(403).json({message:'Administrator access required'});if(action==='rejected'&&!String(note||'').trim())return res.status(400).json({message:'Add a reason for rejection.'});
  if(action==='clear-notice'){

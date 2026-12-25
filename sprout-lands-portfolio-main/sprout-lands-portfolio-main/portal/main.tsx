@@ -11,7 +11,7 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const controls = createRoot(document.getElementById('controls')!);
 const scene = new GameScene(house => {
   if (window.parent === window) {
-    location.assign('/winter-challenges?house=' + house);
+    location.assign(house === '4' ? '/games' : '/winter-challenges?house=' + house);
     return;
   }
   window.parent.postMessage({ type: 'winter-house', house }, location.origin);

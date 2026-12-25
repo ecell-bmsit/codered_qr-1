@@ -6,11 +6,11 @@ const {WINTER_TASKS,toTaskRow}=require('../src/winterTasks');
 const {coderedEvent,eventFields}=require('../src/event');
 const MARK='SEED WINTER';
 const names=['Aarav Menon','Diya Shetty','Kabir Rao','Meera Iyer','Rohan Kulkarni','Ananya Hegde','Vikram Nair','Sneha Patil','Arjun Bhat','Ishita Gowda','Nikhil Joshi','Tanvi Desai','Karthik Reddy','Pooja Kamath','Siddharth Pai'];
-// Task numbers (1-20) completed by each player; respects per-house unlock order.
+// Task numbers (1-20) completed by each player; respects 3-house round-robin unlock order.
 const cleared=[
-  [1,5,9,13,17,2,6,10,3,7,4,8],[1,5,9,2,6,3,7,4],[1,5,9,2,6,3,4],[1,5,2,6,3,4],[1,5,2,3,4],
-  [1,5,2,3],[1,2,6,3],[1,5,2],[2,6,3],[1,3,4],
-  [1,5],[2,6],[3],[4],[1],
+  [1,4,7,10,13,16,19,2,5,8,3,6],[1,4,7,2,5,8,3,6],[1,4,7,2,5,3,6],[1,4,2,5,3,6],[1,4,2,5,3],
+  [1,4,2,3],[1,2,5,3],[1,4,2],[2,5,3],[1,3,6],
+  [1,4],[2,5],[3],[1],[2],
 ];
 const people=names.map((name,i)=>{
   const n=String(i+1).padStart(2,'0');

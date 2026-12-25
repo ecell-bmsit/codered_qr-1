@@ -17,7 +17,7 @@ const portal = import.meta.env.MODE === 'portal';
 const destinations = {
   projeler: { house: 1, label: 'SOCIAL', signY: 40 },
   sosyal: { house: 2, label: 'CREATIVE', signY: 57 },
-  galeri: { house: 3, label: 'RIDDLES', signY: 36 },
+  galeri: { house: 3, label: 'ACTION', signY: 36 },
 };
 const buildings = WORLD.buildings.map(b => {
   const destination = destinations[b.key];
@@ -215,7 +215,7 @@ export class GameScene extends Phaser.Scene {
       if(alternate&&(o.f==='bridge_h'||o.f.startsWith('lily')||o.f.includes('rock_water')))continue;
       if (portal && o.f === 'chicken_house') {
         const y = o.y - this.textures.getFrame('village', o.f).height * S;
-        this.taskSign(o.x, y - (alternate ? 22 : 12), '4 EXPLORE', o.y + (alternate ? 1 : 0));
+        this.taskSign(o.x, y - (alternate ? 22 : 12), '4 GAMES', o.y + (alternate ? 1 : 0));
         this.addDoor('4', o.x, o.y, y - 40);
         if(alternate){
           fortress(this,o.x,o.y,this.textures.getFrame('village',o.f).width*S,o.y-y,4);

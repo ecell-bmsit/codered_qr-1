@@ -1,5 +1,5 @@
--- Run in the Supabase SQL editor to replace the 4 starter Winter Village challenges
--- with 20 non-project challenges (4 houses, 5 sequential tasks per house).
+-- Run in the Supabase SQL editor to upsert the 20 un-Googleable Winter Village challenges
+-- (Houses 1–3 hold 7, 7, and 6 sequential tasks; House 4 opens Gaming Corner /games).
 -- Safe to run before or after migration 019 (event isolation).
 BEGIN;
 
@@ -29,35 +29,35 @@ BEGIN
 
   FOR seed IN
     SELECT * FROM (VALUES
-      -- House 1 (Social): Tasks 1, 5, 9, 13, 17
-      -- House 2 (Creative): Tasks 2, 6, 10, 14, 18
-      -- House 3 (Riddles): Tasks 3, 7, 11, 15, 19
-      -- House 4 (Explore): Tasks 4, 8, 12, 16, 20
-      ('c0260000-0000-4000-8000-000000000001'::uuid, 'Meet a new neighbour', 'Start a conversation with a participant from another team. Share their participant ID, their hometown or favourite snack, and one hobby they enjoy.', 50, 'social'),
-      ('c0260000-0000-4000-8000-000000000002'::uuid, 'Event haiku', 'Write an original 3-line haiku (5-7-5 syllables) about late-night snacks, sleepy eyes, or midnight campus vibes. Submit your poem.', 50, 'fun'),
-      ('c0260000-0000-4000-8000-000000000003'::uuid, 'The silent echo', 'Solve this riddle: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?" Submit your answer and one sentence explaining why.', 50, 'general'),
-      ('c0260000-0000-4000-8000-000000000004'::uuid, 'Village landmark check', 'Explore the village and list all three village worlds reachable through the stone portal, plus the final all-caps line written on the welcome town sign near spawn.', 50, 'general'),
-      ('c0260000-0000-4000-8000-000000000005'::uuid, 'Birthday twin hunt', 'Find another participant who shares your birth month (or the closest date you can find). Share both birth dates, their participant ID, and one fun fact about them.', 60, 'social'),
-      ('c0260000-0000-4000-8000-000000000006'::uuid, 'Snack food critic', 'Review the last drink or snack you had today like a five-star restaurant critic. Give it a rating out of 10 and write a 3-to-5 sentence tasting review.', 60, 'fun'),
-      ('c0260000-0000-4000-8000-000000000007'::uuid, 'Three switches puzzle', 'Outside a closed room are three light switches, all off; inside is one standard incandescent bulb. You may flip switches freely, then open the door once. Explain how you know which switch controls the bulb.', 60, 'general'),
-      ('c0260000-0000-4000-8000-000000000008'::uuid, 'Alphabet scavenger hunt', 'Without leaving your hall area, spot five real-world objects starting with C, O, D, E, and R. List each letter, the object you saw, and where it is located.', 60, 'fun'),
-      ('c0260000-0000-4000-8000-000000000009'::uuid, 'Campus language exchange', 'Ask someone who speaks a different language or dialect than you to teach you a friendly greeting. Share their participant ID, the phrase, how to pronounce it, and what it means.', 75, 'social'),
-      ('c0260000-0000-4000-8000-000000000010'::uuid, 'Six-word sci-fi story', 'Write a complete story set in the year 2126 in exactly six words, then add one sentence explaining the twist behind it.', 75, 'fun'),
-      ('c0260000-0000-4000-8000-000000000011'::uuid, 'Pangram challenge', 'Write an original, grammatically sensible sentence that uses every letter of the English alphabet (A to Z) at least once—without reusing classic textbook examples like the brown fox.', 75, 'general'),
-      ('c0260000-0000-4000-8000-000000000012'::uuid, 'Venue step count', 'Walk from the main hall entrance to the water or snack station and back. Share your step count each way, the difference between them, and one interesting sign or poster you passed.', 75, 'fun'),
-      ('c0260000-0000-4000-8000-000000000013'::uuid, 'Three-team high-five chain', 'Meet three participants from three different teams outside your own. Share all three participant IDs and one movie, book, or song all four of you agree on.', 90, 'social'),
-      ('c0260000-0000-4000-8000-000000000014'::uuid, 'Invent a ridiculous holiday', 'Create a brand-new annual holiday for students. Share its name, calendar date, one bizarre tradition, and the official holiday food.', 90, 'fun'),
-      ('c0260000-0000-4000-8000-000000000015'::uuid, 'Missing number sequence', 'Find the next two numbers in this sequence and state the exact rule: 1, 11, 21, 1211, 111221, ?, ? (Hint: read each term out loud.)', 90, 'general'),
-      ('c0260000-0000-4000-8000-000000000016'::uuid, 'Hidden geometry', 'Find three different real-world patterns or repeating shapes in the venue architecture (tiles, window grids, railings, or stairs). Describe each location and count the repeating units you see.', 90, 'general'),
-      ('c0260000-0000-4000-8000-000000000017'::uuid, 'Hall of appreciation', 'Thank a volunteer, organizer, or venue staff member for something specific they did today. Share their name or role, what you appreciated, and one piece of advice they offered future participants.', 110, 'social'),
-      ('c0260000-0000-4000-8000-000000000018'::uuid, 'Midnight broadcast script', 'Write a 60-to-120-word late-night radio announcer script hyping up tired participants without mentioning coding, laptops, or sleep. Include a catchy station sign-off.', 110, 'fun'),
-      ('c0260000-0000-4000-8000-000000000019'::uuid, 'Create a village riddle', 'Write an original 4-line rhyming riddle whose answer is an everyday object you can carry in a backpack. Submit the riddle first, then write "Answer:" on the final line.', 110, 'general'),
-      ('c0260000-0000-4000-8000-000000000020'::uuid, 'Time capsule postcard', 'Write a short postcard (4-to-6 sentences) to next year''s participants describing the atmosphere, sounds, and your favourite non-work moment at the venue today. Sign it with the current time and your hall.', 110, 'fun')
-    ) AS t(id, title, description, points, category)
+      -- House 1 (Social, 7 tasks): 1, 4, 7, 10, 13, 16, 19
+      -- House 2 (Creative, 7 tasks): 2, 5, 8, 11, 14, 17, 20
+      -- House 3 (Action, 6 tasks): 3, 6, 9, 12, 15, 18
+      -- House 4: Gaming Corner (/games)
+      ('c0260000-0000-4000-8000-000000000001'::uuid, 'Fellow participant selfie', 'Take 1–2 selfies with a participant from another team (both faces clearly visible). Upload the photo(s) to Google Drive with link sharing on and submit the link along with their participant ID and one fun fact about them.', 50, 'social', 'link'),
+      ('c0260000-0000-4000-8000-000000000002'::uuid, 'Desk mascot portrait', 'Pick any object on your table (water bottle, headphones, mug, or keychain), pose it next to your event badge, and give it a dramatic superhero nickname. Upload a photo to Google Drive (anyone with the link) and submit the link plus the nickname.', 50, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000003'::uuid, 'Peace-sign desk check', 'Take a quick photo of your table or workspace right now with you making a peace sign and your badge or participant ID visible. Upload it to Google Drive (anyone with the link) and submit the link.', 50, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000004'::uuid, 'Village landmark check', 'Explore the village and list all three village worlds reachable through the stone portal, plus the final all-caps line written on the welcome town sign near spawn.', 50, 'general', 'text'),
+      ('c0260000-0000-4000-8000-000000000005'::uuid, 'Birthday twin hunt', 'Find another participant who shares your birth month (or the closest date you can find). Share both birth dates, their participant ID, and one fun fact about them.', 60, 'social', 'text'),
+      ('c0260000-0000-4000-8000-000000000006'::uuid, 'Hand-drawn village mascot', 'Sketch an original CodeRed village mascot on paper (no digital or AI art) with your participant ID written beside the drawing. Upload a clear photo to Google Drive (view access on) and submit the link.', 60, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000007'::uuid, 'Secret handshake clip', 'Film a 5–15 second video inventing a creative secret handshake with another participant (from your team or another). Upload it to Google Drive or unlisted YouTube and submit the link along with their participant ID.', 60, 'social', 'link'),
+      ('c0260000-0000-4000-8000-000000000008'::uuid, 'C-O-D-E-R photo hunt', 'Spot five real-world objects in your hall starting with C, O, D, E, and R. Upload a photo showing at least three of them to Google Drive (anyone with the link) and submit the link plus all five object names and locations.', 60, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000009'::uuid, 'Campus language exchange', 'Ask someone who speaks a different language or dialect than you to teach you a friendly greeting. Share their participant ID, the phrase, how to pronounce it, and what it means.', 75, 'social', 'text'),
+      ('c0260000-0000-4000-8000-000000000010'::uuid, 'Table snack commercial', 'Record a fun 15–30 second mini-ad on your phone reviewing any snack or drink at your table like a TV host. Upload it to Google Drive or unlisted YouTube and submit the link.', 75, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000011'::uuid, 'Build update video', 'Record a 30–60 second video on camera sharing what you are building, why you picked it, and what you are tackling next. Upload it to unlisted YouTube or Google Drive (link sharing on) and submit the link.', 75, 'technical', 'link'),
+      ('c0260000-0000-4000-8000-000000000012'::uuid, 'Venue step count', 'Walk from the main hall entrance to the water or snack station and back. Share your step count each way, the difference between them, and one interesting sign or poster you passed.', 75, 'fun', 'text'),
+      ('c0260000-0000-4000-8000-000000000013'::uuid, 'Three-team high-five selfie', 'Gather three participants from three different teams outside your own and snap a group selfie or high-five photo. Upload it to Google Drive (anyone with the link) and submit the link plus all three participant IDs.', 90, 'social', 'link'),
+      ('c0260000-0000-4000-8000-000000000014'::uuid, 'Ask-a-stranger mini clip', 'Record a 15–30 second video asking another participant a fun non-tech question (like their weirdest midnight food combo or dream superpower) and capturing their answer. Upload to Google Drive or unlisted YouTube (link sharing on) and submit the link plus their participant ID.', 90, 'social', 'link'),
+      ('c0260000-0000-4000-8000-000000000015'::uuid, 'Group cheer selfie', 'Take 1–2 selfies or a 10-second video with at least two fellow participants cheering together and holding up your event badges. Upload to Google Drive or unlisted YouTube and submit the link plus their participant IDs.', 90, 'social', 'link'),
+      ('c0260000-0000-4000-8000-000000000016'::uuid, 'Hidden geometry snapshot', 'Find a repeating geometric pattern in the venue architecture (tiles, window grids, railings, or stairs). Take a photo with your hand in the frame, upload it to Google Drive, and submit the link plus the location and unit count.', 90, 'general', 'link'),
+      ('c0260000-0000-4000-8000-000000000017'::uuid, 'Hall of appreciation', 'Thank a volunteer, organizer, or venue staff member for something specific they did today. Share their name or role, what you appreciated, and one piece of advice they offered future participants.', 110, 'social', 'text'),
+      ('c0260000-0000-4000-8000-000000000018'::uuid, 'Midnight hype video', 'Record a 20–40 second video delivering a late-night pep talk or radio-style shoutout for everyone in your hall (say "CodeRed" and your hall name on camera). Upload to Google Drive or unlisted YouTube and submit the link.', 110, 'fun', 'link'),
+      ('c0260000-0000-4000-8000-000000000019'::uuid, '60-second demo teaser', 'Record a 45–60 second video giving a sneak peek of one thing you are proud of from today (your build, sketch, or prototype). Upload it to unlisted YouTube or Google Drive (view access on) and submit the link.', 110, 'technical', 'link'),
+      ('c0260000-0000-4000-8000-000000000020'::uuid, 'Video time capsule', 'Record a 20–40 second video message to next year''s participants describing the vibe, sounds, and your favourite moment at the venue today. Upload it to unlisted YouTube or Google Drive (link sharing on) and submit the link plus your hall.', 110, 'fun', 'link')
+    ) AS t(id, title, description, points, category, proof_type)
   LOOP
     IF has_event_id AND has_is_active THEN
       INSERT INTO public.tasks (id, title, description, points, category, proof_type, requires_proof, is_active, event_id)
-      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, 'text', true, false, v_event_id)
+      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, seed.proof_type, true, false, v_event_id)
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
         description = EXCLUDED.description,
@@ -69,7 +69,7 @@ BEGIN
         event_id = EXCLUDED.event_id;
     ELSIF has_event_id THEN
       INSERT INTO public.tasks (id, title, description, points, category, proof_type, requires_proof, event_id)
-      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, 'text', true, v_event_id)
+      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, seed.proof_type, true, v_event_id)
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
         description = EXCLUDED.description,
@@ -80,7 +80,7 @@ BEGIN
         event_id = EXCLUDED.event_id;
     ELSIF has_is_active THEN
       INSERT INTO public.tasks (id, title, description, points, category, proof_type, requires_proof, is_active)
-      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, 'text', true, false)
+      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, seed.proof_type, true, false)
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
         description = EXCLUDED.description,
@@ -91,7 +91,7 @@ BEGIN
         is_active = EXCLUDED.is_active;
     ELSE
       INSERT INTO public.tasks (id, title, description, points, category, proof_type, requires_proof)
-      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, 'text', true)
+      VALUES (seed.id, seed.title, seed.description, seed.points, seed.category, seed.proof_type, true)
       ON CONFLICT (id) DO UPDATE SET
         title = EXCLUDED.title,
         description = EXCLUDED.description,

@@ -1,4 +1,4 @@
-export const HOUSE_NUMBERS = [1, 2, 3, 4];
+export const HOUSE_NUMBERS = [1, 2, 3];
 
 export function groupByHouse(tasks = []) {
   const map = new Map(HOUSE_NUMBERS.map(house => [house, []]));

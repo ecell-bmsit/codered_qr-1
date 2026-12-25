@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {Link,useSearchParams} from 'react-router-dom';
+import {Link,Navigate,useSearchParams} from 'react-router-dom';
 import {api} from '../api';
 import {ProgramTabs} from '../Program';
 import {
@@ -58,7 +58,9 @@ export function WinterChallenges(){
     :'Winter challenges';
   const subtitle=houseParam&&currentHouse
     ?`${currentHouse.submitted} of ${currentHouse.total} submitted · Completing one unlocks the next.`
-    :`${totalSubmitted} of ${tasks.length||20} submitted across 4 houses (5 tasks each).`;
+    :`${totalSubmitted} of ${tasks.length||20} submitted across 3 houses.`;
+
+  if(houseParam==='4')return <Navigate to="/games" replace/>;
 
   return <main className="winter-challenges program-fit">
     <header>
@@ -68,6 +70,7 @@ export function WinterChallenges(){
       </div>
       <nav className="winter-links">
         {houseParam&&<Link to="/winter-challenges">All houses</Link>}
+        <Link to="/games">Games</Link>
         <Link to="/game">Village</Link>
         <Link to="/leaderboard">Standings</Link>
       </nav>
@@ -97,7 +100,7 @@ export function WinterChallenges(){
             </p>
           </div>:<form key={task.id} onSubmit={e=>submit(e,task.id)}>
             <label className="winter-proof-field">Your proof
-              <textarea name="proof" required maxLength="2000" placeholder="Write the requested answer, participant IDs, or note for volunteer approval."/>
+              <textarea name="proof" required maxLength="2000" placeholder="Paste your Google Drive / YouTube link and any requested participant IDs or notes."/>
             </label>
             <button disabled={busy||!open}>Send for volunteer approval</button>
           </form>}
