@@ -145,6 +145,14 @@
   outline-offset: 3px;
 }
 
+.seating-shell:has(.seating-assignment) {
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+}
+.seating-assignment {
+  margin: 0;
+  padding: 0 0 8px;
+  font: 700 13px/1.3 var(--seat-body);
+}
 .seating-toolbar { gap: 12px; padding: 9px 0; }
 .seating-halls { display: flex; min-width: 0; gap: 4px; }
 .seating-halls button {
@@ -245,12 +253,11 @@
 
 .seating-plan {
   --plan-gap: clamp(4px, .9vh, 12px);
-  --guide-width: clamp(20px, 3vw, 44px);
   --side-width: clamp(17px, 2vw, 26px);
   height: 100%;
   display: grid;
   grid-template-columns: clamp(24px, 3vw, 46px) clamp(26px, 4.5vw, 54px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 8fr) auto minmax(0, 10fr);
+  grid-template-rows: minmax(0, 10fr) auto minmax(0, 8fr);
   gap: var(--plan-gap);
   padding: clamp(8px, 1.1vw, 18px);
   background-image: linear-gradient(to right, #f6f2ea10 1px, transparent 1px), linear-gradient(to bottom, #f6f2ea10 1px, transparent 1px);
@@ -301,7 +308,7 @@
   min-height: clamp(15px, 3.1vh, 34px);
   z-index: 1;
   margin-left: calc(-1 * var(--plan-gap) - 2px);
-  margin-right: calc(var(--guide-width) + var(--side-width) + 6px);
+  margin-right: calc(var(--side-width) + 6px);
   border-left: 0;
 }
 
@@ -328,7 +335,7 @@
 
 .seating-block {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr)) var(--guide-width) var(--side-width);
+  grid-template-columns: repeat(13, minmax(0, 1fr)) var(--side-width);
   grid-template-rows: minmax(0, 1fr);
   gap: 3px;
   min-width: 0;
@@ -341,7 +348,7 @@
 }
 
 .seating-block h2 {
-  grid-area: 1 / 15;
+  grid-area: 1 / 14;
   align-self: center;
   justify-self: center;
   margin: 0;
@@ -354,12 +361,11 @@
 
 .seating-chair-row {
   display: grid;
-  grid-template-rows: auto repeat(var(--chair-count), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--chair-count), minmax(0, 1fr));
   container-type: inline-size;
   gap: 2px;
   min-height: 0;
 }
-.seating-chair-guide { order: 1; }
 .seating-chair-row > * { order: var(--chair-order, 0); }
 
 .seating-chair-row > span,
@@ -369,12 +375,10 @@
 }
 .seating-chair-row > span { display: grid; place-items: center; }
 .seating-block:first-of-type .seating-chair-row > span:first-child { margin-bottom: 5px; }
-.seating-block:last-of-type .seating-chair-guide { grid-template-rows: 0 repeat(var(--chair-count), minmax(0, 1fr)); }
-.seating-block:last-of-type .seating-chair-guide > span:first-child { visibility: hidden; }
 
 .seating-bottom-rows {
   display: grid;
-  grid-area: 2 / 1 / 3 / 15;
+  grid-area: 2 / 1 / 3 / 14;
   grid-template-columns: subgrid;
   padding-top: 5px;
   text-align: center;
@@ -390,7 +394,8 @@
   padding: 1px 3px;
   border: 1px solid var(--seat-ivory);
   text-align: center;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  overflow-wrap: break-word;
   font-size: clamp(8px, min(1.1vw, 1.9vh), 17px);
   line-height: 1.1;
 }
@@ -403,8 +408,10 @@
 }
 
 .seating-team-block strong {
-  font-size: min(1em, calc(155cqw / var(--longest-word)));
-  overflow-wrap: normal;
+  max-width: 100%;
+  font-size: min(1em, calc(148cqw / var(--longest-word)));
+  overflow-wrap: break-word;
+  word-break: normal;
   text-wrap: balance;
 }
 
@@ -413,6 +420,12 @@
   border-color: var(--seat-red);
   color: var(--seat-black);
   box-shadow: inset 0 0 0 2px var(--seat-red);
+}
+.seating-team-block[data-yours='true'] {
+  background: #fff;
+  border: 3px solid #000;
+  color: var(--seat-black);
+  box-shadow: 0 0 0 3px var(--seat-red);
 }
 .seating-reserved {
   background: var(--seat-gray);
@@ -460,7 +473,7 @@
   .seating-row-number-portrait { display: inline; }
   .seating-plan {
     --plan-row-gap: 2px;
-    grid-template-columns: minmax(0, 10fr) 16px minmax(0, 8fr);
+    grid-template-columns: minmax(0, 8fr) 16px minmax(0, 10fr);
     grid-template-rows: auto auto repeat(13, minmax(0, 1fr)) auto auto;
     gap: var(--plan-row-gap) 4px;
     padding: 4px;
@@ -474,8 +487,22 @@
     border-right: 1px solid var(--seat-ivory);
     border-bottom: 2px solid var(--seat-red);
   }
-  .seating-front-aisle { grid-area: 2 / 1 / 3 / -1; min-height: 19px; writing-mode: horizontal-tb; transform: none; }
-  .seating-entry { top: 50%; left: 2px; transform: translateY(-50%); padding: 1px 3px; }
+  .seating-front-aisle {
+    grid-area: 2 / 1 / 3 / -1;
+    min-height: 22px;
+    padding-left: 62px;
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+  .seating-entry {
+    top: 50%;
+    left: 3px;
+    transform: translateY(-50%);
+    gap: 3px;
+    padding: 3px 5px;
+    font-size: 8px;
+    letter-spacing: .04em;
+  }
   .seating-entry > span:last-child { order: 0; transform: none; }
   .seating-aisle {
     grid-area: 3 / 2 / span 13;
@@ -493,8 +520,7 @@
   .seating-block:last-of-type { grid-area: 3 / 1 / -1; }
   .seating-block h2 { grid-area: auto; order: 2; writing-mode: horizontal-tb; font-size: clamp(9px, 2.55vw, 12px); }
   .seating-chair-row > * { order: 0; }
-  .seating-chair-row,
-  .seating-block:last-of-type .seating-chair-guide {
+  .seating-chair-row {
     grid-template-columns: 18px repeat(var(--chair-count), minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr);
     gap: 1px;
@@ -505,13 +531,14 @@
   .seating-block:first-of-type .seating-chair-row > span:first-child { display: none; }
   .seating-chair-row > span { font-size: clamp(8px, 2.15vw, 11px); }
   .seating-block:first-of-type .seating-chair-row > span:first-child { margin-bottom: 0; }
-  .seating-block:last-of-type .seating-chair-guide > span:first-child { visibility: visible; }
   .seating-team-block,
   .seating-reserved { grid-row: auto; grid-column: span var(--seat-span); padding-inline: 1px; font-size: clamp(8.5px, 2.45vw, 13px); }
   .seating-team-block { container-type: inline-size; gap: 2px; }
   .seating-team-block strong {
-    font-size: clamp(7.5px, calc(165cqw / var(--longest-word)), 1em);
-    overflow-wrap: anywhere;
+    font-size: clamp(7px, calc(138cqw / var(--longest-word)), 1em);
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.05;
   }
   .seating-chair-markers { gap: 2px; }
   .seating-chair-markers i { width: clamp(2.5px, .82vw, 5px); }
@@ -551,7 +578,8 @@
   .seating-page:has(.seating-plan) .seating-halls button { gap: 4px; padding-inline: 5px; font-size: 11px; }
   .seating-page:has(.seating-plan) .seating-legend { gap: 3px; font-size: 9px; }
   .seating-plan .seating-stage { padding-block: 2px; }
-  .seating-plan .seating-front-aisle { min-height: 16px; }
+  .seating-plan .seating-front-aisle { min-height: 20px; padding-left: 56px; }
   .seating-team-block { padding-block: 0; gap: 1px; line-height: 1; }
-  .seating-team-block strong { font-size: clamp(7.5px, calc(145cqw / var(--longest-word)), 1em); }
+  .seating-team-block strong { font-size: clamp(6.5px, calc(128cqw / var(--longest-word)), 1em); }
+  .seating-chair-markers { display: none; }
 }

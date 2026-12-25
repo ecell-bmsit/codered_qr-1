@@ -17,7 +17,7 @@ const table={
   '/api/operations/help':{helpRequests:many(4,i=>({id:i+1,priority:'medium',category:'technical',description:'The projector in Hall B keeps disconnecting.',status:'pending'}))},
   '/api/network/stats':{profileViews:12,connectionsMade:7}
 };
-const routes=[['/menu',['Event essentials','Player tools']],['/repository'],['/event',['Seat assignment','Schedule']],['/campus-map',['2nd floor','4th floor']],['/operations',['Announcements','Request help']],['/pass',['QR code','Badge link']],['/scan',['Camera','Upload image']],['/winter-challenges'],['/quests',['Town','Quest route']],['/leaderboard']];
+const routes=[['/menu',['Event essentials','Player tools']],['/repository'],['/campus-map',['2nd floor','4th floor']],['/operations',['Announcements','Request help']],['/pass',['QR code','Badge link']],['/scan',['Camera','Upload image']],['/winter-challenges'],['/quests',['Town','Quest route']],['/leaderboard']];
 const sizes=[['desk',1440,900],['phone',390,844],['small',360,640]];
 (async()=>{
   const browser=await puppeteer.launch({headless:true});

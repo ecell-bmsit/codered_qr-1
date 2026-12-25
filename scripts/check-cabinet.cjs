@@ -104,7 +104,7 @@ const base = process.argv[2] || 'http://localhost:5173';
       await capture('menu');
       await contained();
       await sameTube();
-      for(const path of ['/repository','/event','/campus-map','/operations']) assert(await page.$(`a[href="${path}"]`),path);
+      for(const path of ['/repository','/seating','/campus-map','/operations']) assert(await page.$(`a[href="${path}"]`),path);
       await press('.tv-options a[href="/campus-map"]');
       await page.waitForSelector('.tv-screen .campus-map');
       await capture('map');

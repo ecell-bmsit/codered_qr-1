@@ -21,7 +21,8 @@ const ICONS={
   arrow:<path d="M5 12h14M13 6l6 6-6 6"/>,
   scan:<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>,
   edit:<path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/>,
-  people:<><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5c1.8.9 3 2.9 3 5.5"/></>
+  people:<><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.5c1.8.9 3 2.9 3 5.5"/></>,
+  seat:<><path d="M6 11V7.5A2.5 2.5 0 0 1 8.5 5h7A2.5 2.5 0 0 1 18 7.5V11"/><path d="M5 11h14v5H5z"/><path d="M7 16v3M17 16v3"/></>
 };
 
 export function Icon({name}){
@@ -30,7 +31,7 @@ export function Icon({name}){
 
 export const EVENT_TOOLS=[
   {to:'/repository',icon:'repo',label:'Project Repository',short:'Repo'},
-  {to:'/event',icon:'schedule',label:'Schedule & Seating',short:'Schedule'},
+  {to:'/seating',icon:'seat',label:'Seating',short:'Seating'},
   {to:'/campus-map',icon:'map',label:'Campus Map',short:'Map'},
   {to:'/operations',icon:'help',label:'Help & announcements',short:'Help'}
 ];

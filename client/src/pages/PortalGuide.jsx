@@ -10,7 +10,7 @@ const features=[
   {title:'Games',to:'/games',link:'Gaming Corner',
     text:'Take a break in the Gaming Corner and play the arcade games between sessions.'},
   {title:'Event essentials',to:'/menu',link:'Event menu',
-    text:'The event menu has your schedule and seating, the campus map, Wi-Fi details, your event pass, project repository submission, and help and announcements.'}
+    text:'The event menu has your seating plan, campus map, Wi-Fi details, event pass, project repository submission, and help and announcements.'}
 ];
 
 export function Welcome(){

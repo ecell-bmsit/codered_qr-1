@@ -154,7 +154,7 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
 
     const isKalpanaChawla = targetLab === 'Kalpana Chawla';
     const mapWidth = Math.max(1000, ...layout.map(block => block.x + 115));
-    const viewBox = isKalpanaChawla ? '28 25 850 700' : `0 0 ${mapWidth} 800`;
+    const viewBox = isKalpanaChawla ? '25 -24 850 748' : `0 0 ${mapWidth} 800`;
 
     return (
         <div className={isKalpanaChawla ? `${styles.container} ${styles.portraitMap}` : styles.container}>
@@ -165,7 +165,7 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
                 role="img"
                 aria-label={targetLab + ' Lab team seating'}
             >
-                <g transform="translate(50, 200)">
+                <g transform={isKalpanaChawla ? 'translate(50, 150)' : 'translate(50, 200)'}>
                     <rect
                         x="0" y="0"
                         width="60" height="400"
@@ -181,10 +181,10 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
                     </text>
                 </g>
 
-                <g transform="translate(67, 660)">
+                <g transform={isKalpanaChawla ? 'translate(379, 8)' : 'translate(67, 660)'}>
                     <g className={styles.entry}>
                         <rect className={styles.entryBackground} width="92" height="34" />
-                        <text x="10" y="22" className={styles.entryText}>ENTRY ▲</text>
+                        <text x="10" y="22" className={styles.entryText}>{isKalpanaChawla ? 'ENTRY ▼' : 'ENTRY ▲'}</text>
                     </g>
                 </g>
 
@@ -224,11 +224,8 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
                                 className={`${isActive ? styles.blockActive : styles.blockInactive}`}
                             />
 
-                            <text x="0" y="-1" className={isActive ? styles.activeText : styles.teamText}>
+                            <text x="0" y="0" dominantBaseline="middle" className={isActive ? styles.activeText : styles.teamText}>
                                 {isGrid ? block.data.team : (block.data.team.length > 10 ? block.data.team.slice(0, 9) + '..' : block.data.team)}
-                            </text>
-                            <text x="0" y="23" className={isActive ? styles.activeSeatId : styles.seatId}>
-                                {block.data.seatId}
                             </text>
                         </g>
                     );

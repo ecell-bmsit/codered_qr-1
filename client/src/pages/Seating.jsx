@@ -1,16 +1,17 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { api } from '../api';
-import SeatingMap from '../components/SeatingMap';
+import { FinalSeatingPlan, SeatingArrangement } from '../components/SeatingArrangement';
 import layout from '../lib/finalSeatingLayout.json';
 import { SEATING_DATA } from '../lib/seatingData';
+import { hallIdFor, seatFor, teamKey, teamOnHall } from '../lib/seatingHall';
 import './seating.css';
 
 
 const DEMO_HALLS = [
     { id: 'Small Hall 2', number: '01', label: 'KALPANA CHAWLA', lab: 'Kalpana Chawla' },
-    { id: 'Main Hall', number: '02', label: 'Main Hall' }
+    { id: 'Main Hall', number: '02', label: 'APJ Abdul Kalam Lab' }
 ];
 
 function ChevronLeft() {
@@ -43,93 +44,26 @@ function findSmallHallTeam(query) {
         || seats.find(seat => seat.team.trim().toLowerCase().includes(search));
 }
 
-const teamKey = value => String(value || '').trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, '');
-const mainHallTeams = new Set(layout.flatMap(({rows}) => rows.flatMap(groups => groups.map(([team]) => teamKey(team)).filter(Boolean))));
-
-function visibleGroups(groups) {
-  const assigned = groups.filter(([team]) => team);
-  const total = groups.reduce((sum, [, count]) => sum + count, 0);
-  const hasUnusedSpace = assigned.length !== groups.length;
-  return assigned.map(([team, count], index) => ({
-    team,
-    count,
-    span: hasUnusedSpace ? Math.floor(total / assigned.length) + (index < total % assigned.length ? 1 : 0) : count,
-  }));
-}
-
-function FinalSeatingPlan({query,highlightTeam}) {
-  const search = query.trim().toLowerCase();
-  const highlighted = teamKey(highlightTeam);
-  return (
-        <div className="seating-plan-scroll" tabIndex={0} role="region" aria-label="Team seating layout">
-          <div className="seating-plan">
-            <div className="seating-stage">Stage / Front</div>
-            <div className="seating-front-aisle">Entry passage<span className="seating-entry"><span>Entry</span><span aria-hidden="true">▲</span></span></div>
-            <div className="seating-aisle">Walking aisle</div>
-            {layout.map(({label, chairs, rows}, blockIndex) => {
-              const rowNumberClass = blockIndex === 0 ? "seating-row-number-landscape" : "seating-row-number-portrait";
-              return (
-              <section key={label} aria-label={label} className="seating-block"
-                style={{'--chair-count': chairs}}>
-                <h2>{label}</h2>
-                <div className="seating-chair-row seating-chair-guide">
-                  <span>Seat</span>
-                  {Array.from({length: chairs}, (_, index) => <span key={index} style={{'--chair-order': chairs - index}}>{index + 1}</span>)}
-                </div>
-                <div className="seating-chair-row">
-                  <span><span className={rowNumberClass}>R1</span></span>
-                  <div className="seating-reserved" style={{'--seat-span': chairs}}>Reserved for TEAM</div>
-                </div>
-                {rows.map((groups, rowIndex) => (
-                  <div className="seating-chair-row" key={rowIndex}>
-                    <span><span className={rowNumberClass}>R{rowIndex + 2}</span></span>
-                    {visibleGroups(groups).map(({team, count, span}, groupIndex, assigned) => (
-                      <div key={groupIndex}
-                        className="seating-team-block"
-                        data-match={Boolean((search && team.toLowerCase().includes(search)) || (highlighted && teamKey(team) === highlighted))}
-                        style={{'--seat-span': span, '--chair-order': assigned.length - groupIndex}}>
-                        <strong style={{'--longest-word': Math.max(...team.split(/[\s-]+/).map(word => word.length))}}>{team}</strong><small className="seating-chair-markers">
-                          <span className="seating-sr-only">{count} {count === 1 ? "seat" : "seats"}</span>
-                          {Array.from({length: count}, (_, index) => (
-                            <i key={index} aria-hidden="true" />
-                          ))}
-                        </small>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-                {blockIndex === 1 && (
-                  <div className="seating-bottom-rows" aria-label="Row numbers">
-                    {Array.from({length: rows.length + 1}, (_, index) => (
-                      <span key={index}>R{index + 1}</span>
-                    ))}
-                    <span>Seat</span>
-                  </div>
-                )}
-              </section>
-              );
-            })}
-          </div>
-        </div>
-  );
-}
-
 export function Seating() {
     const { user } = useAuth();
-    const [eventTeam, setEventTeam] = React.useState('');
+    const [params] = useSearchParams();
+    const requestedHall = DEMO_HALLS.find(hall => hall.id === params.get('hall'))?.id || '';
+    const [assignment, setAssignment] = React.useState(null);
     React.useEffect(() => {
         if (user?.role !== 'participant' || user.eventKey === 'venturex26') return;
         let active = true;
-        api('/api/participants/event').then(({assignment}) => {
-            if (active) setEventTeam(assignment?.teamId?.trim() || '');
+        api('/api/participants/event').then(({assignment: next}) => {
+            if (active) setAssignment(next || null);
         }).catch(() => {});
         return () => { active = false; };
     }, [user?.userId]);
-    const assignedTeam = user?.role === 'participant' && user.eventKey !== 'venturex26' ? eventTeam || user.teamId?.trim() || '' : '';
-    const assignedHall = !assignedTeam ? '' : mainHallTeams.has(teamKey(assignedTeam)) ? 'Main Hall'
-      : SEATING_DATA.some(seat => seat.hall === 'Small Hall 2' && teamKey(seat.team) === teamKey(assignedTeam)) ? 'Small Hall 2' : '';
+    const assignedTeam = user?.role === 'participant' && user.eventKey !== 'venturex26' ? assignment?.teamId?.trim() || user.teamId?.trim() || '' : '';
+    const assignedSeat = assignment?.seatNumber?.trim() || '';
+    const located = seatFor(assignedTeam, assignedSeat);
+    const highlightTeam = located?.team || assignedTeam;
+    const assignedHall = hallIdFor(assignment?.hall, assignedTeam, assignedSeat) || requestedHall;
     const [hallId, setHallId] = React.useState(() => {
-        if (assignedHall) return assignedHall;
+        if (requestedHall) return requestedHall;
         const savedHall = sessionStorage.getItem('codered:seating-hall');
         return DEMO_HALLS.find(hall => hall.id === savedHall)?.id ?? 'Small Hall 2';
     });
@@ -145,17 +79,18 @@ export function Seating() {
     const search = searchQuery.trim().toLowerCase();
     const isFinal = hallId === 'Main Hall';
     const hall = hallById(hallId);
-    const smallHallMatch = !isFinal ? (search ? findSmallHallTeam(search) : assignedTeam ? SEATING_DATA.find(seat => seat.hall === 'Small Hall 2' && teamKey(seat.team) === teamKey(assignedTeam)) : null) : null;
+    const smallHallMatch = !isFinal ? (search ? findSmallHallTeam(search) : highlightTeam ? SEATING_DATA.find(seat => seat.hall === 'Small Hall 2' && teamKey(seat.team) === teamKey(highlightTeam)) : null) : null;
     const matches = search && (isFinal
         ? layout.some(({rows}) => rows.some(row => row.some(([team]) => team?.toLowerCase().includes(search))))
         : Boolean(smallHallMatch));
+    const placed = highlightTeam ? teamOnHall(hallId, highlightTeam) : false;
 
     return (
         <div className="seating-page">
             <div className="seating-shell">
                 <header className="seating-header">
                     <div className="seating-masthead">
-                        <Link className="seating-back" to={user ? '/' : '/login'}>
+                        <Link className="seating-back" to={user?.role === 'participant' || !user ? '/menu' : '/'}>
                             <ChevronLeft />
                             <span>Back</span>
                         </Link>
@@ -202,11 +137,20 @@ export function Seating() {
                     ) : <p className="seating-lab">{hall.lab} Lab · Unisys Track</p>}
                 </div>
 
+                {(assignedTeam || assignedSeat) && (
+                    <p className="seating-assignment" role="status">
+                        {assignedSeat ? `Your seat ${assignedSeat}` : 'Your team'}
+                        {assignedTeam ? ` · ${assignedTeam}` : ''}
+                        {assignedHall ? ` · ${hallById(assignedHall).label}` : assignment?.hall ? ` · ${assignment.hall}` : ''}
+                        {assignedTeam && !placed ? ' · this team is not placed on the hall map yet' : ''}
+                    </p>
+                )}
+
                 <main className="seating-main" aria-label={hall.label + ' seating map'}>
                     <div className="seating-map-frame">
                         <div key={hallId} className="seating-map-content">
-                            {isFinal ? <FinalSeatingPlan query={searchQuery} highlightTeam={assignedTeam} /> : (
-                                <SeatingMap teamName={smallHallMatch?.team ?? ''} lab={hall.lab} />
+                            {isFinal ? <FinalSeatingPlan query={searchQuery} highlightTeam={highlightTeam} /> : (
+                                <SeatingArrangement hallId={hallId} teamName={smallHallMatch?.team || highlightTeam} seatId={located?.seatId || assignedSeat} query={searchQuery} />
                             )}
                         </div>
                         <div className="seating-search-status" role="status">

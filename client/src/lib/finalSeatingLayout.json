@@ -1,136 +1,6 @@
 [
   {
     "label": "Right side",
-    "chairs": 8,
-    "rows": [
-      [
-        [
-          "Vortex",
-          3
-        ],
-        [
-          "Parallax",
-          4
-        ],
-        [
-          null,
-          1
-        ]
-      ],
-      [
-        [
-          "Innov8ors",
-          4
-        ],
-        [
-          "Telepath",
-          4
-        ]
-      ],
-      [
-        [
-          "Innovison",
-          4
-        ],
-        [
-          "HoneyPot",
-          4
-        ]
-      ],
-      [
-        [
-          "Ice-cream Brownie",
-          4
-        ],
-        [
-          "QuadCore",
-          4
-        ]
-      ],
-      [
-        [
-          "Doomsday",
-          4
-        ],
-        [
-          "NI (no intelligence)",
-          4
-        ]
-      ],
-      [
-        [
-          "Corsair Devs",
-          4
-        ],
-        [
-          "StrawHats",
-          4
-        ]
-      ],
-      [
-        [
-          "Aera",
-          4
-        ],
-        [
-          "Mountain Dew",
-          4
-        ]
-      ],
-      [
-        [
-          "ThinkSync",
-          4
-        ],
-        [
-          "404BRAIN",
-          4
-        ]
-      ],
-      [
-        [
-          "MARSZ",
-          4
-        ],
-        [
-          "Binary Bandits",
-          4
-        ]
-      ],
-      [
-        [
-          "RTX 6090",
-          4
-        ],
-        [
-          "404",
-          4
-        ]
-      ],
-      [
-        [
-          "Game Of Codes",
-          4
-        ],
-        [
-          "Naanga Naalu Per",
-          4
-        ]
-      ],
-      [
-        [
-          "Cicada",
-          4
-        ],
-        [
-          null,
-          4
-        ]
-      ]
-    ]
-  },
-  {
-    "label": "Left side",
     "chairs": 10,
     "rows": [
       [
@@ -299,6 +169,136 @@
         [
           "Nova",
           3
+        ]
+      ]
+    ]
+  },
+  {
+    "label": "Left side",
+    "chairs": 8,
+    "rows": [
+      [
+        [
+          "Vortex",
+          3
+        ],
+        [
+          "Parallax",
+          4
+        ],
+        [
+          null,
+          1
+        ]
+      ],
+      [
+        [
+          "Innov8ors",
+          4
+        ],
+        [
+          "Telepath",
+          4
+        ]
+      ],
+      [
+        [
+          "Innovison",
+          4
+        ],
+        [
+          "HoneyPot",
+          4
+        ]
+      ],
+      [
+        [
+          "Ice-cream Brownie",
+          4
+        ],
+        [
+          "QuadCore",
+          4
+        ]
+      ],
+      [
+        [
+          "Doomsday",
+          4
+        ],
+        [
+          "NI (no intelligence)",
+          4
+        ]
+      ],
+      [
+        [
+          "Corsair Devs",
+          4
+        ],
+        [
+          "StrawHats",
+          4
+        ]
+      ],
+      [
+        [
+          "Aera",
+          4
+        ],
+        [
+          "Mountain Dew",
+          4
+        ]
+      ],
+      [
+        [
+          "ThinkSync",
+          4
+        ],
+        [
+          "404BRAIN",
+          4
+        ]
+      ],
+      [
+        [
+          "MARSZ",
+          4
+        ],
+        [
+          "Binary Bandits",
+          4
+        ]
+      ],
+      [
+        [
+          "RTX 6090",
+          4
+        ],
+        [
+          "404",
+          4
+        ]
+      ],
+      [
+        [
+          "Game Of Codes",
+          4
+        ],
+        [
+          "Naanga Naalu Per",
+          4
+        ]
+      ],
+      [
+        [
+          "Cicada",
+          4
+        ],
+        [
+          null,
+          4
         ]
       ]
     ]

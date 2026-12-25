@@ -11,7 +11,7 @@ import {Analytics} from '@vercel/analytics/react';
 import {AuthProvider,useAuth} from './auth';
 import {Login} from './pages/Login';import {Dashboard} from './pages/Dashboard';import {Profile} from './pages/Profile';import {NfcProfile} from './pages/NfcProfile';import {StaffLogin} from './pages/StaffLogin';import {VolunteerNfc} from './pages/VolunteerNfc';import {VolunteerQrDesk} from './pages/VolunteerQrDesk';import {Network} from './pages/Network';import {PublicProfile} from './pages/PublicProfile';import {Operations} from './pages/Operations';import {Repository} from './pages/Repository';
 import {Wifi} from './pages/Wifi';
-import {EventInfo} from './pages/EventInfo';import {Leaderboard} from './pages/Leaderboard';
+import {Leaderboard} from './pages/Leaderboard';
 import {StaffManagement} from './pages/StaffManagement';
 import {BadgeRegistry} from './pages/BadgeRegistry';
 import {ParticipantDetail} from './pages/ParticipantDetail';
@@ -96,7 +96,7 @@ const portalRoutes = <>
   <Route path="/" element={<Guard><Dashboard/></Guard>}/><Route path="/profile" element={<ParticipantGuard allowOnboarding><Arcade><Profile/></Arcade></ParticipantGuard>}/><Route path="/network" element={<ParticipantGuard><Arcade><Network/></Arcade></ParticipantGuard>}/><Route path="/quests" element={<Navigate to="/winter-challenges" replace/>}/>
   <Route path="/operations" element={<Guard><Arcade><Operations/></Arcade></Guard>}/>
   <Route path="/repository" element={<ParticipantGuard><Arcade><Repository/></Arcade></ParticipantGuard>}/>
-  <Route path="/event" element={<ParticipantGuard><Arcade><EventInfo/></Arcade></ParticipantGuard>}/><Route path="/leaderboard" element={<ParticipantGuard><Arcade><Leaderboard/></Arcade></ParticipantGuard>}/>
+  <Route path="/event" element={<ParticipantGuard><Navigate to="/seating" replace/></ParticipantGuard>}/><Route path="/leaderboard" element={<ParticipantGuard><Arcade><Leaderboard/></Arcade></ParticipantGuard>}/>
   <Route path="/timer/control" element={<StaffGuard><WinterControl/></StaffGuard>}/>
   <Route path="/timer" element={<WinterTimer/>}/>
   <Route path="/winter-challenges" element={<ParticipantGuard><WinterChallenges/></ParticipantGuard>}/>

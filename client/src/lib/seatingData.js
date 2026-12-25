@@ -219,130 +219,140 @@ export const SEATING_DATA = [
   },
   {
     "seatId": "S2-T1",
-    "team": "SlothX",
+    "team": "JustLarp",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T1",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Nuvvula Geethika",
-      "Lakshmi Sowmya",
-      "Rafi"
+      "Kunal S C",
+      "Vishwas M H",
+      "Ullas S",
+      "Tanmay B Patil"
     ]
   },
   {
     "seatId": "S2-T2",
-    "team": "Team 0/1",
+    "team": "The_AfterMath",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T2",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Sunder Gandhi Ningappa",
-      "Tharungowda M Y"
+      "Arnabh Mishra",
+      "Shrisharanya BR",
+      "Srisha Prajwal G",
+      "Sinchana Anil Kumar"
     ]
   },
   {
     "seatId": "S2-T3",
-    "team": "Team 269",
+    "team": "MinusOne",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T3",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Keerthi Narayan M V",
-      "Monish U",
-      "Arya M"
+      "Yadunandan",
+      "Mp Yashas",
+      "Ujwal R",
+      "Akash R"
     ]
   },
   {
     "seatId": "S2-T4",
-    "team": "Tech titans",
+    "team": "Underdogs",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T4",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Aditya Kumar bangre",
-      "Sneha S Hiremath",
-      "Siri U G"
+      "Biswarup Nath",
+      "Ashutosh Kar",
+      "darsheel surya gowda"
     ]
   },
   {
     "seatId": "S2-T5",
-    "team": "TENET",
+    "team": "HereFTW",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T5",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Satvika Prashanth Hiremath",
-      "D Lalith Chandra"
+      "Heer Renish Dedakia",
+      "Harsh Mohanta",
+      "Ananya V",
+      "Pratheeksha M R"
     ]
   },
   {
     "seatId": "S2-T6",
-    "team": "TESLA_CURIE",
+    "team": "CHAOS CARTEL",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T6",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Abhiragini K",
-      "Aditya Mensinkai",
-      "Apeksha Datt"
+      "Mihir Govind",
+      "Jayanth M",
+      "Nandi R",
+      "Taaruni M"
     ]
   },
   {
     "seatId": "S2-T7",
-    "team": "The binary brain",
+    "team": "Doombots",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T7",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Prajna Saha",
-      "Nehal Agarwal",
-      "Vaishnavi Chaudhary"
+      "Advaith Badam",
+      "Lahari SR Gupta",
+      "Sushant Singh Kandari",
+      "Abhiram M"
     ]
   },
   {
     "seatId": "S2-T8",
-    "team": "THE QUADRENT",
+    "team": "Mango",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T8",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "MANJULA RANI P N",
-      "Shreeraksha Kiran",
-      "Shreyas Sathya Prakash"
+      "Sharika Raj Lakshmi Varma KR",
+      "Sannidhi Naveen Kamath",
+      "Azman Shaikh"
     ]
   },
   {
     "seatId": "S2-T9",
-    "team": "Unified Cargo Exchange(UCX)",
+    "team": "APOSTLES",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T9",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "V NANDA KISHORE NAIK",
-      "Pranathi Shetty",
-      "Paila Divyesh Reddy"
+      "Nischaya Singh",
+      "Sonika",
+      "Mohit Kumar Singh",
+      "Mission Yadav"
     ]
   },
   {
     "seatId": "S2-T10",
-    "team": "Vague_Sense",
+    "team": "Tesseract",
     "lab": "Kalpana Chawla",
     "hall": "Small Hall 2",
     "row": "S2-T10",
-    "track": "CRU",
+    "track": "Unisys",
     "members": [
-      "Amitesh Bhardwaj",
-      "Kartikeya Verma",
-      "Aniket Hubballi"
+      "Prajwal N R",
+      "Diya Shetty",
+      "Aditya Shetkar",
+      "Keerti Shripati Bhat"
     ]
   },
   {

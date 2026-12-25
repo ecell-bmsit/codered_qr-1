@@ -49,9 +49,9 @@
 }
 
 .blockActive {
-    fill: var(--seat-ivory);
-    stroke: var(--seat-red);
-    stroke-width: 5px;
+    fill: #fff;
+    stroke: #000;
+    stroke-width: 6px;
 }
 
 .teamText,

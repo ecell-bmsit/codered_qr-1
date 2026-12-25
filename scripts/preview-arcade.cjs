@@ -96,7 +96,7 @@ async function open(browser,{signedIn,width,height,route}){
       await page.waitForFunction(()=>document.querySelector('.tv-content').scrollTop===0);
     }
     for(const [route,ready] of Object.entries({
-      repository:'form',event:'.assignment','campus-map':'.campus-map',operations:'.review-list article',
+      repository:'form','campus-map':'.campus-map',operations:'.review-list article',
       scan:'.scanner-panel',leaderboard:'.leaderboard li',pass:'.arc-pass-actions',
       'winter-challenges':'textarea',quests:'.quest-route button'
     })){

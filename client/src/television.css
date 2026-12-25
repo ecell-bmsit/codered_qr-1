@@ -42,6 +42,16 @@
 .signal,.matrix{left:auto;right:4.5%;transform:skewX(4deg)}
 .matrix{right:3.1%;width:15%;top:48%;height:40%}
 .matrix .readout{display:grid;align-items:stretch;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4px;padding:5%}
+/* A skewed border can paint a dark spike past the Matrix bezel. Keep the frame inside the screen. */
+@media (min-aspect-ratio:1/1){
+  .matrix .readout{
+    border:none;
+    box-shadow:inset 0 0 0 clamp(2px,.34cqw,6px) var(--case),inset 0 5px 12px #00074590,0 2px 1px #fac4ff77
+  }
+}
+@media (min-aspect-ratio:1/1) and (max-height:560px),(min-aspect-ratio:1/1) and (max-width:760px){
+  .matrix .readout{box-shadow:inset 0 0 0 2px var(--case),inset 0 5px 12px #00074590,0 2px 1px #fac4ff77}
+}
 .matrix :is(a,button){
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   padding:0;min-width:0;color:inherit;box-shadow:none;cursor:pointer;
