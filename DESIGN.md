@@ -323,7 +323,7 @@ Staff shapes are square. Panels, keys, inputs, badges, tiles, and the roster tab
 
 ### Cabinet and glass
 
-CodeRed and the motion switch sit in the glass header. After onboarding, Profile joins them above the player name and the surrounding instrument shortcuts become available. Keep the email and code steps inside the screen.
+The motion switch sits in the glass header. After onboarding, Profile joins it above the player name and the surrounding instrument shortcuts become available. Keep the email and code steps inside the screen.
 
 `ArcadeCabinet.jsx` draws the machine, grid and blocks. The player uses the first two 48px idle cells from the existing Winter Village sprite (`client/public/sprout-village/assets/characters/player.png`). Only the portal adds violet ink, mint highlights, pink cheeks and a raspberry scarf synchronized with those frames. `TubeFinish.jsx` adds procedural Three.js grain and reflections. The cabinet references are visual guides only: no reference video, frames or hands. The motion switch pauses the player and block together. Reduced motion starts paused.
 

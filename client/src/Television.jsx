@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {Link,NavLink} from 'react-router-dom';
-import {eventName,Icon} from './arcade';
+import {Icon} from './arcade';
 import {ArcadeCabinet} from './artwork/ArcadeCabinet';
 import {TubeFinish} from './artwork/TubeFinish';
 import './arcade.css';
@@ -97,15 +97,14 @@ export function Television({children,program=false,ready=false,venturex=false,on
       <ArcadeCabinet phone={phone} program={program} paused={stopped}/>
       <TubeFinish phone={phone}/>
       <div className="tv-screen" data-program={program}>
-        {!program&&<nav className="cab-nav" aria-label="Cabinet">
-          <strong>{venturex?'VentureX’26':eventName}</strong>
+        {!program&&<div className="cab-nav">
           <button className="cab-pause" aria-label={stopped?'Play animation':'Pause animation'}
             title={stopped?'Play animation':'Pause animation'} onClick={()=>setPaused(!stopped)}>
             <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
               <path d={stopped?'M3 2L14 8 3 14Z':'M3 2H7V14H3ZM9 2H13V14H9Z'}/>
             </svg>
           </button>
-        </nav>}
+        </div>}
         {children}
       </div>
       <Instruments ready={ready} phone={phone} venturex={venturex} onBack={onBack}/>
