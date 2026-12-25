@@ -6,8 +6,6 @@ import {
   groupByHouse,
   resolveSelectedHouse,
   resolveSelectedTask,
-  taskState,
-  taskStateLabel,
 } from '../winterProgress';
 import '../winter.css';
 
@@ -18,7 +16,6 @@ export function WinterChallenges(){
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
   const [selectedHouse,setSelectedHouse]=useState(1);
-  const [selectedTaskId,setSelectedTaskId]=useState(null);
 
   async function load(){
     try{
@@ -29,7 +26,6 @@ export function WinterChallenges(){
   }
 
   useEffect(()=>{load();},[]);
-  useEffect(()=>{setSelectedTaskId(null);},[houseParam]);
 
   async function submit(e,id){
     e.preventDefault();
@@ -38,7 +34,6 @@ export function WinterChallenges(){
       const proof=new FormData(e.currentTarget).get('proof');
       const res=await api('/api/winter/submit',{method:'POST',body:JSON.stringify({taskId:id,proof})});
       setMessage(res?.message||'Proof sent. Points appear after volunteer approval.');
-      setSelectedTaskId(null);
       await load();
     }catch(e){
       setMessage(e.message);
@@ -52,11 +47,10 @@ export function WinterChallenges(){
   const houses=groupByHouse(tasks);
   const totalSubmitted=tasks.filter(t=>Boolean(t.submission)).length;
   const currentHouse=resolveSelectedHouse(houses,houseParam,selectedHouse);
-  const task=resolveSelectedTask(currentHouse,selectedTaskId);
+  const task=resolveSelectedTask(currentHouse,null);
 
   function chooseHouse(id){
     setSelectedHouse(Number(id));
-    setSelectedTaskId(null);
   }
 
   const heading=houseParam
@@ -85,21 +79,6 @@ export function WinterChallenges(){
     {currentHouse&&<>
       {!houseParam&&<ProgramTabs label="Houses" value={String(currentHouse.house)} onChange={chooseHouse}
         tabs={houses.map(h=>({id:String(h.house),label:`House ${h.house} · ${h.submitted}/${h.total}`}))}/>}
-      <div className="winter-house-steps" role="group" aria-label={`House ${currentHouse.house} progress`}>
-        {currentHouse.tasks.map(item=>{
-          const state=taskState(item);
-          const label=taskStateLabel(item);
-          const selected=task?.id===item.id;
-          return <button key={item.id} type="button"
-            className={`winter-step is-${state}${selected?' is-selected':''}`}
-            aria-pressed={selected}
-            aria-label={`Task ${item.order}: ${label}`}
-            onClick={()=>setSelectedTaskId(item.id)}>
-            <strong>Task {item.order}</strong>
-            <span>{label}</span>
-          </button>;
-        })}
-      </div>
       {currentHouse.complete&&<p className="notice">All {currentHouse.total} challenges in House {currentHouse.house} are submitted.</p>}
       {task&&<section className="program-panel winter-task" id={`panel-${task.id}`} aria-labelledby="task-title">
         <div className="winter-task-head">
@@ -108,10 +87,6 @@ export function WinterChallenges(){
         </div>
         {task.locked?<div className="winter-locked">
           <p>Complete Task {task.prerequisiteOrder} in House {currentHouse.house} to unlock this challenge.</p>
-          {currentHouse.activeTask&&<button type="button" className="secondary"
-            onClick={()=>setSelectedTaskId(currentHouse.activeTask.id)}>
-            Go to Task {currentHouse.activeTask.order}
-          </button>}
         </div>:<>
           <p>{task.description}</p>
           {task.submission?<div className="winter-task-done">
@@ -120,10 +95,6 @@ export function WinterChallenges(){
               {task.submission.status==='approved'&&<span> (+{task.submission.points} pts)</span>}
               {task.submission.review_note&&<span> / {task.submission.review_note}</span>}
             </p>
-            {currentHouse.activeTask&&<button type="button" className="secondary"
-              onClick={()=>setSelectedTaskId(currentHouse.activeTask.id)}>
-              Next: Task {currentHouse.activeTask.order}
-            </button>}
           </div>:<form key={task.id} onSubmit={e=>submit(e,task.id)}>
             <label className="winter-proof-field">Your proof
               <textarea name="proof" required maxLength="2000" placeholder="Write the requested answer, participant IDs, or note for volunteer approval."/>
