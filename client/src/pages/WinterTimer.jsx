@@ -82,6 +82,7 @@ export function WinterControl(){
      </form>}
      {data&&isAdmin&&<form className="winter-ctl-notice" onSubmit={async e=>{e.preventDefault();if(await action('notice',null,null,{message:noticeText,minutes:Number(noticeMinutes),seconds:Number(noticeSeconds)}))setNoticeText('');}}>
       <h3>Timer message</h3>
+      {data.noticeWarning&&<p className="winter-ctl-hint" role="status">{data.noticeWarning}</p>}
       <p className="winter-ctl-hint">Show a custom message on every timer screen for a set time.</p>
       {liveNotice&&<p className="winter-ctl-live">On the timer now: {liveNotice.text} · {clock(noticeLeft)} left</p>}
       <label>Message<textarea name="message" maxLength="160" rows="3" value={noticeText} onChange={e=>setNoticeText(e.target.value)} placeholder="Lunch is ready in the lobby" required/></label>
@@ -89,7 +90,7 @@ export function WinterControl(){
        <label>Minutes<input name="noticeMinutes" inputMode="numeric" min="0" max="99" value={noticeMinutes} onChange={e=>setNoticeMinutes(e.target.value.replace(/\D/g,'').slice(0,2))} required/></label>
        <label>Seconds<input name="noticeSeconds" inputMode="numeric" min="0" max="59" value={noticeSeconds} onChange={e=>setNoticeSeconds(e.target.value.replace(/\D/g,'').slice(0,2))} required/></label>
        <button disabled={busy}>{busy?'Sending…':'Show on timer'}</button>
-       {liveNotice&&<button type="button" className="winter-ctl-quiet" disabled={busy} onClick={()=>action('clear-notice')}>Hide now</button>}
+       {liveNotice&&<button type="button" className="winter-ctl-quiet" disabled={busy} onClick={()=>action('clear-notice')}>Delete message</button>}
       </div>
      </form>}
      {data&&isAdmin&&started&&<div className="winter-ctl-actions">

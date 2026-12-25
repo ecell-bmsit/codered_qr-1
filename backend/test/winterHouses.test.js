@@ -36,7 +36,7 @@ test('houses keep their tasks in any database order and accept distinct proofs',
     }
     if(table==='participants')return Response.json([{id:'demo',email:'demo@example.com',participant_id:'CR-001'}]);
     if(table==='events')return Response.json({code:'PGRST205',message:'Events migration not applied in this test'},{status:404});
-    if(table==='winter_event')return Response.json({id:1});
+    if(table==='winter_event')return Response.json({id:1,notice_text:null,notice_until:null});
     if(table==='winter_submissions')return Response.json(submissions);
     assert.equal(table,'tasks');
     return Response.json(tasks);
@@ -50,4 +50,40 @@ test('houses keep their tasks in any database order and accept distinct proofs',
   }
   const result=await (await request(url,{headers})).json();
   assert.deepEqual(result.tasks.map(t=>t.submission.task_id),ids);
+});
+test('timer notices save and clear in the database without touching the countdown or Storage',async t=>{
+  const request=global.fetch;
+  const server=createApp().listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  const url='http://127.0.0.1:'+server.address().port+'/api/winter';
+  const token=jwt.sign({role:'admin',userId:'organizer'},process.env.JWT_SECRET);
+  const headers={cookie:'token='+token,'content-type':'application/json'};
+  const countdown={started_at:new Date(Date.now()-1000).toISOString(),ends_at:new Date(Date.now()+86400000).toISOString(),finalized_at:null};
+  const event={id:1,...countdown,notice_text:null,notice_until:null};
+  t.mock.method(global,'fetch',async (input,options)=>{
+    const endpoint=new URL(input);
+    assert.ok(endpoint.pathname.startsWith('/rest/v1/'),'Storage should not be called');
+    const table=endpoint.pathname.split('/').pop();
+    if(table==='events')return Response.json({code:'PGRST205'},{status:404});
+    if(table==='winter_submissions')return Response.json([]);
+    assert.equal(table,'winter_event');
+    if(options.method==='PATCH'){
+      const patch=JSON.parse(options.body);
+      assert.deepEqual(Object.keys(patch).sort(),['notice_text','notice_until']);
+      Object.assign(event,patch);
+      return Response.json([{id:1}]);
+    }
+    return Response.json(event);
+  });
+  const post=body=>request(url+'/action',{method:'POST',headers,body:JSON.stringify(body)});
+  const read=async()=>{const r=await request(url+'/public');assert.equal(r.status,200);return r.json();};
+  assert.equal((await post({action:'notice',message:'Dinner is ready',minutes:1,seconds:0})).status,200);
+  const current=await read();
+  assert.equal(current.notice.text,'Dinner is ready');
+  assert.deepEqual(current.event,{id:1,...countdown});
+  assert.equal((await post({action:'clear-notice'})).status,200);
+  const cleared=await read();
+  assert.equal(cleared.notice,null);
+  assert.deepEqual(cleared.event,current.event);
 });

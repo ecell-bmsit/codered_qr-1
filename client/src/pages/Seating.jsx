@@ -90,9 +90,9 @@ export function Seating() {
             <div className="seating-shell">
                 <header className="seating-header">
                     <div className="seating-masthead">
-                        <Link className="seating-back" to={user?.role === 'participant' || !user ? '/menu' : '/'}>
+                        <Link className="seating-back" to="/">
                             <ChevronLeft />
-                            <span>Back</span>
+                            <span>Back to Portal</span>
                         </Link>
                         <div className="seating-title-group">
                             <p className="seating-kicker">CodeRed ’26 / Seating plan</p>

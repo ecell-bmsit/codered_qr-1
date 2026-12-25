@@ -3,7 +3,7 @@ const db=require('../db');
 const config=require('../config');
 const {requireAuth,forgetParticipant,cookieOptions}=require('../auth');
 const {handleFromName,ensureHandle}=require('../handle');
-const {getSubmissionsOpen,checkRepository}=require('../submissions');
+const {getSubmissionsOpen,checkRepository,repositoryLink,selectRepositoryRows,missingRepoColumn}=require('../submissions');
 const {attachCoderedEvent,withEvent}=require('../event');
 const router=express.Router();
 router.use(requireAuth,(req,res,next)=>req.user.role==='participant'?next():res.status(403).json({message:'Participant access required'}));
@@ -49,41 +49,26 @@ router.patch('/me',async(req,res,next)=>{try{const allowed=['bio','github_profil
   }
   res.json({participant:data});}catch(error){next(error);}});
 function isUrl(value){try{return ['http:','https:'].includes(new URL(value).protocol);}catch{return false;}}
-const MISSING_COLUMN='42703';
-function repoLink(row){return (row?.github_link||row?.github_profile||'').trim()||null;}
-function repoSelect(event,linkColumn){
-  const base=linkColumn==='github_link'?'id,name,team_id,team_role,github_link':'id,name,team_id,team_role,github_profile';
-  return event?.id?`${base},event_id`:base;
-}
-async function selectRepoRows(event,build){
-  let result=await build(repoSelect(event,'github_link'));
-  if(result.error?.code===MISSING_COLUMN)result=await build(repoSelect(event,'github_profile'));
-  return result;
-}
 async function teamContext(userId,event){
-  const me=await selectRepoRows(event,columns=>withEvent(db.from('participants').select(columns).eq('id',userId),event).maybeSingle());
+  const fields='id,name,team_id,team_role';
+  const me=await selectRepositoryRows(fields,columns=>withEvent(db.from('participants').select(columns).eq('id',userId),event).maybeSingle());
   if(me.error)throw me.error;
   if(!me.data)throw Object.assign(new Error('Participant not found'),{status:404});
   const teamId=me.data.team_id?.trim()||null;
   let members=[me.data];
   if(teamId){
-    const team=await selectRepoRows(event,columns=>withEvent(db.from('participants').select(columns).eq('team_id',me.data.team_id),event));
+    const team=await selectRepositoryRows(fields,columns=>withEvent(db.from('participants').select(columns).eq('team_id',me.data.team_id),event));
     if(team.error)throw team.error;
     members=team.data||[me.data];
   }
   const leader=members.find(m=>m.team_role==='leader');
   const isLeader=me.data.team_role==='leader'||(!teamId&&!leader);
-  const githubLink=members.map(repoLink).find(Boolean)||null;
+  const githubLink=members.map(repositoryLink).find(Boolean)||null;
   return{teamId,isLeader,leaderName:leader?.name||null,githubLink};
 }
-async function saveRepoLink(ctx,event,canonical){
-  const write=column=>{
-    const changes={[column]:canonical};
-    return ctx.teamId?withEvent(db.from('participants').update(changes).eq('team_id',ctx.teamId),event):withEvent(db.from('participants').update(changes).eq('id',ctx.userId),event);
-  };
-  let result=await write('github_link').select('id');
-  if(result.error?.code===MISSING_COLUMN)result=await write('github_profile').select('id');
-  return result;
+function saveRepoLink(ctx,event,canonical){
+  const query=withEvent(db.from('participants').update({github_link:canonical}),event);
+  return (ctx.teamId?query.eq('team_id',ctx.teamId):query.eq('id',ctx.userId)).select('id');
 }
 router.get('/repository',async(req,res,next)=>{try{const [ctx,open]=await Promise.all([teamContext(req.user.userId,req.event),getSubmissionsOpen()]);res.json({githubLink:ctx.githubLink,submissionsOpen:open,isLeader:ctx.isLeader,teamName:ctx.teamId,leaderName:ctx.leaderName});}catch(error){next(error);}});
 router.put('/repository',async(req,res,next)=>{try{
@@ -94,6 +79,7 @@ router.put('/repository',async(req,res,next)=>{try{
   const check=await checkRepository(req.body.githubLink);
   if(!check.ok)return res.status(check.status).json({message:check.message});
   const result=await saveRepoLink(ctx,req.event,check.canonical);
+  if(missingRepoColumn(result.error))return res.status(503).json({message:'Repository submissions are temporarily unavailable. Ask an organizer to finish database setup.'});
   if(result.error)throw result.error;
   if(!result.data?.length)return res.status(404).json({message:'Participant not found'});
   res.json({message:'Project repository saved for your whole team',githubLink:check.canonical});
