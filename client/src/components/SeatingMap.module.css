@@ -42,6 +42,10 @@
     font-size: 13px;
 }
 
+.entryArrowPhone {
+    display: none;
+}
+
 .blockInactive {
     fill: var(--seat-red);
     stroke: var(--seat-red);
@@ -97,5 +101,13 @@
         transform-box: fill-box;
         transform-origin: center;
         transform: rotate(-90deg);
+    }
+
+    .portraitMap .entryArrowDesktop {
+        display: none;
+    }
+
+    .portraitMap .entryArrowPhone {
+        display: inline;
     }
 }

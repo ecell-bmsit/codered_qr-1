@@ -184,7 +184,9 @@ export default function SeatingMap({ teamName = '', lab = '' }) {
                 <g transform={isKalpanaChawla ? 'translate(379, 8)' : 'translate(67, 660)'}>
                     <g className={styles.entry}>
                         <rect className={styles.entryBackground} width="92" height="34" />
-                        <text x="10" y="22" className={styles.entryText}>{isKalpanaChawla ? 'ENTRY ▼' : 'ENTRY ▲'}</text>
+                        <text x="10" y="22" className={styles.entryText}>
+                            {isKalpanaChawla ? <>ENTRY <tspan className={styles.entryArrowDesktop}>▼</tspan><tspan className={styles.entryArrowPhone}>◀</tspan></> : 'ENTRY ▲'}
+                        </text>
                     </g>
                 </g>
 

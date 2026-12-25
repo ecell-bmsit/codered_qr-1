@@ -1,123 +1,253 @@
 [
   {
     "label": "Right side",
+    "chairs": 8,
+    "rows": [
+      [
+        [
+          null,
+          1
+        ],
+        [
+          "Parallax",
+          4
+        ],
+        [
+          "Vortex",
+          3
+        ]
+      ],
+      [
+        [
+          "Telepath",
+          4
+        ],
+        [
+          "Innov8ors",
+          4
+        ]
+      ],
+      [
+        [
+          "HoneyPot",
+          4
+        ],
+        [
+          "Innovison",
+          4
+        ]
+      ],
+      [
+        [
+          "QuadCore",
+          4
+        ],
+        [
+          "Ice-cream Brownie",
+          4
+        ]
+      ],
+      [
+        [
+          "NI (no intelligence)",
+          4
+        ],
+        [
+          "Doomsday",
+          4
+        ]
+      ],
+      [
+        [
+          "StrawHats",
+          4
+        ],
+        [
+          "Corsair Devs",
+          4
+        ]
+      ],
+      [
+        [
+          "Mountain Dew",
+          4
+        ],
+        [
+          "Aera",
+          4
+        ]
+      ],
+      [
+        [
+          "404BRAIN",
+          4
+        ],
+        [
+          "ThinkSync",
+          4
+        ]
+      ],
+      [
+        [
+          "Binary Bandits",
+          4
+        ],
+        [
+          "MARSZ",
+          4
+        ]
+      ],
+      [
+        [
+          "404",
+          4
+        ],
+        [
+          "RTX 6090",
+          4
+        ]
+      ],
+      [
+        [
+          "Naanga Naalu Per",
+          4
+        ],
+        [
+          "Game Of Codes",
+          4
+        ]
+      ],
+      [
+        [
+          null,
+          4
+        ],
+        [
+          "Cicada",
+          4
+        ]
+      ]
+    ]
+  },
+  {
+    "label": "Left side",
     "chairs": 10,
     "rows": [
       [
         [
-          "ModiFY",
-          4
+          null,
+          2
         ],
         [
           "RAGNOR",
           4
         ],
         [
-          null,
-          2
+          "ModiFY",
+          4
         ]
       ],
       [
         [
-          "Nexora",
-          4
+          null,
+          2
         ],
         [
           "ColdBoot",
           4
         ],
         [
-          null,
-          2
+          "Nexora",
+          4
         ]
       ],
       [
         [
-          "PHOTON",
-          4
+          null,
+          2
         ],
         [
           "Backpropagators",
           4
         ],
         [
-          null,
-          2
+          "PHOTON",
+          4
         ]
       ],
       [
         [
-          "deadline destroyers",
-          4
+          null,
+          2
         ],
         [
           "Seven",
           4
         ],
         [
-          null,
-          2
+          "deadline destroyers",
+          4
         ]
       ],
       [
         [
-          "Osama-bin-lagging",
-          4
+          null,
+          2
         ],
         [
           "up_late",
           4
         ],
         [
-          null,
-          2
+          "Osama-bin-lagging",
+          4
         ]
       ],
       [
         [
-          "RootTrace",
-          4
+          null,
+          2
         ],
         [
           "Sheru.dev",
           4
         ],
         [
-          null,
-          2
+          "RootTrace",
+          4
         ]
       ],
       [
         [
-          "The Companions",
-          4
+          null,
+          2
         ],
         [
           "Degrees of Freedom",
           4
         ],
         [
-          null,
-          2
+          "The Companions",
+          4
         ]
       ],
       [
         [
-          "AfterHours",
-          4
+          null,
+          2
         ],
         [
           "ZAEMON SQUAD",
           4
         ],
         [
-          null,
-          2
+          "AfterHours",
+          4
         ]
       ],
       [
         [
-          "Kassette",
+          null,
           3
         ],
         [
@@ -125,13 +255,13 @@
           4
         ],
         [
-          null,
+          "Kassette",
           3
         ]
       ],
       [
         [
-          "Cipher",
+          "FULCRUM",
           3
         ],
         [
@@ -139,13 +269,13 @@
           4
         ],
         [
-          "FULCRUM",
+          "Cipher",
           3
         ]
       ],
       [
         [
-          "Enthos",
+          "The Trio",
           3
         ],
         [
@@ -153,13 +283,13 @@
           4
         ],
         [
-          "The Trio",
+          "Enthos",
           3
         ]
       ],
       [
         [
-          "Lunatics",
+          "Nova",
           3
         ],
         [
@@ -167,138 +297,8 @@
           4
         ],
         [
-          "Nova",
+          "Lunatics",
           3
-        ]
-      ]
-    ]
-  },
-  {
-    "label": "Left side",
-    "chairs": 8,
-    "rows": [
-      [
-        [
-          "Vortex",
-          3
-        ],
-        [
-          "Parallax",
-          4
-        ],
-        [
-          null,
-          1
-        ]
-      ],
-      [
-        [
-          "Innov8ors",
-          4
-        ],
-        [
-          "Telepath",
-          4
-        ]
-      ],
-      [
-        [
-          "Innovison",
-          4
-        ],
-        [
-          "HoneyPot",
-          4
-        ]
-      ],
-      [
-        [
-          "Ice-cream Brownie",
-          4
-        ],
-        [
-          "QuadCore",
-          4
-        ]
-      ],
-      [
-        [
-          "Doomsday",
-          4
-        ],
-        [
-          "NI (no intelligence)",
-          4
-        ]
-      ],
-      [
-        [
-          "Corsair Devs",
-          4
-        ],
-        [
-          "StrawHats",
-          4
-        ]
-      ],
-      [
-        [
-          "Aera",
-          4
-        ],
-        [
-          "Mountain Dew",
-          4
-        ]
-      ],
-      [
-        [
-          "ThinkSync",
-          4
-        ],
-        [
-          "404BRAIN",
-          4
-        ]
-      ],
-      [
-        [
-          "MARSZ",
-          4
-        ],
-        [
-          "Binary Bandits",
-          4
-        ]
-      ],
-      [
-        [
-          "RTX 6090",
-          4
-        ],
-        [
-          "404",
-          4
-        ]
-      ],
-      [
-        [
-          "Game Of Codes",
-          4
-        ],
-        [
-          "Naanga Naalu Per",
-          4
-        ]
-      ],
-      [
-        [
-          "Cicada",
-          4
-        ],
-        [
-          null,
-          4
         ]
       ]
     ]
