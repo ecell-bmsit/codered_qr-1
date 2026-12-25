@@ -42,6 +42,14 @@ function haystack(item){
   return `${p.name} ${p.email} ${p.participant_id} ${p.team_id||''} ${p.hall||''} ${p.seat_number||''} ${p.college||''} ${p.mobile||''} ${p.track||''}`.toLowerCase();
 }
 
+function volunteerHaystack(item){
+  return `${item.name||''} ${item.cardCode||''} volunteer`.toLowerCase();
+}
+
+function volunteerKey(cardCode){
+  return `volunteer:${cardCode}`;
+}
+
 function DeskBack({onClick,to}){
   if(onClick)return <button type="button" className="back-btn" onClick={onClick}>BACK</button>;
   return <BackButton to={to}/>;
@@ -57,6 +65,7 @@ export function ResourceTracking(){
   const [data,setData]=useState(null);
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('all');
+  const [audience,setAudience]=useState('all');
   const [error,setError]=useState('');
   const headingRef=useRef(null);
   const viewRef=useRef({section:'',day:'',selected:'',historyOpen:false,personId:''});
@@ -94,15 +103,27 @@ export function ResourceTracking(){
   const sectionItems=useMemo(()=>section==='food'?(day?dayItems(resources||[],day):[]):(sectionGroup(resources||[],section)?.items||[]),[resources,section,day]);
   const selectedResource=resources?.find(item=>item.id===selected)||data?.resource||null;
   const selectedPerson=data?.participants?.find(item=>item.participant.id===personId)||null;
+  const selectedVolunteer=personId.startsWith('volunteer:')?data?.volunteers?.find(item=>volunteerKey(item.cardCode)===personId)||null:null;
 
   const shown=useMemo(()=>{
     const needle=query.trim().toLowerCase();
     return (data?.participants||[]).filter(item=>{
+      if(audience==='volunteers')return false;
       if(filter==='out'&&!item.outstanding)return false;
       if(filter==='clear'&&item.outstanding)return false;
       return !needle||haystack(item).includes(needle);
     });
-  },[data,query,filter]);
+  },[data,query,filter,audience]);
+
+  const shownVolunteers=useMemo(()=>{
+    const needle=query.trim().toLowerCase();
+    return (data?.volunteers||[]).filter(item=>{
+      if(audience==='participants')return false;
+      if(filter==='out'&&!item.outstanding)return false;
+      if(filter==='clear'&&item.outstanding)return false;
+      return !needle||volunteerHaystack(item).includes(needle);
+    });
+  },[data,query,filter,audience]);
 
   function choose(id){
     setSelected(id);
@@ -110,6 +131,7 @@ export function ResourceTracking(){
     setPersonId('');
     setQuery('');
     setFilter('all');
+    setAudience('all');
     setError('');
     setData(null);
   }
@@ -130,6 +152,7 @@ export function ResourceTracking(){
     setPersonId('');
     setQuery('');
     setFilter('all');
+    setAudience('all');
   }
 
   function goBack(){
@@ -143,11 +166,15 @@ export function ResourceTracking(){
   function exportCsv(){
     if(!data)return;
     const rows=[
-      ['Name','Email','Participant ID','Team','Hall','Seat','College','Mobile','Track','Issued','Returned','Outstanding','Issued at','Issued by','Returned at','Returned by','Last activity','Last volunteer'],
+      ['Group','Name','Email','Participant ID','Team','Hall','Seat','College','Mobile','Track','Issued','Returned','Outstanding','Issued at','Issued by','Returned at','Returned by','Last activity','Last volunteer'],
       ...shown.map(item=>[
-        item.participant.name,item.participant.email,item.participant.participant_id,item.participant.team_id,
+        'Participant',item.participant.name,item.participant.email,item.participant.participant_id,item.participant.team_id,
         item.participant.hall,item.participant.seat_number,item.participant.college,item.participant.mobile,item.participant.track,
         item.claims,item.returns,item.outstanding,item.issuedAt,item.issuedBy,item.returnedAt,item.returnedBy,item.lastActivity,item.lastVolunteer
+      ]),
+      ...shownVolunteers.map(item=>[
+        'Volunteer',item.name,'',item.cardCode,'','','','','','',
+        item.claims,item.returns,item.outstanding,item.issuedAt,item.issuedBy,item.returnedAt,item.returnedBy,item.lastActivity,item.issuedBy
       ])
     ];
     const blob=new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
@@ -160,7 +187,7 @@ export function ResourceTracking(){
   }
 
   const drilled=Boolean(section||selected);
-  const title=personId?(selectedPerson?.participant.name||'Issue details'):historyOpen?'Issue history':selected?(selectedResource?.name||'Selected resource'):day?dayTitle(day):section?sectionTitle(section):'Resource tracking';
+  const title=personId?(selectedVolunteer?.name||selectedPerson?.participant.name||'Issue details'):historyOpen?'Issue history':selected?(selectedResource?.name||'Selected resource'):day?dayTitle(day):section?sectionTitle(section):'Resource tracking';
   const intro=!section
     ?'Choose a section. Food opens days, then that day’s meals.'
     :personId
@@ -234,7 +261,7 @@ export function ResourceTracking(){
       <section className="panel tracking-chosen">
         <div>
           <h2>{selectedResource?.name||'Selected resource'}</h2>
-          <p>{data?`${data.stats.uniqueParticipants} participant${data.stats.uniqueParticipants===1?'':'s'} · ${data.stats.outstanding} still out`:'Loading issue history…'}</p>
+          <p>{data?`${data.stats.uniqueParticipants} participant${data.stats.uniqueParticipants===1?'':'s'} · ${data.stats.uniqueVolunteers||0} volunteer${data.stats.uniqueVolunteers===1?'':'s'} · ${data.stats.outstanding} still out`:'Loading issue history…'}</p>
         </div>
         <button type="button" className="secondary" onClick={()=>choose('')}>CHANGE ITEM</button>
       </section>
@@ -243,38 +270,87 @@ export function ResourceTracking(){
 
       {data&&<>
         <section className="tracking-tools">
-          <label>Search participants
-            <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Name, email, team, hall, seat, or ID"/>
+          <label>Search people
+            <input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Name, email, team, hall, seat, ID, or volunteer card"/>
           </label>
+          <div className="tracking-filters" role="group" aria-label="Who received this item">
+            <button type="button" className={audience==='all'?'':'secondary'} aria-pressed={audience==='all'} onClick={()=>setAudience('all')}>ALL</button>
+            <button type="button" className={audience==='participants'?'':'secondary'} aria-pressed={audience==='participants'} onClick={()=>setAudience('participants')}>PARTICIPANTS</button>
+            <button type="button" className={audience==='volunteers'?'':'secondary'} aria-pressed={audience==='volunteers'} onClick={()=>setAudience('volunteers')}>VOLUNTEERS</button>
+          </div>
           <div className="tracking-filters" role="group" aria-label="Issue status">
             <button type="button" className={filter==='all'?'':'secondary'} aria-pressed={filter==='all'} onClick={()=>setFilter('all')}>ALL</button>
             <button type="button" className={filter==='out'?'':'secondary'} aria-pressed={filter==='out'} onClick={()=>setFilter('out')}>STILL OUT</button>
             <button type="button" className={filter==='clear'?'':'secondary'} aria-pressed={filter==='clear'} onClick={()=>setFilter('clear')}>RETURNED</button>
           </div>
-          <button type="button" className="secondary" onClick={exportCsv} disabled={!shown.length}>EXPORT CSV</button>
+          <button type="button" className="secondary" onClick={exportCsv} disabled={!shown.length&&!shownVolunteers.length}>EXPORT CSV</button>
         </section>
 
-        {shown.length===0
-          ?<section className="panel empty"><h2>No matching issues</h2><p>{data.participants.length?'Try another search or status filter.':'Nobody has received this item yet. Issues appear here after a badge tap.'}</p></section>
-          :<section className="panel tracking-people-panel" aria-label="People who received this item">
-            <ul className="tracking-people">{shown.map(item=>{
-              const outstanding=Boolean(item.outstanding);
-              return <li key={item.participant.id}>
-                <button type="button" className={`tracking-person ${outstanding?'is-out':'is-clear'}`} onClick={()=>setPersonId(item.participant.id)}>
-                  <span>
-                    <strong>{item.participant.name}</strong>
-                    <small>{item.participant.participant_id}{item.participant.team_id?` · Team ${item.participant.team_id}`:' · No team'}</small>
-                  </span>
-                  <em>{outstanding?'STILL OUT':'RETURNED'}</em>
-                </button>
-              </li>;
-            })}</ul>
-          </section>}
+        {shown.length===0&&shownVolunteers.length===0
+          ?<section className="panel empty"><h2>No matching issues</h2><p>{(audience==='volunteers'?data.volunteers?.length:audience==='participants'?data.participants.length:(data.participants.length||data.volunteers?.length))?'Try another search or status filter.':audience==='volunteers'?'No volunteer has received this item yet. Volunteer issues appear here after a volunteer card scan.':'Nobody has received this item yet. Issues appear here after a badge tap.'}</p></section>
+          :<>
+            {audience!=='volunteers'&&shown.length>0&&<section className="panel tracking-people-panel" aria-label="Participants who received this item">
+              <h2>Participants</h2>
+              <ul className="tracking-people">{shown.map(item=>{
+                const outstanding=Boolean(item.outstanding);
+                return <li key={item.participant.id}>
+                  <button type="button" className={`tracking-person ${outstanding?'is-out':'is-clear'}`} onClick={()=>setPersonId(item.participant.id)}>
+                    <span>
+                      <strong>{item.participant.name}</strong>
+                      <small>{item.participant.participant_id}{item.participant.team_id?` · Team ${item.participant.team_id}`:' · No team'}</small>
+                    </span>
+                    <em>{outstanding?'STILL OUT':'RETURNED'}</em>
+                  </button>
+                </li>;
+              })}</ul>
+            </section>}
+            {audience!=='participants'&&shownVolunteers.length>0&&<section className="panel tracking-people-panel" aria-label="Volunteers who received this item">
+              <h2>Volunteers</h2>
+              <ul className="tracking-people">{shownVolunteers.map(item=>{
+                const outstanding=Boolean(item.outstanding);
+                return <li key={item.cardCode}>
+                  <button type="button" className={`tracking-person ${outstanding?'is-out':'is-clear'}`} onClick={()=>setPersonId(volunteerKey(item.cardCode))}>
+                    <span>
+                      <strong>{item.name}</strong>
+                      <small>{item.cardCode}{item.assigned?'':' · Unassigned card'}</small>
+                    </span>
+                    <em>{outstanding?'STILL OUT':'RETURNED'}</em>
+                  </button>
+                </li>;
+              })}</ul>
+            </section>}
+          </>}
       </>}
     </>}
 
     {selected&&historyOpen&&personId&&<>
-      {!selectedPerson&&!error&&<section className="panel" aria-busy="true">Loading issue details…</section>}
+      {!selectedPerson&&!selectedVolunteer&&!error&&<section className="panel" aria-busy="true">Loading issue details…</section>}
+      {selectedVolunteer&&(()=>{
+        const item=selectedVolunteer;
+        const outstanding=Boolean(item.outstanding);
+        return <article className={`panel tracking-card ${outstanding?'is-out':'is-clear'}`}>
+          <div className="tracking-card-head">
+            <div>
+              <p>Volunteer · {item.cardCode}{item.assigned?'':' · Unassigned card'}</p>
+            </div>
+            <strong className="tracking-state">{outstanding?'STILL OUT':'RETURNED'}</strong>
+          </div>
+          <dl className="tracking-facts">
+            <div><dt>Card</dt><dd>{item.cardCode}</dd></div>
+            <div><dt>Assignment</dt><dd>{item.assigned?item.name:'Unassigned volunteer'}</dd></div>
+            <div><dt>Issue time</dt><dd><time dateTime={item.issuedAt||undefined}>{formatWhen(item.issuedAt)}</time>{item.issuedAt?<small>{ago(item.issuedAt)}</small>:null}</dd></div>
+            <div><dt>Issued by</dt><dd>{item.issuedBy||'Volunteer unavailable'}</dd></div>
+            <div><dt>Return time</dt><dd>{item.returnedAt?<><time dateTime={item.returnedAt}>{formatWhen(item.returnedAt)}</time><small>{ago(item.returnedAt)}</small></>:'Not returned'}</dd></div>
+            <div><dt>Returned by</dt><dd>{item.returnedBy||(outstanding?'Still with volunteer':'—')}</dd></div>
+            <div><dt>Issued / returned</dt><dd>{item.claims} issued · {item.returns} returned</dd></div>
+            <div><dt>{outstanding?'Held for':'Last activity'}</dt><dd>{outstanding?heldFor(item.issuedAt):formatWhen(item.lastActivity)}</dd></div>
+          </dl>
+          {item.events?.length>0&&<div className="tracking-history">
+            <h3>Issue history</h3>
+            <ol>{item.events.map(event=><li key={event.id}><strong>{event.action==='return'?'Returned':'Issued'}</strong> <time dateTime={event.timestamp}>{formatWhen(event.timestamp)}</time> · {event.volunteer||'Volunteer unavailable'}</li>)}</ol>
+          </div>}
+        </article>;
+      })()}
       {selectedPerson&&(()=>{
         const item=selectedPerson;
         const outstanding=Boolean(item.outstanding);

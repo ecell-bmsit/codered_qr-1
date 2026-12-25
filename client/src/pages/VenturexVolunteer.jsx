@@ -4,7 +4,7 @@ import {api} from '../api';
 import {useInventory,useInventoryAction} from '../useInventory';
 import {useAuth} from '../auth';
 import {venturexBadgeNumber} from '../printedQr';
-import {VolunteerQrCamera} from './VolunteerQrCamera';
+import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 
 export function VenturexVolunteer(){
   const {logout}=useAuth();
@@ -16,7 +16,7 @@ export function VenturexVolunteer(){
   const [message,setMessage]=useState('');
   const [help,setHelp]=useState([]);
   const [pending,setPending]=useState([]);
-  useEffect(()=>{api('/api/venturex/help').then(body=>setHelp(body.helpRequests)).catch(()=>{});api('/api/venturex/challenges').then(body=>setPending(body.pending||[])).catch(()=>{});},[]);
+  useEffect(()=>{preloadVolunteerQrCamera();api('/api/venturex/help').then(body=>setHelp(body.helpRequests)).catch(()=>{});api('/api/venturex/challenges').then(body=>setPending(body.pending||[])).catch(()=>{});},[]);
   async function review(id,action){
     setBusy(true);setMessage('');
     try{await api('/api/venturex/challenges/action',{method:'POST',body:JSON.stringify({action,submission:id,note:action==='rejected'?'Needs more detail':''})});setPending(current=>current.filter(item=>item.id!==id));setMessage('Challenge review saved.');}

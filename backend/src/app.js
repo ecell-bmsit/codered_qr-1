@@ -12,7 +12,7 @@ function originAllowed(origin,req){
   return false;
 }
 function createApp(){
-  const app=express();app.disable('x-powered-by');app.set('trust proxy',1);app.use(helmet({contentSecurityPolicy:false,crossOriginResourcePolicy:false,strictTransportSecurity:config.nodeEnv==='production'?undefined:false}));app.use(compression());
+  const app=express();app.disable('x-powered-by');app.set('trust proxy',1);app.use(helmet({crossOriginResourcePolicy:false,strictTransportSecurity:config.nodeEnv==='production'?undefined:false}));app.use(compression());
   app.use(cors((req,cb)=>{
     const origin=req.get('origin');
     if(origin&&!originAllowed(origin,req))return cb(new Error('Origin not allowed'));

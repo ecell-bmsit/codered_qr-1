@@ -6,42 +6,81 @@ const {TOKEN,UUID,hashToken,decryptToken,pair,safeUrl,connectionStatus}=require(
 const {coderedEvent,withEvent,runEventQuery,writeWithEvent,staffAllowed}=require('../event');
 const router=express.Router();
 
+function isTeamScoped(resource){
+  return resource.category==='accommodation'||String(resource.name||'').toLowerCase().includes('bag');
+}
+function claimLimit(resource){
+  return resource.category==='coffee'||String(resource.name||'').toLowerCase().includes('coffee')?3:1;
+}
+function resourceEligibility(resource,claims,returns){
+  const teamScoped=isTeamScoped(resource);
+  const active=Math.max(0,claims-returns);
+  const limit=claimLimit(resource);
+  // Sleeping bags can be issued again after a return. Food and coffee stay lifetime-limited.
+  const used=teamScoped?active:claims;
+  return {...resource,claim_count:used,active_quantity:active,claim_limit:limit,can_issue:used<limit&&resource.distributed_quantity<resource.total_quantity,can_return:active>0,team_scoped:teamScoped};
+}
+
 async function resourceState(participant){
   const event=participant.event_id?{id:participant.event_id}:await coderedEvent();
-  const resources=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),event).order('name');
+  const [resources,team]=await Promise.all([
+    withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),event).order('name'),
+    participant.team_id?withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),event):Promise.resolve({data:[{id:participant.id}]})
+  ]);
   if(resources.error)throw resources.error;
-  let participantIds=[participant.id];
-  if(participant.team_id){const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),event);if(team.error)throw team.error;participantIds=(team.data||[]).map(p=>p.id);}
+  if(team.error)throw team.error;
+  const participantIds=participant.team_id?(team.data||[]).map(p=>p.id):[participant.id];
   const transactions=await runEventQuery(event,scope=>withEvent(db.from('transactions').select('user_id,resource_id,action').in('user_id',participantIds).in('action',['claim','return']),scope));
   if(transactions.error)throw transactions.error;
   return (resources.data||[]).map(resource=>{
-    const teamScoped=resource.category==='accommodation'||resource.name.toLowerCase().includes('bag');
+    const teamScoped=isTeamScoped(resource);
     const relevant=(transactions.data||[]).filter(t=>t.resource_id===resource.id&&(teamScoped||t.user_id===participant.id));
     const claims=relevant.filter(t=>t.action==='claim').length;
     const returns=relevant.filter(t=>t.action==='return').length;
-    const active=Math.max(0,claims-returns);
-    const limit=resource.category==='coffee'||resource.name.toLowerCase().includes('coffee')?3:1;
-    return {...resource,claim_count:claims,active_quantity:active,claim_limit:limit,can_issue:claims<limit&&resource.distributed_quantity<resource.total_quantity,can_return:active>0,team_scoped:teamScoped};
+    return resourceEligibility(resource,claims,returns);
   });
 }
 
 async function resourceCheck(participant,resource){
-  const teamScoped=resource.category==='accommodation'||resource.name.toLowerCase().includes('bag');
+  const teamScoped=isTeamScoped(resource);
+  const eventScope=participant.event_id?{id:participant.event_id}:await coderedEvent();
   let participantIds=[participant.id];
   if(teamScoped&&participant.team_id){
-    const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),participant.event_id?{id:participant.event_id}:await coderedEvent());
+    const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),eventScope);
     if(team.error)throw team.error;
     participantIds=(team.data||[]).map(p=>p.id);
   }
-  const eventScope=participant.event_id?{id:participant.event_id}:await coderedEvent();
   const transactions=await runEventQuery(eventScope,scope=>withEvent(db.from('transactions').select('user_id,action').eq('resource_id',resource.id).in('user_id',participantIds).in('action',['claim','return']),scope));
   if(transactions.error)throw transactions.error;
   const relevant=(transactions.data||[]).filter(t=>teamScoped||t.user_id===participant.id);
   const claims=relevant.filter(t=>t.action==='claim').length;
   const returns=relevant.filter(t=>t.action==='return').length;
-  const active=Math.max(0,claims-returns);
-  const limit=resource.category==='coffee'||resource.name.toLowerCase().includes('coffee')?3:1;
-  return {...resource,claim_count:claims,active_quantity:active,claim_limit:limit,can_issue:claims<limit&&resource.distributed_quantity<resource.total_quantity,can_return:active>0,team_scoped:teamScoped};
+  return resourceEligibility(resource,claims,returns);
+}
+
+// Older database functions still count lifetime sleeping-bag claims. After a return,
+// one teammate may take the bag again, and a second issue stays blocked while it is out.
+async function reissueReturnedBag({participant,tagId,resourceId,volunteerId,requestId,event}){
+  const scope=event?.id?event:(participant.event_id?{id:participant.event_id}:await coderedEvent());
+  const resource=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),scope).eq('id',resourceId).maybeSingle();
+  if(resource.error)throw resource.error;
+  if(!resource.data||!isTeamScoped(resource.data))return null;
+  const checked=await resourceCheck({...participant,event_id:participant.event_id||scope?.id},resource.data);
+  if(!checked.can_issue)return {blocked:checked.active_quantity>=checked.claim_limit?'This team already has a sleeping bag.':(resource.data.distributed_quantity>=resource.data.total_quantity?'Resource out of stock':'Cannot issue this item.')};
+  const prior=await runEventQuery(scope,s=>withEvent(db.from('nfc_events').select('metadata').eq('request_id',requestId),s).maybeSingle());
+  if(prior.error)throw prior.error;
+  if(prior.data)return {data:{duplicate:true,participantName:participant.name,resourceName:resource.data.name,action:'claim',...(prior.data.metadata||{})}};
+  const stock=await db.from('resources').update({distributed_quantity:resource.data.distributed_quantity+1}).eq('id',resourceId).eq('distributed_quantity',resource.data.distributed_quantity).select('id').maybeSingle();
+  if(stock.error)throw stock.error;
+  if(!stock.data)return {blocked:'Resource out of stock'};
+  const claimed=await writeWithEvent(scope,fields=>db.from('transactions').insert({user_id:participant.id,resource_id:resourceId,volunteer_id:volunteerId,action:'claim',...fields}));
+  if(claimed.error){
+    await db.from('resources').update({distributed_quantity:resource.data.distributed_quantity}).eq('id',resourceId);
+    throw claimed.error;
+  }
+  const logged=await writeWithEvent(scope,fields=>db.from('nfc_events').insert({tag_id:tagId,actor_id:volunteerId,actor_role:'volunteer',event_type:'resource_issued',resource_id:resourceId,request_id:requestId,metadata:{participantName:participant.name,resourceName:resource.data.name,action:'claim'},...fields}));
+  if(logged.error&&logged.error.code!=='23505')throw logged.error;
+  return {data:{participantName:participant.name,resourceName:resource.data.name,action:'claim',duplicate:false}};
 }
 
 router.get('/tags/:token',async(req,res,next)=>{try{
@@ -134,10 +173,10 @@ router.post('/volunteer-action',requireAuth,async(req,res,next)=>{try{
     const resource=await db.from('resources').select('id').eq('id',resourceId).eq('event_id',event.data.id).maybeSingle();
     if(resource.error)throw resource.error;
     if(!resource.data)return res.status(404).json({message:'CodeRed resource not found'});
-    const tag=await runEventQuery({id:event.data.id},scope=>withEvent(db.from('participant_tags').select('participant_id').eq('public_token_hash',hashToken(token)),scope).maybeSingle());
+    const tag=await runEventQuery({id:event.data.id},scope=>withEvent(db.from('participant_tags').select('id,participant_id').eq('public_token_hash',hashToken(token)),scope).maybeSingle());
     if(tag.error)throw tag.error;
     if(!tag.data)return res.status(410).json({message:'Badge is inactive'});
-    const participant=await db.from('participants').select('id').eq('id',tag.data.participant_id).eq('event_id',event.data.id).maybeSingle();
+    const participant=await db.from('participants').select('id,name,team_id,event_id').eq('id',tag.data.participant_id).eq('event_id',event.data.id).maybeSingle();
     if(participant.error)throw participant.error;
     if(!participant.data)return res.status(403).json({message:'Badge belongs to another event'});
   }
@@ -149,11 +188,24 @@ router.post('/volunteer-action',requireAuth,async(req,res,next)=>{try{
   const fallback=event.data&&rpc.error&&(['PGRST202','42883'].includes(rpc.error.code)||String(rpc.error.message||'').includes('Badge is not active in this event'))
     ?await db.rpc('process_nfc_resource_action',{p_tag_hash:hashToken(token),p_resource_id:resourceId,p_volunteer_id:volunteerId,p_action:action,p_request_id:requestId})
     :rpc;
-  const {data,error}=fallback;
+  let {data,error}=fallback;
+  if(error&&action==='claim'&&String(error.message||'').includes('Claim limit reached')&&event.data){
+    const tag=await runEventQuery({id:event.data.id},scope=>withEvent(db.from('participant_tags').select('id,participant_id').eq('public_token_hash',hashToken(req.body.token)),scope).maybeSingle());
+    if(tag.error)throw tag.error;
+    const participant=tag.data?await db.from('participants').select('id,name,team_id,event_id').eq('id',tag.data.participant_id).maybeSingle():{data:null};
+    if(participant.error)throw participant.error;
+    if(tag.data&&participant.data){
+      const retried=await reissueReturnedBag({participant:participant.data,tagId:tag.data.id,resourceId:req.body.resourceId,volunteerId,requestId:req.body.requestId,event:event.data});
+      if(retried?.data){data=retried.data;error=null;}
+      else if(retried?.blocked)return res.status(409).json({message:retried.blocked});
+    }
+  }
   if(error){if(error.message.includes('transactions_user_id_fkey')||error.message.includes('transactions_volunteer_id_fkey'))return res.status(503).json({message:'Resource tracking setup is incomplete. Apply database migration 005.'});const known=['Badge is inactive','Badge is not active in this event','Resource not found','Resource is not in this event','Volunteer is not assigned to this event','Claim limit reached','Resource out of stock','No active claim to return'];const message=known.find(item=>error.message.includes(item))||'Could not record this resource action';return res.status(message==='Badge is inactive'||message==='Badge is not active in this event'?410:409).json({message});}
   res.json({message:data.duplicate?'This action was already recorded':`${data.resourceName} ${action==='claim'?'issued':'returned'} for ${data.participantName}.`,result:data});
 }catch(error){next(error);}});
 module.exports=router;
 module.exports.resourceCheck=resourceCheck;
 module.exports.resourceState=resourceState;
+module.exports.resourceEligibility=resourceEligibility;
+module.exports.reissueReturnedBag=reissueReturnedBag;
 module.exports.actingVolunteerId=actingVolunteerId;

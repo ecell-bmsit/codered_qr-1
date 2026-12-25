@@ -8,6 +8,7 @@ function destination(raw){
   if(printed)return printed;
   try{
     const url=new URL(raw,window.location.origin);
+    if(url.origin!==window.location.origin)return null;
     const profile=url.pathname.match(/^\/p\/([a-z0-9_]{2,80})\/?$/i);
     if(profile)return `/p/${profile[1]}`;
   }catch{}

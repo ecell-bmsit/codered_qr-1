@@ -1,4 +1,3 @@
-const {randomUUID}=require('node:crypto');
 const express=require('express');
 const db=require('../db');
 const {optionalUser,requireAuth,issueSession}=require('../auth');
@@ -6,6 +5,7 @@ const {UUID,createToken,encryptToken,hashToken,pair,safeUrl,connectionStatus}=re
 const {limiter,fail,succeed}=require('../rateLimit');
 const {sendLoginCode}=require('./auth');
 const {handleFromName}=require('../handle');
+const {resourceEligibility,reissueReturnedBag}=require('./nfc');
 const config=require('../config');
 const router=express.Router();
 const validBadge=value=>/^VX26(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|130)$/.test(value);
@@ -25,6 +25,8 @@ async function venturexEvent(){
 async function allowed(user,eventId){
   if(user.eventKey!=='venturex26')return false;
   if(user.role==='participant'){
+    const event=await venturexEvent();
+    if(!event||event.status!=='open')return false;
     const result=await db.from('participants').select('id').eq('id',user.userId).eq('event_id',eventId).maybeSingle();
     if(result.error)throw result.error;
     return Boolean(result.data);
@@ -135,6 +137,10 @@ router.post('/auth/otp/generate',limiter('otp-generate'),async(req,res,next)=>{t
   if(!validEmail(email))return res.status(400).json({message:'A valid email is required'});
   const event=await venturexEvent();
   if(!eventOpen(event,res))return;
+  let participant=await db.from('participants').select('id').eq('email',email).eq('event_id',event.id).maybeSingle();
+  if(!participant.error&&!participant.data)participant=await db.from('participants').select('id').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
+  if(participant.error)throw participant.error;
+  if(!participant.data)return res.status(403).json({message:'This email is not registered for VentureX 26'});
   await sendLoginCode(email,'venturex26');
   res.json({message:'A login code has been sent'});
 }catch(error){next(error);}});
@@ -149,16 +155,7 @@ router.post('/auth/otp/verify',limiter('otp-verify',{failuresOnly:true}),async(r
   let participant=await db.from('participants').select('*').eq('email',email).eq('event_id',event.id).maybeSingle();
   if(!participant.error&&!participant.data)participant=await db.from('participants').select('*').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
   if(participant.error)throw participant.error;
-  if(!participant.data){
-    const created=await db.from('participants').insert({event_id:event.id,email,name:email.split('@')[0].replace(/[._+-]+/g,' ').slice(0,100)||'Player',participant_id:'VX-OPEN-'+randomUUID().replace(/-/g,'').slice(0,10).toUpperCase(),qr_code:randomUUID(),onboarding_completed:false}).select('*').single();
-    if(created.error?.code==='23505'){
-      participant=await db.from('participants').select('*').eq('email',email).eq('event_id',event.id).maybeSingle();
-      if(!participant.error&&!participant.data)participant=await db.from('participants').select('*').ilike('email',exactIlike(email)).eq('event_id',event.id).maybeSingle();
-    }
-    else participant=created;
-    if(participant.error)throw participant.error;
-  }
-  if(!participant.data)return res.status(409).json({message:'Could not create VentureX participant'});
+  if(!participant.data){fail(req);return res.status(403).json({message:'This email is not registered for VentureX 26'});}
   succeed(req);
   issueSession(res,{userId:participant.data.id,role:'participant',eventId:event.id,eventKey:'venturex26',name:participant.data.name,email});
   res.json({user:{userId:participant.data.id,role:'participant',eventId:event.id,eventKey:'venturex26',name:participant.data.name,email,participantId:participant.data.participant_id,onboardingCompleted:participant.data.onboarding_completed===true}});
@@ -323,8 +320,7 @@ router.get('/resources/:resourceId/check',requireAuth,async(req,res,next)=>{try{
   if(history.error)throw history.error;
   const claims=(history.data||[]).filter(item=>item.action==='claim').length;
   const returns=(history.data||[]).filter(item=>item.action==='return').length;
-  const limit=resource.data.category==='coffee'||resource.data.name.toLowerCase().includes('coffee')?3:1;
-  res.json({badgeId:req.query.badgeId,participant:{name:owner.participant.name,participantId:owner.participant.participant_id,teamId:owner.participant.team_id},resource:{...resource.data,claim_count:claims,active_quantity:Math.max(0,claims-returns),claim_limit:limit,can_issue:claims<limit&&resource.data.distributed_quantity<resource.data.total_quantity,can_return:claims>returns,team_scoped:teamScoped}});
+  res.json({badgeId:req.query.badgeId,participant:{name:owner.participant.name,participantId:owner.participant.participant_id,teamId:owner.participant.team_id},resource:resourceEligibility(resource.data,claims,returns)});
 }catch(error){next(error);}});
 
 router.post('/resources/:resourceId/action',requireAuth,async(req,res,next)=>{try{
@@ -336,6 +332,11 @@ router.post('/resources/:resourceId/action',requireAuth,async(req,res,next)=>{tr
   const owner=await badgeOwner(badgeId,event.id);
   if(!owner)return res.status(410).json({message:'Badge is unassigned or inactive'});
   const result=await db.rpc('process_event_resource_action',{p_event_id:event.id,p_tag_hash:owner.tag.public_token_hash,p_resource_id:req.params.resourceId,p_volunteer_id:req.user.userId,p_action:action,p_request_id:requestId});
+  if(result.error&&action==='claim'&&String(result.error.message||'').includes('Claim limit reached')){
+    const retried=await reissueReturnedBag({participant:owner.participant,tagId:owner.tag.id,resourceId:req.params.resourceId,volunteerId:req.user.userId,requestId,event});
+    if(retried?.data)return res.json({message:retried.data.duplicate?'Action already recorded':`${retried.data.resourceName} issued for ${retried.data.participantName}`,result:retried.data});
+    if(retried?.blocked)return res.status(409).json({message:retried.blocked});
+  }
   if(result.error)return res.status(409).json({message:result.error.message});
   res.json({message:result.data.duplicate?'Action already recorded':`${result.data.resourceName} ${action==='claim'?'issued':'returned'} for ${result.data.participantName}`,result:result.data});
 }catch(error){next(error);}});

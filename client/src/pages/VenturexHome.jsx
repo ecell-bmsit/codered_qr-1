@@ -8,14 +8,14 @@ import {readVenturexCache,rememberVenturexHome} from '../venturexCache';
 
 export function VenturexHome(){
   const {user}=useAuth();
-  const [profile,setProfile]=useState(()=>readVenturexCache(user.userId)?.profile||null);
+  const [profile,setProfile]=useState(null);
   const [stats,setStats]=useState(()=>readVenturexCache(user.userId)?.stats||null);
   useEffect(()=>{
     let active=true;
     const cached=readVenturexCache(user.userId);
-    setProfile(cached?.profile||null);
+    setProfile(null);
     setStats(cached?.stats||null);
-    api('/api/venturex/me').then(({participant})=>{if(active){setProfile(participant);rememberVenturexHome(user.userId,{profile:participant});}}).catch(()=>{});
+    api('/api/venturex/me').then(({participant})=>{if(active)setProfile(participant);}).catch(()=>{});
     api('/api/venturex/network/stats').then(next=>{if(active){setStats(next);rememberVenturexHome(user.userId,{stats:next});}}).catch(()=>{});
     return()=>{active=false;};
   },[user.userId]);

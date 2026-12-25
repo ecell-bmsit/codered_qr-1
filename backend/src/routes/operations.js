@@ -44,13 +44,54 @@ function related(value){return Array.isArray(value)?value[0]||null:value||null;}
 router.get('/resources/:id/activity',async(req,res,next)=>{try{
   if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
   if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid resource ID'});
-  const [resource,transactions]=await Promise.all([
+  const volunteerLogsQuery=(()=>{
+    let query=db.from('volunteer_resource_logs').select('id,card_code,action,created_at,scanner_id,volunteers:scanner_id(id,name)').eq('resource_id',req.params.id).order('created_at',{ascending:false}).limit(3000);
+    if(req.event?.id)query=query.eq('event_id',req.event.id);
+    return query;
+  })();
+  const [resource,transactions,volunteerLogs]=await Promise.all([
     withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id),req.event).maybeSingle(),
-    runEventQuery(req.event,scope=>withEvent(db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id),scope).order('timestamp',{ascending:false}).limit(3000))
+    runEventQuery(req.event,scope=>withEvent(db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id),scope).order('timestamp',{ascending:false}).limit(3000)),
+    volunteerLogsQuery
   ]);
   if(resource.error)throw resource.error;
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
   if(transactions.error)throw transactions.error;
+  if(volunteerLogs.error&&!['42P01','PGRST205'].includes(volunteerLogs.error.code))throw volunteerLogs.error;
+  const volunteerRows=volunteerLogs.error?[]:(volunteerLogs.data||[]);
+  const cardCodes=[...new Set(volunteerRows.map(item=>item.card_code))];
+  const cards=cardCodes.length?await db.from('volunteer_qr_cards').select('card_code,staff_id,staff_role').in('card_code',cardCodes):{data:[]};
+  if(cards.error&&!['42P01','PGRST205'].includes(cards.error.code))throw cards.error;
+  const staffIds={admins:[],volunteers:[]};
+  for(const card of cards.data||[]){
+    if(card.staff_id&&card.staff_role==='admin')staffIds.admins.push(card.staff_id);
+    if(card.staff_id&&card.staff_role==='volunteer')staffIds.volunteers.push(card.staff_id);
+  }
+  const [adminRows,volunteerStaff]=await Promise.all([
+    staffIds.admins.length?db.from('admins').select('id,name').in('id',staffIds.admins):Promise.resolve({data:[]}),
+    staffIds.volunteers.length?db.from('volunteers').select('id,name').in('id',staffIds.volunteers):Promise.resolve({data:[]})
+  ]);
+  if(adminRows.error)throw adminRows.error;
+  if(volunteerStaff.error)throw volunteerStaff.error;
+  const staffNames=new Map([...(adminRows.data||[]),...(volunteerStaff.data||[])].map(row=>[row.id,row.name]));
+  const cardNames=new Map((cards.data||[]).map(card=>[card.card_code,card.staff_id?staffNames.get(card.staff_id)||null:null]));
+  const volunteerPeople=new Map();
+  for(const item of volunteerRows){
+    const scanner=related(item.volunteers);
+    const record=volunteerPeople.get(item.card_code)||{cardCode:item.card_code,name:cardNames.get(item.card_code)||'Unassigned volunteer',assigned:Boolean(cardNames.get(item.card_code)),claims:0,returns:0,issuedAt:null,issuedBy:null,returnedAt:null,returnedBy:null,lastActivity:item.created_at,events:[]};
+    record.events.push({id:item.id,action:item.action,timestamp:item.created_at,volunteer:scanner?.name||null});
+    if(item.action==='claim'){
+      record.claims+=1;
+      if(!record.issuedAt||item.created_at>=record.issuedAt){record.issuedAt=item.created_at;record.issuedBy=scanner?.name||null;}
+    }
+    if(item.action==='return'){
+      record.returns+=1;
+      if(!record.returnedAt||item.created_at>=record.returnedAt){record.returnedAt=item.created_at;record.returnedBy=scanner?.name||null;}
+    }
+    if(item.created_at>=record.lastActivity)record.lastActivity=item.created_at;
+    volunteerPeople.set(item.card_code,record);
+  }
+  const volunteers=[...volunteerPeople.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
   const people=new Map();
   const events=[];
   let claims=0,returns=0;
@@ -77,10 +118,18 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
   }
   const holders=[...people.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
   const remaining=Math.max(0,(resource.data.total_quantity||0)-(resource.data.distributed_quantity||0));
+  const participantOutstanding=holders.reduce((sum,item)=>sum+item.outstanding,0);
+  const volunteerOutstanding=volunteers.reduce((sum,item)=>sum+item.outstanding,0);
+  for(const item of volunteerRows){
+    const scanner=related(item.volunteers);
+    events.push({id:item.id,action:item.action,timestamp:item.created_at,volunteer:scanner?.name||null,kind:'volunteer',cardCode:item.card_code,participant:null});
+  }
+  events.sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));
   res.json({
     resource:{...resource.data,remaining},
-    stats:{claims,returns,outstanding:holders.reduce((sum,item)=>sum+item.outstanding,0),uniqueParticipants:holders.length,remaining},
+    stats:{claims:claims+volunteers.reduce((sum,item)=>sum+item.claims,0),returns:returns+volunteers.reduce((sum,item)=>sum+item.returns,0),outstanding:participantOutstanding+volunteerOutstanding,uniqueParticipants:holders.length,uniqueVolunteers:volunteers.length,volunteerClaims:volunteers.reduce((sum,item)=>sum+item.claims,0),volunteerOutstanding,remaining},
     participants:holders,
+    volunteers,
     events:events.slice(0,120)
   });
 }catch(error){next(error);}});

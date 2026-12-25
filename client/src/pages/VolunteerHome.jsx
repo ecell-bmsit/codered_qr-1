@@ -1,9 +1,10 @@
 import {BadgeReview} from './BadgeReview';
-import {VolunteerQrCamera} from './VolunteerQrCamera';
+import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useMemo,useState} from 'react';
 import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {api} from '../api';
-import {coderedBadgeNumber} from '../printedQr';
+import {prefetchDesk} from '../deskCache';
+import {coderedBadgeNumber,volunteerCardCode} from '../printedQr';
 import {groupResources,remaining} from '../resourceGroups';
 import '@fontsource-variable/inter/wght.css';
 
@@ -66,6 +67,7 @@ export function VolunteerHome({user,logout}){
     const tick=()=>{if(active)load().catch(()=>{});};
     tick();
     const timer=setInterval(tick,POLL_MS);
+    preloadVolunteerQrCamera();
     return()=>{active=false;clearInterval(timer);};
   },[]);
 
@@ -81,12 +83,32 @@ export function VolunteerHome({user,logout}){
       const raw=String(value||'').trim();
       const number=coderedBadgeNumber(raw);
       if(number){
-        const details=await api(`/api/qr/${number}/desk`);
+        const details=await api(`/api/qr/${number}`);
+        if(details.status==='login_required')throw new Error('Log in again to scan badges.');
+        if(details.status==='unassigned')throw new Error('This QR badge is not assigned yet.');
         if(!details.participant)throw new Error('This badge has no participant.');
-        setPendingBadge({path:`/volunteer/badge/${number}`,number,participant:details.participant});
+        prefetchDesk(number).catch(()=>{});
+        setPendingBadge({kind:'participant',path:`/volunteer/badge/${number}`,number,participant:details.participant});
         return;
       }
-      throw new Error('Enter a CodeRed QR badge number or URL.');
+      const card=volunteerCardCode(raw);
+      if(card){
+        const details=await api(`/api/volunteer/qr/${card}`);
+        const assigned=details.status==='assigned';
+        setPendingBadge({
+          kind:'volunteer',
+          path:null,
+          number:card,
+          participant:{
+            name:assigned?details.staff?.name:'Unassigned volunteer',
+            participantId:card,
+            teamId:null,
+            role:assigned?(details.staff?.role||'volunteer'):'volunteer'
+          }
+        });
+        return;
+      }
+      throw new Error('Scan a participant badge or volunteer card.');
     }catch(e){setBadgeError(e.message);}finally{setBadgeBusy(false);}
   }
   function openBadge(event){event.preventDefault();inspectBadge(badge);}
@@ -125,15 +147,15 @@ export function VolunteerHome({user,logout}){
     </section>
 
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
-      <h2 id="badge-desk-heading">Open a participant badge</h2>
-      <p>Scan a badge, then ask the participant to say their name.</p>
+      <h2 id="badge-desk-heading">Scan a badge</h2>
+      <p>Scan a participant badge to open their desk, or a volunteer card to identify that volunteer. Meal and inventory scans log the two groups separately.</p>
       <button type="button" disabled={badgeBusy} onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'Stop camera':'Scan QR with camera'}</button>
       {badgeBusy&&<p role="status">Checking badge…</p>}
       {cameraOn&&<VolunteerQrCamera onScan={inspectBadge} paused={badgeBusy||Boolean(pendingBadge)}/>}
-      {pendingBadge&&<BadgeReview {...pendingBadge} onAccept={()=>navigate(pendingBadge.path)}
+      {pendingBadge&&<BadgeReview {...pendingBadge} onAccept={()=>pendingBadge.path?navigate(pendingBadge.path):setPendingBadge(null)}
         onRevoke={()=>{setPendingBadge(null);setBadge('');}}/>}
       <form onSubmit={openBadge}>
-        <label>QR URL or badge number
+        <label>Participant or volunteer QR
           <input value={badge} onChange={event=>setBadge(event.target.value)} required autoComplete="off" spellCheck="false"/>
         </label>
         {badgeError&&<p className="error" role="alert">{badgeError}</p>}

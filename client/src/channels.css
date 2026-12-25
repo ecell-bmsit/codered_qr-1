@@ -1,9 +1,8 @@
 .tv-toolbar{
-  flex:none;display:flex;align-items:center;
+  flex:none;display:flex;align-items:center;justify-content:flex-end;
   padding:0 2% 4px;gap:4px;margin:4px 2% 0;
   border-bottom:2px solid #377d6559;color:var(--void)
 }
-.tv-toolbar strong{margin-right:auto;color:var(--pink-lo);font:400 clamp(12px,3.35cqw,20px) var(--display);text-transform:none;white-space:nowrap}
 .tv-toolbar :is(a,button){
   display:inline-flex;align-items:center;justify-content:center;gap:2px;padding:0 12px;min-height:44px;
   font:700 clamp(14px,3cqw,17px) var(--body);color:var(--void);text-decoration:none;

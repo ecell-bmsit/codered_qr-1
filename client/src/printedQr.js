@@ -2,7 +2,9 @@ function printedNumber(raw,prefix,min,max,pathPrefix){
   const value=String(raw||'').trim();
   const origin=typeof window!=='undefined'?window.location.origin:'https://ecell-bmsit-events.vercel.app';
   try{
-    const numbered=new URL(value,origin).pathname.match(new RegExp(`^${pathPrefix}/(${prefix}\\d{3})/?$`));
+    const parsed=new URL(value,origin);
+    if(parsed.origin!==origin)return null;
+    const numbered=parsed.pathname.match(new RegExp(`^${pathPrefix}/(${prefix}\\d{3})/?$`));
     if(numbered){
       const n=Number(numbered[1].slice(prefix.length));
       if(n>=min&&n<=max)return numbered[1];
@@ -22,6 +24,11 @@ export function coderedBadgeNumber(raw){
 
 export function venturexBadgeNumber(raw){
   return printedNumber(raw,'VX26',1,130,'/venturex/qr');
+}
+
+export function volunteerCardCode(raw){
+  const value=String(raw||'').trim();
+  return printedNumber(value,'vol',1,70,'/volunteer/qr')||printedNumber(value.toLowerCase(),'vol',1,70,'/volunteer/qr');
 }
 
 export function coderedBadgePath(raw){

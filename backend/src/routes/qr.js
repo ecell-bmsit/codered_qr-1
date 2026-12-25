@@ -3,7 +3,7 @@ const db=require('../db');
 const {requireAuth,optionalUser}=require('../auth');
 const {UUID,pair,safeUrl,connectionStatus}=require('../nfc');
 const {coderedEvent,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
-const {resourceCheck,resourceState,actingVolunteerId}=require('./nfc');
+const {resourceCheck,resourceState,actingVolunteerId,reissueReturnedBag}=require('./nfc');
 const router=express.Router();
 const validNumber=value=>/^CR26(?:0(?:0[1-9]|[1-9]\d)|1\d{2}|2(?:[0-4]\d|50))$/.test(value);
 router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -50,24 +50,63 @@ async function findCoderedBadge(number,event){
   }
   return result.data;
 }
+function relatedRow(value){
+  if(!value)return null;
+  return Array.isArray(value)?value[0]||null:value;
+}
+const JOIN_COLUMNS='badge_number,tag_id,event_id,participant_tags(id,status,participant_id,public_token_hash,event_id,participants(id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url,event_id))';
+async function queryJoinedBadge(number,event){
+  let query=db.from('qr_badges').select(JOIN_COLUMNS).eq('badge_number',number);
+  if(event?.id)query=query.eq('event_id',event.id);
+  let result=await query.maybeSingle();
+  if(result.error)return result;
+  if(!result.data){
+    const legacy=number.slice(4);
+    let fallback=db.from('qr_badges').select(JOIN_COLUMNS).eq('badge_number',legacy);
+    if(event?.id)fallback=fallback.eq('event_id',event.id);
+    result=await fallback.maybeSingle();
+  }
+  return result;
+}
+async function loadCoderedAssignment(number,event,{profile=false}={}){
+  const joined=await queryJoinedBadge(number,event);
+  if(!joined.error&&joined.data&&Object.prototype.hasOwnProperty.call(joined.data,'participant_tags')){
+    const tag=relatedRow(joined.data.participant_tags);
+    const participant=relatedRow(tag?.participants);
+    return {badge:{badge_number:joined.data.badge_number,tag_id:joined.data.tag_id,event_id:joined.data.event_id},tag,participant};
+  }
+  const badge=await findCoderedBadge(number,event);
+  if(!badge)return null;
+  if(!badge.tag_id)return {badge,tag:null,participant:null};
+  const tag=await runEventQuery(event,scope=>withEvent(db.from('participant_tags').select(profile?'id,status,participant_id,public_token_hash':'id,status,participant_id,public_token_hash').eq('id',badge.tag_id),scope).maybeSingle());
+  if(tag.error)throw tag.error;
+  if(!tag.data)return {badge,tag:null,participant:null};
+  const columns=profile
+    ?(event?.id?'id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url,event_id':'id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url')
+    :(event?.id?'id,name,team_id,participant_id,event_id':'id,name,team_id,participant_id');
+  const participant=await withEvent(db.from('participants').select(columns).eq('id',tag.data.participant_id),event).maybeSingle();
+  if(participant.error)throw participant.error;
+  return {badge,tag:tag.data,participant:participant.data};
+}
+function assignmentInEvent(record,event){
+  if(!record?.tag||!record.participant)return false;
+  if(event?.id&&record.tag.event_id&&record.tag.event_id!==event.id)return false;
+  if(event?.id&&record.participant.event_id&&record.participant.event_id!==event.id)return false;
+  return true;
+}
 
 router.get('/:number',async(req,res,next)=>{try{
   const event=await coderedEvent();
-  const badge=await findCoderedBadge(req.params.number,event);
-  if(!badge)return res.status(404).json({message:'Badge not found'});
-  const result={data:badge};
-  if(!result.data.tag_id)return res.json({status:'unassigned'});
+  const record=await loadCoderedAssignment(req.params.number,event);
+  if(!record)return res.status(404).json({message:'Badge not found'});
+  if(!record.badge.tag_id)return res.json({status:'unassigned'});
   const user=await optionalUser(req);
   if(!user)return res.json({status:'login_required'});
   if(user.eventKey==='venturex26')return res.status(403).json({message:'This badge belongs to CodeRed'});
   if(event?.id&&['admin','volunteer'].includes(user.role)&&!(await staffAllowed(user,event.id)))return res.status(403).json({message:'This staff account is not assigned to CodeRed'});
-  const tag=await runEventQuery(event,scope=>withEvent(db.from('participant_tags').select('status,participant_id').eq('id',result.data.tag_id),scope).maybeSingle());
-  if(tag.error)throw tag.error;
-  if(!tag.data||tag.data.status!=='active')return res.status(410).json({message:'This badge is inactive. Contact the registration desk.'});
-  const participant=await withEvent(db.from('participants').select(event?.id?'id,name,team_id,participant_id,event_id':'id,name,team_id,participant_id').eq('id',tag.data.participant_id),event).maybeSingle();
-  if(participant.error)throw participant.error;
-  if(!participant.data)return res.status(409).json({message:'Badge assignment does not match CodeRed'});
-  res.json({status:'assigned',badgeNumber:req.params.number,path:user.role==='volunteer'?`/volunteer/badge/${req.params.number}`:`/qr/${req.params.number}`,participant:{name:participant.data.name,participantId:participant.data.participant_id,teamId:participant.data.team_id}});
+  if(!record.tag||record.tag.status!=='active')return res.status(410).json({message:'This badge is inactive. Contact the registration desk.'});
+  if(!assignmentInEvent(record,event))return res.status(409).json({message:'Badge assignment does not match CodeRed'});
+  res.json({status:'assigned',badgeNumber:req.params.number,path:user.role==='volunteer'?`/volunteer/badge/${req.params.number}`:`/qr/${req.params.number}`,participant:{name:record.participant.name,participantId:record.participant.participant_id,teamId:record.participant.team_id}});
 }catch(error){next(error);}});
 
 async function assignedCoderedViewer(req,res,{staff=false,profile=false}={}){
@@ -80,35 +119,29 @@ async function assignedCoderedViewer(req,res,{staff=false,profile=false}={}){
     return null;
   }
   const event=await coderedEvent();
-  if(event?.id&&['admin','volunteer'].includes(req.user.role)&&!(await staffAllowed(req.user,event.id))){
+  const staffCheck=event?.id&&['admin','volunteer'].includes(req.user.role)?staffAllowed(req.user,event.id):Promise.resolve(true);
+  const [allowed,record]=await Promise.all([staffCheck,loadCoderedAssignment(req.params.number,event,{profile})]);
+  if(!allowed){
     res.status(403).json({message:'This staff account is not assigned to CodeRed'});
     return null;
   }
-  const badge=await findCoderedBadge(req.params.number,event);
-  if(!badge){
+  if(!record){
     res.status(404).json({message:'Badge not found'});
     return null;
   }
-  if(!badge.tag_id){
+  if(!record.badge.tag_id){
     res.status(409).json({message:'This QR badge is not assigned yet.'});
     return null;
   }
-  const tag=await runEventQuery(event,scope=>withEvent(db.from('participant_tags').select('id,status,participant_id,public_token_hash').eq('id',badge.tag_id),scope).maybeSingle());
-  if(tag.error)throw tag.error;
-  if(!tag.data||tag.data.status!=='active'){
+  if(!record.tag||record.tag.status!=='active'){
     res.status(410).json({message:'This badge is inactive. Contact the registration desk.'});
     return null;
   }
-  const columns=profile
-    ?(event?.id?'id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url,event_id':'id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url')
-    :(event?.id?'id,name,team_id,participant_id,event_id':'id,name,team_id,participant_id');
-  const participant=await withEvent(db.from('participants').select(columns).eq('id',tag.data.participant_id),event).maybeSingle();
-  if(participant.error)throw participant.error;
-  if(!participant.data){
+  if(!assignmentInEvent(record,event)){
     res.status(409).json({message:'Badge assignment does not match CodeRed'});
     return null;
   }
-  return {event,badge,tag:tag.data,participant:participant.data};
+  return {event,badge:record.badge,tag:record.tag,participant:record.participant};
 }
 async function assignedCoderedDesk(req,res){
   return assignedCoderedViewer(req,res,{staff:true});
@@ -162,9 +195,10 @@ router.post('/:number/connect',requireAuth,async(req,res,next)=>{try{
 router.get('/:number/check',requireAuth,async(req,res,next)=>{try{
   const resourceId=String(req.query.resourceId||'');
   if(!UUID.test(resourceId))return res.status(400).json({message:'A resource is required'});
+  const resourceQuery=coderedEvent().then(event=>withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',resourceId),event).maybeSingle()).catch(error=>({error,data:null}));
   const desk=await assignedCoderedDesk(req,res);
   if(!desk)return;
-  const resource=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',resourceId),desk.event).maybeSingle();
+  const resource=await resourceQuery;
   if(resource.error)throw resource.error;
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
   const checked=await resourceCheck(desk.participant,resource.data);
@@ -185,7 +219,12 @@ router.post('/:number/action',requireAuth,async(req,res,next)=>{try{
   const rpc=desk.event?.id
     ?await db.rpc('process_event_resource_action',{p_event_id:desk.event.id,p_tag_hash:desk.tag.public_token_hash,p_resource_id:resourceId,p_volunteer_id:volunteerId,p_action:action,p_request_id:requestId})
     :await db.rpc('process_nfc_resource_action',{p_tag_hash:desk.tag.public_token_hash,p_resource_id:resourceId,p_volunteer_id:volunteerId,p_action:action,p_request_id:requestId});
-  const {data,error}=rpc;
+  let {data,error}=rpc;
+  if(error&&action==='claim'&&String(error.message||'').includes('Claim limit reached')){
+    const retried=await reissueReturnedBag({participant:desk.participant,tagId:desk.tag.id,resourceId,volunteerId,requestId,event:desk.event});
+    if(retried?.data){data=retried.data;error=null;}
+    else if(retried?.blocked)return res.status(409).json({message:retried.blocked});
+  }
   if(error){
     if(error.message.includes('transactions_user_id_fkey')||error.message.includes('transactions_volunteer_id_fkey'))return res.status(503).json({message:'Resource tracking setup is incomplete. Apply database migration 005.'});
     const known=['Badge is inactive','Badge is not active in this event','Resource not found','Resource is not in this event','Volunteer is not assigned to this event','Claim limit reached','Resource out of stock','No active claim to return'];

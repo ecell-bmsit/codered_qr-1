@@ -84,7 +84,7 @@ test('badge station requires a staff session',async()=>{
   await withServer(async base=>{
     const anonymous=await fetch(`${base}/api/badges/station`);
     assert.equal(anonymous.status,401);
-    const stub=stubDb(()=>[{id:'00000000-0000-4000-8000-0000000000aa'}]);
+    const stub=stubDb(()=>[{id:'00000000-0000-4000-8000-0000000000aa',email:'demo@example.com',participant_id:'CR-001'}]);
     try{
       const participant=await fetch(`${base}/api/badges/station`,{headers:{cookie:cookie('participant')}});
       assert.equal(participant.status,403);
@@ -140,7 +140,7 @@ test('volunteer badge check requires staff, a valid token, and a resource',async
     const resourceId='00000000-0000-4000-8000-000000000001';
     const anonymous=await fetch(`${base}/api/nfc/tags/${token}/check?resourceId=${resourceId}`);
     assert.equal(anonymous.status,401);
-    const stub=stubDb(table=>table==='participants'?[{id:'00000000-0000-4000-8000-0000000000cc'}]:[]);
+    const stub=stubDb(table=>table==='participants'?[{id:'00000000-0000-4000-8000-0000000000cc',email:'demo@example.com',participant_id:'CR-001'}]:[]);
     try{
       const participant=await fetch(`${base}/api/nfc/tags/${token}/check?resourceId=${resourceId}`,{headers:{cookie:cookie('participant','00000000-0000-4000-8000-0000000000cc')}});
       assert.equal(participant.status,403);
