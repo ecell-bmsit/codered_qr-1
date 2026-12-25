@@ -23,10 +23,13 @@ function resourceEligibility(resource,claims,returns){
 
 async function resourceState(participant){
   const event=participant.event_id?{id:participant.event_id}:await coderedEvent();
-  const resources=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),event).order('name');
+  const [resources,team]=await Promise.all([
+    withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),event).order('name'),
+    participant.team_id?withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),event):Promise.resolve({data:[{id:participant.id}]})
+  ]);
   if(resources.error)throw resources.error;
-  let participantIds=[participant.id];
-  if(participant.team_id){const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),event);if(team.error)throw team.error;participantIds=(team.data||[]).map(p=>p.id);}
+  if(team.error)throw team.error;
+  const participantIds=participant.team_id?(team.data||[]).map(p=>p.id):[participant.id];
   const transactions=await runEventQuery(event,scope=>withEvent(db.from('transactions').select('user_id,resource_id,action').in('user_id',participantIds).in('action',['claim','return']),scope));
   if(transactions.error)throw transactions.error;
   return (resources.data||[]).map(resource=>{
@@ -40,13 +43,13 @@ async function resourceState(participant){
 
 async function resourceCheck(participant,resource){
   const teamScoped=isTeamScoped(resource);
+  const eventScope=participant.event_id?{id:participant.event_id}:await coderedEvent();
   let participantIds=[participant.id];
   if(teamScoped&&participant.team_id){
-    const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),participant.event_id?{id:participant.event_id}:await coderedEvent());
+    const team=await withEvent(db.from('participants').select('id').eq('team_id',participant.team_id),eventScope);
     if(team.error)throw team.error;
     participantIds=(team.data||[]).map(p=>p.id);
   }
-  const eventScope=participant.event_id?{id:participant.event_id}:await coderedEvent();
   const transactions=await runEventQuery(eventScope,scope=>withEvent(db.from('transactions').select('user_id,action').eq('resource_id',resource.id).in('user_id',participantIds).in('action',['claim','return']),scope));
   if(transactions.error)throw transactions.error;
   const relevant=(transactions.data||[]).filter(t=>teamScoped||t.user_id===participant.id);

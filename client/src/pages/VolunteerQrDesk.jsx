@@ -1,6 +1,7 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useLocation,useNavigate,useParams} from 'react-router-dom';
 import {useInventory,useInventoryAction} from '../useInventory';
+import {peekDesk,rememberDesk} from '../deskCache';
 import {BackButton} from '../BackButton';
 import {CategoryHub,DayHub,dayItems,dayTitle,foodGroup,sectionGroup} from '../InventoryHub';
 import {canReturn,remaining,sectionTitle} from '../resourceGroups';
@@ -16,11 +17,13 @@ function ParticipantDesk({number}){
   const rest=location.pathname.replace(`/volunteer/badge/${number}`,'').replace(/^\//,'').split('/').filter(Boolean);
   const section=rest[0];
   const day=section==='food'?rest[1]:undefined;
-  const {data,refresh,error:loadError}=useInventory(`/api/qr/${encodeURIComponent(number)}/desk`);
+  const {data:fresh,refresh,error:loadError}=useInventory(`/api/qr/${encodeURIComponent(number)}/desk`);
+  const data=fresh||peekDesk(number);
   const {submit}=useInventoryAction();
   const [busy,setBusy]=useState('');
   const [message,setMessage]=useState('');
   const [error,setError]=useState('');
+  useEffect(()=>{if(fresh)rememberDesk(number,fresh);},[fresh,number]);
 
   async function act(resource,action){
     if(loadError||!confirm(`${action==='claim'?'Issue':'Return'} ${resource.name} ${action==='claim'?'to':'from'} ${data.participant.name}?`))return;

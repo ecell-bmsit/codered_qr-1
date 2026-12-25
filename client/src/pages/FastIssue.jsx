@@ -1,9 +1,9 @@
 import {BadgeReview} from './BadgeReview';
-import {VolunteerQrCamera} from './VolunteerQrCamera';
+import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
 import {useInventoryAction} from '../useInventory';
-import {coderedBadgeNumber} from '../printedQr';
+import {coderedBadgeNumber,volunteerCardCode} from '../printedQr';
 import {remaining} from '../resourceGroups';
 
 function heldCount(resource){
@@ -29,12 +29,15 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
   const [busy,setBusy]=useState(false);
   const [paste,setPaste]=useState('');
   const [cameraOn,setCameraOn]=useState(fixed);
-  const [log,setLog]=useState([]);
+  const [notice,setNotice]=useState(null);
   const [error,setError]=useState('');
   const recent=useRef(new Map());
   const lookupSeq=useRef(0);
   const audio=useRef(null);
   const input=useRef(null);
+  useEffect(()=>{
+    preloadVolunteerQrCamera();
+  },[]);
   useEffect(()=>{
     if(armedId&&!pending&&!cameraOn)input.current?.focus();
   },[armedId,pending,cameraOn]);
@@ -46,22 +49,25 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     osc.frequency.value=ok?880:220;gain.gain.value=0.15;
     osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+(ok?0.12:0.3));
   }
-  const push=(ok,text)=>{beep(ok);setLog(current=>[{id:crypto.randomUUID(),ok,text},...current].slice(0,8));};
+  const push=(ok,text)=>{beep(ok);setNotice({ok,text});};
 
-  async function inspectQr(number){
-    const current=armed;
+  async function inspectQr(number,volunteer=false){
+    const current=armed?{...armed,volunteer}:null;
     if(!current||busy||pending)return;
-    const key=`${number}:${current.id}`;
+    const key=`${volunteer?'volunteer':'participant'}:${number}:${current.id}`;
     if(Date.now()-(recent.current.get(key)||0)<2500){setError('Already processed. Scan the next badge.');return;}
     const seq=++lookupSeq.current;
     setError('');
     setPaste('');
     setPending({number,status:'loading'});
     try{
-      const body=await api(`/api/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`);
+      const volunteer=Boolean(current.volunteer);
+      const body=await api(volunteer
+        ?`/api/volunteer/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`
+        :`/api/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`);
       if(seq!==lookupSeq.current)return;
       beep(true);
-      setPending({number,status:'ready',participant:body.participant,resource:body.resource});
+      setPending({number,status:'ready',kind:volunteer?'volunteer':'participant',participant:body.participant,resource:body.resource});
     }catch(e){
       if(seq!==lookupSeq.current)return;
       beep(false);
@@ -80,7 +86,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     }
     lookupSeq.current+=1;
     setPending(null);
-    setLog([]);
+    setNotice(null);
     setArmedId(resource.id);
     setCameraOn(true);
   }
@@ -88,7 +94,6 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
   function revoke(){
     discard();
     lookupSeq.current+=1;
-    if(pending?.status==='ready')setLog(current=>[{id:crypto.randomUUID(),ok:true,text:'Scan revoked. Ready for the next badge.'},...current].slice(0,8));
     setPending(null);
     setError('');
   }
@@ -100,8 +105,11 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     setBusy(true);
     setError('');
     try{
-      const result=await submit(`/api/qr/${encodeURIComponent(pending.number)}/action`,{resourceId:armed.id,action});
-      recent.current.set(`${pending.number}:${armed.id}`,Date.now());
+      const path=pending.kind==='volunteer'
+        ?`/api/volunteer/qr/${encodeURIComponent(pending.number)}/action`
+        :`/api/qr/${encodeURIComponent(pending.number)}/action`;
+      const result=await submit(path,{resourceId:armed.id,action});
+      recent.current.set(`${pending.kind||'participant'}:${pending.number}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
     }catch(e){setError(e.message);push(false,`${armed.name}: ${e.message}`);}
@@ -116,7 +124,12 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
       inspectQr(number);
       return;
     }
-    setError('Enter a CodeRed QR badge number or URL.');
+    const card=volunteerCardCode(raw);
+    if(card){
+      inspectQr(card,true);
+      return;
+    }
+    setError('Scan a participant badge or volunteer card.');
   }
   function checkPaste(event){event.preventDefault();checkValue(paste);}
 
@@ -130,7 +143,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     {armed&&<>
       <div role="status">
         <strong>{action==='claim'?'Issue':'Return'} · {armed.name} · {remaining(armed)} left</strong>
-        {pending?.status==='loading'?<p>Checking badge…</p>:!pending&&log[0]&&<p className={log[0].ok?'notice':'error'}>{log[0].text}</p>}
+        {pending?.status==='loading'?<p>Checking badge…</p>:!pending&&notice&&<p className={notice.ok?'notice':'error'}>{notice.text}</p>}
       </div>
       {pending?.status==='error'&&<div role="alert"><p className="error">{pending.error}</p><button onClick={revoke}>Scan again</button></div>}
       {pending?.status==='ready'&&<BadgeReview {...pending} busy={busy} blocked={blocked} error={error}
@@ -138,7 +151,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
       <button type="button" disabled={!!pending} onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'STOP CAMERA':'SCAN QR'}</button>
       {cameraOn&&<VolunteerQrCamera onScan={checkValue} paused={busy||Boolean(pending)}/>}
       {!pending&&<form className="fast-issue-paste" onSubmit={checkPaste}>
-      <label>QR number or URL
+      <label>Participant or volunteer QR
         <input ref={input} value={paste} onChange={event=>setPaste(event.target.value)} autoComplete="off" spellCheck="false"/>
       </label>
       <button type="submit" disabled={busy||pending?.status==='loading'}>CHECK BADGE</button>
@@ -151,6 +164,5 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
           {armed?.id===resource.id?'STOP SCANNING':'SCAN QR'}
         </button>
       </article>)}</div>)}
-    {log.length>1&&<ul className="fast-issue-log" aria-live="polite">{log.slice(1).map(item=><li key={item.id} className={item.ok?'notice':'error'}>{item.text}</li>)}</ul>}
   </section>;
 }

@@ -14,7 +14,8 @@ const files=[
   '018_event_communications.sql',
   '019_event_record_isolation.sql',
   '020_venturex_venue_and_challenges.sql',
-  '021_sleeping_bag_reissue_after_return.sql'
+  '021_sleeping_bag_reissue_after_return.sql',
+  '022_volunteer_resource_logs.sql'
 ];
 
 function refuseLive(target){

@@ -47,7 +47,6 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 .fast-issue>div:first-child p{margin:0;max-width:70ch}
 .fast-issue-tools{display:flex;flex-wrap:wrap;gap:10px}
 .fast-issue-tools button{min-width:120px}
-.fast-issue-log{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 .fast-issue-check{
   position:sticky;
   top:8px;
@@ -86,10 +85,12 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 .tracking-chosen h2{margin:0 0 8px}
 .tracking-chosen p{margin:0;color:#3d4658;font-weight:700}
 .tracking-chosen-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-.tracking-desk .tracking-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:end;gap:14px;margin:18px 0 24px}
+.tracking-desk .tracking-tools{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin:18px 0 24px}
+.tracking-desk .tracking-tools label{flex:1 1 240px}
 .tracking-filters{display:flex;flex-wrap:wrap;gap:8px}
 .tracking-filters button{min-width:108px}
 .tracking-people-panel{padding:8px 20px}
+.tracking-people-panel h2{margin:12px 0 4px}
 .tracking-people{list-style:none;margin:0;padding:0}
 .tracking-people li+li{border-top:2px solid #172033}
 .tracking-person{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:72px;padding:14px 4px;border:0;background:transparent;box-shadow:none;color:#172033;text-align:left;font-weight:400}
@@ -424,6 +425,12 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 
 .volunteer-shell .volunteer-qr-camera{max-width:460px;margin:12px auto;scroll-margin:12px}
 .volunteer-shell .camera-error .qr-reader{display:none}
+.volunteer-qr-camera .qr-reader{position:relative;overflow:hidden;background:#172033}
+.volunteer-qr-camera .qr-native-preview{display:block;width:100%;max-height:min(62dvh,420px);object-fit:cover;background:#172033}
+.volunteer-qr-camera .qr-native-preview.is-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.volunteer-qr-camera .qr-library-preview.is-hidden{display:none}
+.volunteer-qr-camera .qr-library-preview{min-height:240px}
+.volunteer-qr-camera .qr-scan-frame{pointer-events:none;position:absolute;inset:16%;border:3px solid #ffcf33;box-shadow:0 0 0 999px rgb(12 19 32 / 28%)}
 .volunteer-shell .badge-review{
   width:min(460px,94vw);max-height:92dvh;padding:clamp(16px,4vw,28px);
   background:#fffdf3;color:#172033;border:3px solid currentColor;overflow-wrap:anywhere;

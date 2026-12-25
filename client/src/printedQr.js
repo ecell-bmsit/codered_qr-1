@@ -26,6 +26,11 @@ export function venturexBadgeNumber(raw){
   return printedNumber(raw,'VX26',1,130,'/venturex/qr');
 }
 
+export function volunteerCardCode(raw){
+  const value=String(raw||'').trim();
+  return printedNumber(value,'vol',1,70,'/volunteer/qr')||printedNumber(value.toLowerCase(),'vol',1,70,'/volunteer/qr');
+}
+
 export function coderedBadgePath(raw){
   const number=coderedBadgeNumber(raw);
   return number?`/qr/${number}`:null;

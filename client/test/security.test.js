@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {coderedBadgeNumber,venturexBadgeNumber} from '../src/printedQr.js';
+import {coderedBadgeNumber,venturexBadgeNumber,volunteerCardCode} from '../src/printedQr.js';
 import {readVenturexCache,rememberVenturexHome} from '../src/venturexCache.js';
 
 test('badge URLs require the portal origin',()=>{
@@ -10,6 +10,14 @@ test('badge URLs require the portal origin',()=>{
   assert.equal(coderedBadgeNumber('https://portal.example/qr/CR26001'),'CR26001');
   assert.equal(coderedBadgeNumber('https://other.example/qr/CR26001'),null);
   assert.equal(venturexBadgeNumber('https://other.example/venturex/qr/VX26001'),null);
+  assert.equal(volunteerCardCode('vol001'),'vol001');
+  assert.equal(volunteerCardCode('VOL070'),'vol070');
+  assert.equal(volunteerCardCode('/volunteer/qr/vol012'),'vol012');
+  assert.equal(volunteerCardCode('https://portal.example/volunteer/qr/vol012'),'vol012');
+  assert.equal(volunteerCardCode('https://other.example/volunteer/qr/vol012'),null);
+  assert.equal(volunteerCardCode('vol000'),null);
+  assert.equal(volunteerCardCode('vol071'),null);
+  assert.equal(volunteerCardCode('CR26001'),null);
 });
 
 test('VentureX cache keeps statistics but removes old profile data',()=>{

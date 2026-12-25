@@ -1,11 +1,34 @@
 const db=require('./db');
 const MISSING=new Set(['42P01','PGRST205']);
+const EVENT_TTL_MS=60000;
+const STAFF_TTL_MS=20000;
+const eventCache=new Map();
+const staffCache=new Map();
+const caching=!process.env.NODE_TEST_CONTEXT;
+
+function cached(map,key){
+  if(!caching)return undefined;
+  const hit=map.get(key);
+  if(!hit||hit.expires<=Date.now()){
+    map.delete(key);
+    return undefined;
+  }
+  return hit.value;
+}
+
+function remember(map,key,value,ttl){
+  if(caching)map.set(key,{value,expires:Date.now()+ttl});
+}
 
 async function eventByKey(eventKey){
+  const hit=cached(eventCache,eventKey);
+  if(hit!==undefined)return hit;
   const result=await db.from('events').select('id,event_key,name,status').eq('event_key',eventKey).maybeSingle();
   if(result.error&&MISSING.has(result.error.code))return null;
   if(result.error)throw result.error;
-  return result.data||null;
+  const value=result.data||null;
+  remember(eventCache,eventKey,value,EVENT_TTL_MS);
+  return value;
 }
 
 async function coderedEvent(){return eventByKey('codered26');}
@@ -33,10 +56,15 @@ async function writeWithEvent(event,write){
 
 async function staffAllowed(user,eventId){
   if(!eventId||!user||!['admin','volunteer'].includes(user.role))return false;
+  const key=`${user.userId}:${user.role}:${eventId}`;
+  const hit=cached(staffCache,key);
+  if(hit!==undefined)return hit;
   const result=await db.from('staff_event_access').select('staff_id').eq('staff_id',user.userId).eq('staff_role',user.role).eq('event_id',eventId).maybeSingle();
   if(result.error&&MISSING.has(result.error.code))return true;
   if(result.error)throw result.error;
-  return Boolean(result.data);
+  const allowed=Boolean(result.data);
+  remember(staffCache,key,allowed,STAFF_TTL_MS);
+  return allowed;
 }
 
 async function requireCoderedAccess(req,res){
