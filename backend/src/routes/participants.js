@@ -49,27 +49,51 @@ router.patch('/me',async(req,res,next)=>{try{const allowed=['bio','github_profil
   }
   res.json({participant:data});}catch(error){next(error);}});
 function isUrl(value){try{return ['http:','https:'].includes(new URL(value).protocol);}catch{return false;}}
+const MISSING_COLUMN='42703';
+function repoLink(row){return (row?.github_link||row?.github_profile||'').trim()||null;}
+function repoSelect(event,linkColumn){
+  const base=linkColumn==='github_link'?'id,name,team_id,team_role,github_link':'id,name,team_id,team_role,github_profile';
+  return event?.id?`${base},event_id`:base;
+}
+async function selectRepoRows(event,build){
+  let result=await build(repoSelect(event,'github_link'));
+  if(result.error?.code===MISSING_COLUMN)result=await build(repoSelect(event,'github_profile'));
+  return result;
+}
 async function teamContext(userId,event){
-  const me=await withEvent(db.from('participants').select(event?.id?'id,name,team_id,team_role,github_link,event_id':'id,name,team_id,team_role,github_link').eq('id',userId),event).maybeSingle();
+  const me=await selectRepoRows(event,columns=>withEvent(db.from('participants').select(columns).eq('id',userId),event).maybeSingle());
   if(me.error)throw me.error;
   if(!me.data)throw Object.assign(new Error('Participant not found'),{status:404});
   const teamId=me.data.team_id?.trim()||null;
   let members=[me.data];
-  if(teamId){const team=await withEvent(db.from('participants').select(event?.id?'id,name,team_role,github_link,event_id':'id,name,team_role,github_link').eq('team_id',me.data.team_id),event);if(team.error)throw team.error;members=team.data||[me.data];}
+  if(teamId){
+    const team=await selectRepoRows(event,columns=>withEvent(db.from('participants').select(columns).eq('team_id',me.data.team_id),event));
+    if(team.error)throw team.error;
+    members=team.data||[me.data];
+  }
   const leader=members.find(m=>m.team_role==='leader');
   const isLeader=me.data.team_role==='leader'||(!teamId&&!leader);
-  const githubLink=members.map(m=>m.github_link).find(Boolean)||null;
+  const githubLink=members.map(repoLink).find(Boolean)||null;
   return{teamId,isLeader,leaderName:leader?.name||null,githubLink};
+}
+async function saveRepoLink(ctx,event,canonical){
+  const write=column=>{
+    const changes={[column]:canonical};
+    return ctx.teamId?withEvent(db.from('participants').update(changes).eq('team_id',ctx.teamId),event):withEvent(db.from('participants').update(changes).eq('id',ctx.userId),event);
+  };
+  let result=await write('github_link').select('id');
+  if(result.error?.code===MISSING_COLUMN)result=await write('github_profile').select('id');
+  return result;
 }
 router.get('/repository',async(req,res,next)=>{try{const [ctx,open]=await Promise.all([teamContext(req.user.userId,req.event),getSubmissionsOpen()]);res.json({githubLink:ctx.githubLink,submissionsOpen:open,isLeader:ctx.isLeader,teamName:ctx.teamId,leaderName:ctx.leaderName});}catch(error){next(error);}});
 router.put('/repository',async(req,res,next)=>{try{
   if(!(await getSubmissionsOpen()))return res.status(423).json({message:'Project submissions are currently locked'});
   const ctx=await teamContext(req.user.userId,req.event);
+  ctx.userId=req.user.userId;
   if(!ctx.isLeader)return res.status(403).json({message:'Only your team leader can submit the repository'+(ctx.leaderName?' ('+ctx.leaderName+')':'')});
   const check=await checkRepository(req.body.githubLink);
   if(!check.ok)return res.status(check.status).json({message:check.message});
-  const target=ctx.teamId?withEvent(db.from('participants').update({github_link:check.canonical}).eq('team_id',ctx.teamId),req.event):withEvent(db.from('participants').update({github_link:check.canonical}).eq('id',req.user.userId),req.event);
-  const result=await target.select('id');
+  const result=await saveRepoLink(ctx,req.event,check.canonical);
   if(result.error)throw result.error;
   if(!result.data?.length)return res.status(404).json({message:'Participant not found'});
   res.json({message:'Project repository saved for your whole team',githubLink:check.canonical});

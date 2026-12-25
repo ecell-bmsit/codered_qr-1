@@ -2,7 +2,9 @@ function printedNumber(raw,prefix,min,max,pathPrefix){
   const value=String(raw||'').trim();
   const origin=typeof window!=='undefined'?window.location.origin:'https://ecell-bmsit-events.vercel.app';
   try{
-    const numbered=new URL(value,origin).pathname.match(new RegExp(`^${pathPrefix}/(${prefix}\\d{3})/?$`));
+    const parsed=new URL(value,origin);
+    if(parsed.origin!==origin)return null;
+    const numbered=parsed.pathname.match(new RegExp(`^${pathPrefix}/(${prefix}\\d{3})/?$`));
     if(numbered){
       const n=Number(numbered[1].slice(prefix.length));
       if(n>=min&&n<=max)return numbered[1];

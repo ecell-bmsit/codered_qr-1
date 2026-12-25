@@ -13,7 +13,8 @@ const files=[
   '017_event_resource_action.sql',
   '018_event_communications.sql',
   '019_event_record_isolation.sql',
-  '020_venturex_venue_and_challenges.sql'
+  '020_venturex_venue_and_challenges.sql',
+  '021_sleeping_bag_reissue_after_return.sql'
 ];
 
 function refuseLive(target){
@@ -46,4 +47,4 @@ for(const file of files){
   }
   if(result.stdout)process.stdout.write(result.stdout);
 }
-console.log('Event migrations 014-020 applied.');
+console.log('Event migrations 014-021 applied.');

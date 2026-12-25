@@ -69,7 +69,7 @@ export function VolunteerInventorySection(){
   if(section==='food')return <Navigate to="/volunteer/inventory/food" replace/>;
   return <Shell title={group?.title||sectionTitle(section)} backTo="/">
     {error&&<p className="error" role="alert">{error}</p>}
-    <p>{section==='accommodation'?'Issue a bag, or return one. Choose the action, scan the QR, then check the name.':'Choose an item, scan the QR, then check the name before issuing.'}</p>
+    <p>{section==='accommodation'?'One person from a team can hold a sleeping bag. After it is returned, another teammate can take it. Choose ISSUE or RETURN, then scan the QR.':'Choose an item, then scan the QR to issue it.'}</p>
     {resources===null&&!error?<p className="inv-status" aria-busy="true">Loading inventory…</p>:<FastIssue key={section} allowReturn={section==='accommodation'} resources={group?.items||[]} refresh={refresh} empty="No items in this section."/>}
   </Shell>;
 }

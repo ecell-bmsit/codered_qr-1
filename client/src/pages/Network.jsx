@@ -70,6 +70,7 @@ export function Network(){
     try{
       const printed=coderedBadgePath(raw);
       if(printed)return navigate(printed);
+      if(/^https?:\/\//i.test(raw)&&new URL(raw).origin!==window.location.origin)throw new Error('Use a CodeRed badge URL or player handle.');
       try{
         const url=new URL(raw,window.location.origin);
         const profile=url.pathname.match(/^\/p\/([^/]+)/);

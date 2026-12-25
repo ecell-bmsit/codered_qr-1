@@ -126,7 +126,7 @@ export function VolunteerHome({user,logout}){
 
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
       <h2 id="badge-desk-heading">Open a participant badge</h2>
-      <p>Scan a badge, then ask the participant to say their name.</p>
+      <p>Scan a badge to open the participant desk.</p>
       <button type="button" disabled={badgeBusy} onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'Stop camera':'Scan QR with camera'}</button>
       {badgeBusy&&<p role="status">Checking badge…</p>}
       {cameraOn&&<VolunteerQrCamera onScan={inspectBadge} paused={badgeBusy||Boolean(pendingBadge)}/>}

@@ -3,7 +3,7 @@ const db=require('../db');
 const {requireAuth,optionalUser}=require('../auth');
 const {UUID,pair,safeUrl,connectionStatus}=require('../nfc');
 const {coderedEvent,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
-const {resourceCheck,resourceState,actingVolunteerId}=require('./nfc');
+const {resourceCheck,resourceState,actingVolunteerId,reissueReturnedBag}=require('./nfc');
 const router=express.Router();
 const validNumber=value=>/^CR26(?:0(?:0[1-9]|[1-9]\d)|1\d{2}|2(?:[0-4]\d|50))$/.test(value);
 router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -185,7 +185,12 @@ router.post('/:number/action',requireAuth,async(req,res,next)=>{try{
   const rpc=desk.event?.id
     ?await db.rpc('process_event_resource_action',{p_event_id:desk.event.id,p_tag_hash:desk.tag.public_token_hash,p_resource_id:resourceId,p_volunteer_id:volunteerId,p_action:action,p_request_id:requestId})
     :await db.rpc('process_nfc_resource_action',{p_tag_hash:desk.tag.public_token_hash,p_resource_id:resourceId,p_volunteer_id:volunteerId,p_action:action,p_request_id:requestId});
-  const {data,error}=rpc;
+  let {data,error}=rpc;
+  if(error&&action==='claim'&&String(error.message||'').includes('Claim limit reached')){
+    const retried=await reissueReturnedBag({participant:desk.participant,tagId:desk.tag.id,resourceId,volunteerId,requestId,event:desk.event});
+    if(retried?.data){data=retried.data;error=null;}
+    else if(retried?.blocked)return res.status(409).json({message:retried.blocked});
+  }
   if(error){
     if(error.message.includes('transactions_user_id_fkey')||error.message.includes('transactions_volunteer_id_fkey'))return res.status(503).json({message:'Resource tracking setup is incomplete. Apply database migration 005.'});
     const known=['Badge is inactive','Badge is not active in this event','Resource not found','Resource is not in this event','Volunteer is not assigned to this event','Claim limit reached','Resource out of stock','No active claim to return'];

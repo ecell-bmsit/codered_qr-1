@@ -6,11 +6,17 @@ import {useInventoryAction} from '../useInventory';
 import {coderedBadgeNumber} from '../printedQr';
 import {remaining} from '../resourceGroups';
 
+function heldCount(resource){
+  if(resource.team_scoped)return resource.active_quantity??resource.claim_count;
+  return resource.claim_count;
+}
 function blockReason(resource,action){
   if(!resource)return '';
   if(action==='return')return resource.can_return?'':'No active claim to return.';
   if(resource.distributed_quantity>=resource.total_quantity)return 'This item is out of stock.';
-  if(resource.claim_count>=resource.claim_limit)return `Claim limit reached (${resource.claim_count}/${resource.claim_limit}).`;
+  const used=heldCount(resource);
+  if(used>=resource.claim_limit)return resource.team_scoped?'This team already has a sleeping bag.':`Claim limit reached (${used}/${resource.claim_limit}).`;
+  if(resource.team_scoped)return '';
   return resource.can_issue?'':'Cannot issue this item.';
 }
 
