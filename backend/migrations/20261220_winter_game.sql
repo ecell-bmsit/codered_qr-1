@@ -1,6 +1,7 @@
 -- Apply in Supabase SQL editor before enabling the Winter Village competition.
 create table if not exists public.winter_event (
- id integer primary key check(id=1), started_at timestamptz, ends_at timestamptz, finalized_at timestamptz
+ id integer primary key check(id=1), started_at timestamptz, ends_at timestamptz, finalized_at timestamptz,
+ notice_text text, notice_until timestamptz
 );
 insert into public.winter_event(id) values(1) on conflict do nothing;
 create table if not exists public.winter_submissions (

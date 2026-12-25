@@ -386,14 +386,5 @@ The sticky prompt is a cream panel. Waiting uses the pale blue wash, writing use
 - **Don't** round staff panels, keys, or fields.
 
 # Winter timer
-## Reference fidelity
-The desktop /timer surface uses a lossless canvas trace of main-inspo.png. The original room is preserved at its native aspect ratio, including tree decorations, curtains, snowy window, wreath, fireplace, stockings, rug, cat, and console. Only screenshot chrome is cropped. Timber and floor samples extend the scene to desktop aspect ratios. Santa and reindeer are cut out and traced from timer-inspo2.jpg with original RGB values preserved in all opaque pixels.
-
-## Rendering
-client/public/assets/winter-traced contains run-length encoded RGBA traces. scripts/trace-winter-references.py regenerates these from the supplied references without palette reduction. Canvas decodes and caches these layers once. It is not a schematic redraw or a CSS approximation.
-
 ## Presentation
-Only HH:MM:SS appears, inside the reference television. The baked-in clock digits are removed. The surface fills the desktop viewport; double-click or the hover/focus icon enables browser fullscreen. Snow and lights animate, and reduced motion freezes the artwork. Staff controls remain at /timer/control. Desktop is the supported target for this surface.
-
-## Full desktop composition
-The reference is split into full-detail object layers: tree and presents along the left edge, snowy window centered, fireplace and wreath along the right edge. The television is enlarged 2.6 times and centered, with Santa and the reindeer spread to either side. Tree bulb positions are sampled from the original artwork and blink independently. Flame texture columns move at different rates inside the hearth with rising embers. The source colors remain intact in the traced data; object placement is adapted to the full desktop width.
+The public /timer display uses the same arcade cabinet as participant login. CodeRed ’26 sits at the top of the mint glass, and a large shared HH:MM:SS countdown fills the glass below it in the same WinterPixel face used on /timer/control. Login fields, keys, and the Christmas-room scene stay off this screen. The clock follows the admin start on /timer/control. An admin can also set the remaining hours, minutes, and seconds there. An admin can type a custom message, choose how many minutes and seconds it stays visible, and send it to every timer screen. The message sits under the CodeRed ’26 title until that time ends, or until the admin hides it. When a volunteer approves a challenge, a completion notice appears under the clock with the participant and points. Each notice stays for 8 seconds, then disappears. If several tasks are approved together, the notices wait in a queue and play one after another. Results lock automatically when the countdown ends. Double-click enables browser fullscreen. Staff controls remain at /timer/control.

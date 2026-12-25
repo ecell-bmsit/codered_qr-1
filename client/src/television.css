@@ -97,7 +97,7 @@
   background:repeating-linear-gradient(transparent 0 2px,#1e6c4310 2px 3px);
   mix-blend-mode:multiply
 }
-.tv-screen:has(.tv-login,.tv-home,.tv-wait){
+.tv-screen:has(.tv-login,.tv-home,.tv-wait,.tv-timer){
   background:radial-gradient(ellipse 53% 43% at 50% 37%,#defbd9c9,#d9ffd97a 74%,transparent 108%)
 }
 .cab-nav{
@@ -161,7 +161,7 @@
   .tv-screen{top:9.8%;height:81.8%}
   .cab-nav{margin:0}
   .tv-screen[data-program=false] .tv-content{padding-bottom:0}
-  .tv-screen:has(.tv-login,.tv-home,.tv-wait){background:radial-gradient(ellipse,#defbd9,#defbd9ad 70%,transparent)}
+  .tv-screen:has(.tv-login,.tv-home,.tv-wait,.tv-timer){background:radial-gradient(ellipse,#defbd9,#defbd9ad 70%,transparent)}
 }
 @media(max-height:510px) and (orientation:portrait){
   .cab-instruments{top:75.4%;bottom:max(.6%,env(safe-area-inset-bottom));font-size:12px}

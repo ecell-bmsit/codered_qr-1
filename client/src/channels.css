@@ -41,7 +41,7 @@
   margin:0;padding:12px 8px;text-align:center;color:var(--ground);
   font:600 clamp(14px,3.4cqw,17px)/1.35 var(--body)
 }
-.tv-home .arc-id-text h1,.tv-login h1{
+.tv-home .arc-id-text h1,.tv-login h1,.tv-timer h1{
   margin:0;font:400 clamp(20px,min(8.2cqw,13cqh),56px)/1.13 var(--display);
   text-align:center;color:#26163f;text-shadow:1px 1px #fb73af,-1px -1px #77ffc1
 }
@@ -120,6 +120,10 @@
 .tv-screen[data-program=false] .tv-content:has(.tv-login){
   padding-bottom:clamp(0px,100cqh - 304px,17cqh)
 }
+.tv-screen[data-program=false] .tv-content:has(.tv-timer){
+  padding-bottom:clamp(6px,10cqh,14cqh);
+  overflow:hidden
+}
 .tv-screen[data-program=false] .tv-content:has(.tv-login-panel){
   padding-bottom:clamp(0px,100cqh - 290px,44px + 1.5cqh)
 }
@@ -138,7 +142,50 @@
   margin:auto;width:min(100%,406px)
 }
 .tv-login h1{font-size:clamp(22px,min(10cqw,10cqh),46px)}
-.tv-login .login-event-name{white-space:nowrap}
+.tv-timer h1{font-size:clamp(28px,min(12cqw,13cqh),78px)}
+.tv-login .login-event-name,.tv-timer .login-event-name{white-space:nowrap}
+.tv-world .tv-timer{
+  justify-content:flex-start;
+  gap:clamp(4px,1.4cqh,12px);
+  height:100%;
+  min-height:100%;
+  padding:clamp(2px,1cqh,8px) 2% clamp(4px,1.5cqh,10px)
+}
+.tv-timer .login-heading{flex:none}
+@font-face{font-family:WinterPixel;src:url('/assets/fonts/PressStart2P-Regular.ttf');font-display:swap}
+.tv-timer .timer-clock{
+  position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);
+  display:grid;place-items:center;width:100%;
+  box-sizing:border-box;overflow:hidden;
+  color:#0b6b2a;
+  font:400 clamp(28px,min(11.8cqw,20cqh),88px)/1 WinterPixel,monospace;
+  font-variant-numeric:tabular-nums;letter-spacing:-.04em;white-space:nowrap
+}
+.tv-timer .timer-clock.is-offline{color:#8a5a12}
+.tv-timer .timer-notice{
+  margin:clamp(6px,1.6cqh,12px) auto 0;max-width:92%;
+  color:#26163f;text-align:center;text-wrap:balance;overflow-wrap:anywhere;
+  font:700 clamp(18px,min(6.2cqw,7.2cqh),34px)/1.2 var(--body);
+  text-shadow:1px 1px #fb73af,-1px -1px #77ffc1
+}
+.tv-timer .timer-award{
+  position:absolute;left:0;right:0;bottom:clamp(52px,14cqh,76px);
+  display:grid;grid-template-columns:auto minmax(0,max-content);justify-content:center;align-items:baseline;gap:4px 12px;
+  margin:0 auto;width:min(100%,420px);padding:10px 14px;
+  background:#f6ffe9;border:2px solid var(--void);border-radius:5px;
+  box-shadow:inset 0 3px 4px #234d3227;text-align:center
+}
+.tv-timer .timer-award small{
+  grid-column:1/-1;color:var(--ground);font:700 clamp(11px,2.8cqw,13px)/1.2 var(--body);
+  letter-spacing:.04em;text-transform:uppercase;text-align:center
+}
+.tv-timer .timer-award b{
+  color:#a81759;font:400 clamp(22px,6cqw,32px)/1 var(--display);white-space:nowrap;align-self:center
+}
+.tv-timer .timer-award span{display:grid;min-width:0;text-align:left;justify-self:start;align-self:center}
+.tv-timer .timer-award strong{
+  color:var(--void);font:700 clamp(20px,5.2cqw,28px)/1.15 var(--body);overflow-wrap:anywhere
+}
 .tv-login:has(.arc-code) h1{font-size:clamp(18px,min(8cqw,9cqh),34px)}
 .login-heading p{
   margin:clamp(4px,1.2cqh,9px) 0 0;color:var(--ground);
@@ -225,7 +272,10 @@
   .tv-world .tv-home{gap:1px;padding-block:0}
   .tv-home nav a{min-height:38px}
   .tv-home .player-stats{padding-block:3px}
-  .tv-world .tv-login{padding-block:0}
+  .tv-world .tv-login,.tv-world .tv-timer{padding-block:0}
+  .tv-timer .timer-clock{font-size:clamp(18px,min(10.4cqw,16cqh),40px)}
+  .tv-timer .timer-notice{margin-top:4px;font-size:clamp(13px,min(4.4cqw,5.2cqh),18px)}
+  .tv-timer .timer-award{bottom:clamp(36px,12cqh,48px)}
   .tv-login form{--login-gap:7px}
   .login-actions{margin-top:calc(2px - var(--login-gap))}
   .tv-login:has([role=alert]) h1{display:none}

@@ -7,7 +7,7 @@ import './tv-pages.css';
 import './channels.css';
 
 const routePath=location=>location.pathname.replace(/\/+$/,'').toLowerCase()||'/';
-const fullViewport=path=>path==='/game'||path==='/timer'||path==='/seating'||path==='/demo/seating';
+const fullViewport=path=>path==='/game'||path==='/seating'||path==='/demo/seating';
 const powerOff=[
   {transform:'scale(1)',opacity:1,easing:'cubic-bezier(.6,0,.9,.55)'},
   {transform:'scale(1,.005)',opacity:1,offset:.54,easing:'ease-in'},
@@ -23,7 +23,8 @@ export function PortalTV({children}){
   const location=useLocation();
   const path=routePath(location);
   const staffPath=/^\/(staff|admin|volunteer|timer\/control)/.test(path);
-  const role=user?.role||(loading&&path!=='/login'?shell:'');
+  const role=user?.role||(loading&&path!=='/login'&&path!=='/timer'?shell:'');
+  if(path==='/timer')return <PortalStage location={location}>{children}</PortalStage>;
   if(staffPath||role==='admin'||role==='volunteer')return <Routes>{children}</Routes>;
   if(fullViewport(path))return <Routes>{children}</Routes>;
   return <PortalStage location={location}>{children}</PortalStage>;
@@ -94,8 +95,8 @@ function Cabinet({location,children}){
     screen.scrollTop=restore?lastMenu.current.top:0;
     (target||screen).focus({preventScroll:true});
   },[key,path,navigation,loading]);
-  const ready=user?.onboardingCompleted;
-  const program=path!=='/'&&path!=='/venturex'&&path!=='/login';
+  const ready=user?.onboardingCompleted&&path!=='/timer';
+  const program=path!=='/'&&path!=='/venturex'&&path!=='/login'&&path!=='/timer';
   const venturex=path.startsWith('/venturex')||(path==='/login'&&location.search.includes('event=venturex'));
   const home=venturex?'/venturex':'/';
   function rememberMenu(event){
@@ -119,7 +120,7 @@ function Cabinet({location,children}){
     </nav>}
     <div className={`tv-content${venturex?' venturex-content':''}`} key={pathname} ref={content} tabIndex={-1}
       onClickCapture={path==='/menu'?rememberMenu:undefined}>
-      <ErrorBoundary>{loading?<ScreenWait/>:children}</ErrorBoundary>
+      <ErrorBoundary>{loading&&path!=='/timer'?<ScreenWait/>:children}</ErrorBoundary>
     </div>
   </Television>;
 }

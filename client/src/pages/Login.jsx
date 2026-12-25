@@ -62,7 +62,7 @@ export function Login(){
   if(venturex&&venturexOpen===null)return <main className="channel tv-login tv-login-panel"><section className="panel login-card"><h1>VentureX 26 login</h1><p role="status">Checking registration…</p></section></main>;
   if(venturex&&venturexOpen===false)return <main className="channel tv-login tv-login-panel"><section className="panel login-card">
     <h1>VentureX 26 login</h1>
-    <p>VentureX participant login is closed until participants are finalized.</p>
+    <p>VentureX participant login is closed until the event starts.</p>
   </section></main>;
 
   async function request(action){
