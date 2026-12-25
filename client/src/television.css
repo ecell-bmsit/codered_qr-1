@@ -40,7 +40,7 @@
 .instrument .readout b svg{width:1.15em;height:1.15em}
 .piece,.matrix{top:52%;height:32%;left:2.1%}
 .signal,.matrix{left:auto;right:4.5%;transform:skewX(4deg)}
-.matrix{right:3.1%;width:15%;top:48%;height:40%}
+.matrix{right:2.1%;width:15%;top:48%;height:40%}
 .matrix .readout{display:grid;align-items:stretch;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);gap:4px;padding:5%}
 /* A skewed border can paint a dark spike past the Matrix bezel. Keep the frame inside the screen. */
 @media (min-aspect-ratio:1/1){
