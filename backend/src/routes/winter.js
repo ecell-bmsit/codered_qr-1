@@ -39,9 +39,18 @@ async function ensureNoticeBucket(){
  if(created.error&&!/already exists|duplicate/i.test(created.error.message||''))throw created.error;
 }
 async function readStoredNotice(){
- const file=await db.storage.from(NOTICE_BUCKET).download(NOTICE_OBJECT);
- if(file.error)return null;
- try{const data=JSON.parse(await file.data.text());return activeNotice(data.text,data.until);}catch{return null;}
+ try{
+  const file=await db.storage.from(NOTICE_BUCKET).download(NOTICE_OBJECT);
+  if(file.error){
+   if(String(file.error.status??file.error.statusCode)==='404')return {notice:null};
+   throw file.error;
+  }
+  const data=JSON.parse(await file.data.text());
+  return {notice:activeNotice(data.text,data.until)};
+ }catch(error){
+  console.error('Could not read the timer notice from backup storage',error);
+  return {notice:null,noticeWarning:'The timer message could not be loaded from backup storage.'};
+ }
 }
 async function writeStoredNotice(text,until){
  await ensureNoticeBucket();
@@ -50,7 +59,7 @@ async function writeStoredNotice(text,until){
  if(saved.error)throw saved.error;
 }
 async function loadNotice(event){
- if(event&&('notice_text' in event||'notice_until' in event))return activeNotice(event.notice_text,event.notice_until);
+ if(event&&'notice_text' in event&&'notice_until' in event)return {notice:activeNotice(event.notice_text,event.notice_until)};
  return readStoredNotice();
 }
 async function saveNotice(text,until){
@@ -60,7 +69,11 @@ async function saveNotice(text,until){
   return;
  }
  if(!missingNoticeColumn(saved.error))throw saved.error;
- await writeStoredNotice(text,until);
+ try{await writeStoredNotice(text,until);}
+ catch(error){
+  console.error('Could not save the timer notice to backup storage',error);
+  throw Object.assign(new Error('Timer message storage is unavailable. Try again shortly.'),{code:'TIMER_NOTICE_UNAVAILABLE'});
+ }
 }
 function publicEvent(event){
  if(!event)return event;
@@ -73,7 +86,7 @@ router.get('/public',async(req,res,next)=>{try{
  const [event,results]=await Promise.all([db.from('winter_event').select('*').eq('id',1).single(),allResults(scope)]);
  for(const result of [event,results])if(result.error)throw result.error;
  const locked=await lockEndedEvent(event.data);
- const notice=await loadNotice(locked);
+ const {notice}=await loadNotice(locked);
  res.set('Cache-Control','no-store').json({event:publicEvent(locked),notice,serverNow:new Date().toISOString(),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,20).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points}))});
 }catch(e){next(e);}});
 router.use(requireAuth);
@@ -83,9 +96,9 @@ router.get('/',async(req,res,next)=>{try{
  const [event,results,tasks]=await Promise.all([db.from('winter_event').select('*').eq('id',1).single(),allResults(req.event),runEventQuery(req.event,scope=>withEvent(db.from('tasks').select('id,title,description,points,category').in('id',TASK_IDS),scope))]);
  for(const result of [event,results,tasks])if(result.error)throw result.error;
  const locked=await lockEndedEvent(event.data);
- const notice=await loadNotice(locked);
+ const {notice,noticeWarning}=await loadNotice(locked);
  const leaderboard=rankPlayers(results.data);
- res.set('Cache-Control','no-store').json({event:publicEvent(locked),notice,serverNow:new Date().toISOString(),leaderboard,tasks:houseTasks(tasks.data,results.data,req.user.userId),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,8).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points})),pending:results.data.filter(r=>r.status==='pending').length});
+ res.set('Cache-Control','no-store').json({event:publicEvent(locked),notice,noticeWarning,serverNow:new Date().toISOString(),leaderboard,tasks:houseTasks(tasks.data,results.data,req.user.userId),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,8).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points})),pending:results.data.filter(r=>r.status==='pending').length});
 }catch(e){next(e);}});
 router.post('/submit',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const proof=String(req.body.proof||'').trim();if(!TASK_IDS.includes(req.body.taskId)||!proof||proof.length>2000)return res.status(400).json({message:'Choose a challenge and add proof (up to 2,000 characters).'});
  if(req.body.taskId===bugHunt.id){
@@ -99,7 +112,7 @@ router.get('/review',staff,async(req,res,next)=>{try{const current=await db.from
 router.post('/action',staff,async(req,res,next)=>{try{const {action,submission,note}=req.body;if(!['start','reset','set','notice','clear-notice','approved','rejected'].includes(action))return res.status(400).json({message:'Invalid action'});if(['start','reset','set','notice','clear-notice'].includes(action)&&req.user.role!=='admin')return res.status(403).json({message:'Administrator access required'});if(action==='rejected'&&!String(note||'').trim())return res.status(400).json({message:'Add a reason for rejection.'});
  if(action==='clear-notice'){
   await saveNotice(null,null);
-  return res.json({message:'Timer message hidden.'});
+  return res.json({message:'Timer message deleted.'});
  }
  if(action==='notice'){
   const text=String(req.body.message||'').trim();
@@ -137,5 +150,5 @@ router.post('/action',staff,async(req,res,next)=>{try{const {action,submission,n
   await lockEndedEvent(current.data);
   const owned=await runEventQuery(req.event,scope=>withEvent(db.from('winter_submissions').select('id').eq('id',submission).eq('status','pending'),scope).maybeSingle());if(owned.error)throw owned.error;if(!owned.data)return res.status(409).json({message:'Proof already reviewed or missing'});
  }
- const r=await db.rpc('winter_action',{action,actor:req.user.userId,submission:submission||null,note:String(note||'').slice(0,500)||null});if(r.error)return res.status(409).json({message:r.error.message});res.json({message:'Saved.'});}catch(e){next(e);}});
+ const r=await db.rpc('winter_action',{action,actor:req.user.userId,submission:submission||null,note:String(note||'').slice(0,500)||null});if(r.error)return res.status(409).json({message:r.error.message});res.json({message:'Saved.'});}catch(e){if(e.code==='TIMER_NOTICE_UNAVAILABLE')return res.status(503).json({message:e.message});next(e);}});
 module.exports=router;

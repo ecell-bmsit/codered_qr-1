@@ -286,16 +286,18 @@ export function AdminHome({user,logout}){
         </form>
       </section>
 
-      <section className="panel admin-section" id="find" aria-labelledby="find-heading">
-        <h2 id="find-heading">Find participant</h2>
-        <p>Search by name, email, team, or ID, then open the participant record.</p>
-        <label>Search<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, email, team, or ID"/></label>
-        {query.trim()&&participants.length===0&&<p className="inv-status">No matching participants.</p>}
-        {participants.length>0&&<div className="search-results">{participants.map(p=><Link className="participant-row" to={`/admin/participants/${p.id}`} key={p.id}><strong>{p.name}</strong><span>{p.participantId} · {p.teamId||'No team'}</span><small>{p.email}</small></Link>)}</div>}
-        <p className="admin-inline-link"><Link to="/admin/participants">Open full roster</Link></p>
-      </section>
+      <div className="admin-section-stack">
+        <section className="panel admin-section" id="find" aria-labelledby="find-heading">
+          <h2 id="find-heading">Find participant</h2>
+          <p>Search by name, email, team, or ID, then open the participant record.</p>
+          <label>Search<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Name, email, team, or ID"/></label>
+          {query.trim()&&participants.length===0&&<p className="inv-status">No matching participants.</p>}
+          {participants.length>0&&<div className="search-results">{participants.map(p=><Link className="participant-row" to={`/admin/participants/${p.id}`} key={p.id}><strong>{p.name}</strong><span>{p.participantId} · {p.teamId||'No team'}</span><small>{p.email}</small></Link>)}</div>}
+          <p className="admin-inline-link"><Link to="/admin/participants">Open full roster</Link></p>
+        </section>
 
-      <WifiSettings/>
+        <WifiSettings/>
+      </div>
 
       <section className="panel admin-section" id="proofs" aria-labelledby="proofs-heading">
         <div className="volunteer-section-head">

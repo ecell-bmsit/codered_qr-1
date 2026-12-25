@@ -16,6 +16,7 @@ module.exports = {
   smtpHost:process.env.SMTP_HOST?.trim(), smtpPort:Number(process.env.SMTP_PORT||587),
   smtpUser:process.env.SMTP_USER?.trim(), smtpPass:process.env.SMTP_PASS,
   smtpFrom:process.env.SMTP_FROM?.trim(),
+  githubRepositoryToken:process.env.GITHUB_REPOSITORY_TOKEN?.trim(),
   submissionsOpen:process.env.SUBMISSIONS_OPEN==='true',
   eventSchedule:json('EVENT_SCHEDULE_JSON',[]),
   venturexSchedule:json('VENTUREX_SCHEDULE_JSON',[]),

@@ -328,6 +328,7 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
   gap:20px;
   align-items:start;
 }
+.admin-section-stack{display:grid;gap:20px;min-width:0}
 .admin-section{
   scroll-margin-top:16px;
   min-width:0;
@@ -360,16 +361,28 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 .admin-repo-stats li.is-hot{color:#8d1725}
 .admin-tag-grid{
   display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));
   gap:1rem;
 }
-.admin-tag-grid .panel{text-align:center}
+.volunteer-shell .admin-tag-grid .panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.volunteer-shell .admin-tag-grid .panel > p { margin: 0; }
 .admin-tag-qr{
   background:#fff;
   padding:8px;
   line-height:0;
-  display:inline-block;
+  width: min(100%, 144px);
+  box-sizing: border-box;
 }
+.admin-tag-qr svg { display: block; width: 100%; height: auto; }
 .volunteer-shell .roster-tools,
 .volunteer-shell .audit-tools{margin-top:0}
 .admin-page-head{
@@ -448,3 +461,55 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 
 .volunteer-shell .badge-decisions button:not(.secondary){background:#a51c32;color:white}
 .volunteer-shell .badge-decisions button:not(.secondary):enabled:hover{background:#831429}
+
+.volunteer-shell .repo-audit {
+  display: grid;
+  gap: 12px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.volunteer-shell .repo-audit .repo-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+.volunteer-shell .repo-audit h2 {
+  margin: 0 0 5px;
+  font-size: clamp(20px, 3vw, 30px);
+  overflow-wrap: anywhere;
+}
+.volunteer-shell .repo-audit .repo-status { margin: 0; }
+.volunteer-shell .repo-actions,
+.volunteer-shell .repo-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-width: 0;
+}
+.volunteer-shell .repo-actions .repo-link { overflow-wrap: anywhere; }
+.volunteer-shell .repo-audit details {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid #17203330;
+}
+
+.volunteer-shell .repo-window-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px 16px;
+}
+.volunteer-shell .repo-window-actions button {
+  margin: 0;
+  padding: 8px 14px;
+  min-height: 44px;
+}
+
+/* The staff screens scroll the document as well as individual panels. */
+html:has(.volunteer-shell),
+.volunteer-shell {
+  scrollbar-width: thin;
+  scrollbar-color: #172033 #8fc9ff;
+}
