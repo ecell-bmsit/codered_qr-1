@@ -66,7 +66,9 @@ function FinalSeatingPlan({query,highlightTeam}) {
             <div className="seating-stage">Stage / Front</div>
             <div className="seating-front-aisle">Entry passage<span className="seating-entry"><span>Entry</span><span aria-hidden="true">▲</span></span></div>
             <div className="seating-aisle">Walking aisle</div>
-            {layout.map(({label, chairs, rows}, blockIndex) => (
+            {layout.map(({label, chairs, rows}, blockIndex) => {
+              const rowNumberClass = blockIndex === 0 ? "seating-row-number-landscape" : "seating-row-number-portrait";
+              return (
               <section key={label} aria-label={label} className="seating-block"
                 style={{'--chair-count': chairs}}>
                 <h2>{label}</h2>
@@ -75,12 +77,12 @@ function FinalSeatingPlan({query,highlightTeam}) {
                   {Array.from({length: chairs}, (_, index) => <span key={index} style={{'--chair-order': chairs - index}}>{index + 1}</span>)}
                 </div>
                 <div className="seating-chair-row">
-                  <span>{blockIndex === 0 ? "R1" : null}</span>
+                  <span><span className={rowNumberClass}>R1</span></span>
                   <div className="seating-reserved" style={{'--seat-span': chairs}}>Reserved for TEAM</div>
                 </div>
                 {rows.map((groups, rowIndex) => (
                   <div className="seating-chair-row" key={rowIndex}>
-                    <span>{blockIndex === 0 ? `R${rowIndex + 2}` : null}</span>
+                    <span><span className={rowNumberClass}>R{rowIndex + 2}</span></span>
                     {visibleGroups(groups).map(({team, count, span}, groupIndex, assigned) => (
                       <div key={groupIndex}
                         className="seating-team-block"
@@ -105,7 +107,8 @@ function FinalSeatingPlan({query,highlightTeam}) {
                   </div>
                 )}
               </section>
-            ))}
+              );
+            })}
           </div>
         </div>
   );
@@ -154,7 +157,7 @@ export function Seating() {
                     <div className="seating-masthead">
                         <Link className="seating-back" to={user ? '/' : '/login'}>
                             <ChevronLeft />
-                            <span>Portal</span>
+                            <span>Back</span>
                         </Link>
                         <div className="seating-title-group">
                             <p className="seating-kicker">CodeRed ’26 / Seating plan</p>
