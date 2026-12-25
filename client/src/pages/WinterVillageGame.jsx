@@ -17,7 +17,7 @@ export function WinterVillageGame(){
       const {type,house}=event.data||{};
       if(type==='village-next') setWorld(current=>current==='default'?'doom':current==='doom'?'dune':'default');
       if(type==='winter-house'&&['1','2','3','4'].includes(house)){
-        navigate(house==='2'?'/games':'/winter-challenges?house='+house);
+        navigate('/winter-challenges?house='+house);
       }
     }
     window.addEventListener('message',enter);

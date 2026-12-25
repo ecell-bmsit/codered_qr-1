@@ -2,16 +2,15 @@
 //   node scripts/seed_winter_leaderboard.js           add or refresh
 //   node scripts/seed_winter_leaderboard.js --remove  delete the seeded proofs
 const db=require('../src/db');
+const {WINTER_TASKS,toTaskRow}=require('../src/winterTasks');
+const {coderedEvent,eventFields}=require('../src/event');
 const MARK='SEED WINTER';
-const TASKS=[1,2,3,4].map(n=>'c0260000-0000-4000-8000-00000000000'+n);
-const POINTS=[50,100,75,75];
-const bugHunt={id:TASKS[3],title:'Hunt a bug',description:'Find and fix a bug in your project. Share how to reproduce it, what you changed, and how you verified the fix.',points:75,category:'technical',proof_type:'text',requires_proof:true,is_active:false};
 const names=['Aarav Menon','Diya Shetty','Kabir Rao','Meera Iyer','Rohan Kulkarni','Ananya Hegde','Vikram Nair','Sneha Patil','Arjun Bhat','Ishita Gowda','Nikhil Joshi','Tanvi Desai','Karthik Reddy','Pooja Kamath','Siddharth Pai'];
-// Task indexes completed by each player. Index 0 is the strongest.
+// Task numbers (1-20) completed by each player; respects per-house unlock order.
 const cleared=[
-  [0,1,2,3],[1,2,3],[0,1,2],[0,1,3],[0,2,3],
-  [1,2],[1,3],[0,1],[2,3],[0,2],
-  [1],[2],[3],[0],[0],
+  [1,5,9,13,17,2,6,10,3,7,4,8],[1,5,9,2,6,3,7,4],[1,5,9,2,6,3,4],[1,5,2,6,3,4],[1,5,2,3,4],
+  [1,5,2,3],[1,2,6,3],[1,5,2],[2,6,3],[1,3,4],
+  [1,5],[2,6],[3],[4],[1],
 ];
 const people=names.map((name,i)=>{
   const n=String(i+1).padStart(2,'0');
@@ -61,17 +60,22 @@ async function withOpenEvent(work){
   if(saved.error)throw saved.error;
   const ids=new Map(saved.data.map(p=>[p.participant_id,p.id]));
   const actor=await staffId();
-  const task=await db.from('tasks').upsert(bugHunt,{onConflict:'id',ignoreDuplicates:true});
+  const event=await coderedEvent();
+  const fields=eventFields(event);
+  const task=await db.from('tasks').upsert(WINTER_TASKS.map(t=>({...toTaskRow(t),...fields})),{onConflict:'id',ignoreDuplicates:true});
   if(task.error)throw task.error;
+  const byOrder=new Map(WINTER_TASKS.map(t=>[t.order,t]));
 
   const count=await withOpenEvent(async()=>{
     let approved=0;
     for(const [i,person] of people.entries()){
-      for(const taskIndex of cleared[i]){
+      for(const order of cleared[i]){
+        const t=byOrder.get(order);
         const inserted=await db.from('winter_submissions').insert({
           user_id:ids.get(person.participant_id),
-          task_id:TASKS[taskIndex],
-          proof_text:`${MARK}: ${person.name} completed house ${taskIndex+1} for ${POINTS[taskIndex]} points.`,
+          task_id:t.id,
+          proof_text:`${MARK}: ${person.name} completed task ${t.order} (house ${t.house}) for ${t.points} points.`,
+          ...fields,
         }).select('id').single();
         if(inserted.error)throw inserted.error;
         const review=await db.rpc('winter_action',{action:'approved',actor,submission:inserted.data.id,note:null});

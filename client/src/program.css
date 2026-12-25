@@ -215,6 +215,59 @@
 .tv-world .tv-content .winter-challenges.program-fit > header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .tv-world .tv-content .winter-challenges.program-fit h1{margin:0;font:400 clamp(18px,4.6cqi,30px)/1.2 var(--display)}
 .tv-world .tv-content .winter-links{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.tv-world .tv-content .winter-house-steps{
+  flex:none;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  margin:0 0 10px;
+}
+.tv-world .tv-content .winter-challenges .winter-step{
+  display:grid;
+  gap:2px;
+  justify-items:center;
+  align-content:center;
+  min-height:44px;
+  padding:5px 4px;
+  border:2px solid var(--crt-rule);
+  border-radius:5px;
+  background:rgba(255,255,255,.3);
+  color:var(--void);
+  font:600 12px/1.1 var(--body);
+  text-align:center;
+}
+.tv-world .tv-content .winter-challenges .winter-step strong{font-size:12px}
+.tv-world .tv-content .winter-challenges .winter-step span{font-size:11px;color:var(--crt-muted)}
+.tv-world .tv-content .winter-challenges .winter-step.is-locked{background:#dce7df;border-style:dashed}
+.tv-world .tv-content .winter-challenges .winter-step.is-approved{border-color:#115336}
+.tv-world .tv-content .winter-challenges .winter-step.is-approved span{color:#115336}
+.tv-world .tv-content .winter-challenges .winter-step.is-rejected{border-color:#89133d}
+.tv-world .tv-content .winter-challenges .winter-step.is-rejected span{color:#89133d}
+.tv-world .tv-content .winter-challenges .winter-step.is-selected{
+  background:var(--void);
+  border-color:var(--void);
+  border-style:solid;
+  color:var(--mint-hi);
+}
+.tv-world .tv-content .winter-challenges .winter-step.is-selected span{color:var(--mint)}
+.tv-world .tv-content .winter-challenges .winter-step:enabled:hover:not(.is-selected){
+  background:#f1ffe8;
+  border-color:var(--void);
+  color:var(--void);
+}
+.tv-world .tv-content .winter-locked,.tv-world .tv-content .winter-task-done{
+  display:grid;
+  justify-items:start;
+  gap:10px;
+  margin-top:6px;
+}
+.tv-world .tv-content .winter-locked p,.tv-world .tv-content .winter-task-done p{margin:0}
+@container (max-width:390px){
+  .tv-world .tv-content .winter-house-steps{gap:4px}
+  .tv-world .tv-content .winter-challenges .winter-step{padding:4px 2px}
+  .tv-world .tv-content .winter-challenges .winter-step strong{font-size:11px}
+  .tv-world .tv-content .winter-challenges .winter-step span{font-size:10px}
+}
 .tv-world .tv-content .winter-challenges .winter-task{border-top:0;padding:0;margin:0;overflow-y:auto}
 .tv-world .tv-content .winter-task-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .tv-world .tv-content .winter-task-head h2{margin:0;font:400 18px/1.2 var(--display)}
@@ -232,7 +285,7 @@
   .tv-world .tv-content .winter-task-head h2{font-size:15px}
   .tv-world .tv-content .winter-task > p{font-size:14px;line-height:1.35}
   .tv-world .tv-content .winter-challenges.program-fit > header{margin-bottom:6px}
-  .tv-world .tv-content .winter-challenges .program-tabs{margin-bottom:6px}
+  .tv-world .tv-content .winter-challenges .program-tabs,.tv-world .tv-content .winter-house-steps{margin-bottom:6px}
   .tv-world .tv-content .winter-task form{grid-template-rows:minmax(72px,1fr) auto;gap:6px}
 }
 
