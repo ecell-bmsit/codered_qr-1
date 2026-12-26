@@ -36,7 +36,11 @@ export function QrBadge(){
   const p=profile?.participant;
   return <main className="center"><section className="panel profile-card">
     <p className="eyebrow">CODERED QR BADGE</p><h1>Badge {number}</h1>
-    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<p>Not assigned yet. Please visit the registration desk.</p>:result?.status==='login_required'?<>
+    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<>
+      <p>This QR is not linked to anyone yet.</p>
+      {!user?<><p>To make it yours, log in and scan it while creating your player card.</p><Link className="login-link" to="/login?event=codered">Participant login</Link></>
+        :user.role==='participant'&&user.eventKey!=='venturex26'&&<Link className="login-link" to="/profile">Scan it on my player card</Link>}
+    </>:result?.status==='login_required'?<>
       <p>Log in to view this participant badge.</p>
       <Link className="login-link" to="/login">Participant login</Link>
       <Link to={`/staff-login?role=volunteer&event=codered&returnTo=${returnTo}`}>Volunteer login</Link>

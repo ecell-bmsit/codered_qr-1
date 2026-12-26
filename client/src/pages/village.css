@@ -27,3 +27,6 @@
 [data-world=dune]{--trim:#ffc665;--panel:#462415}
 [data-world=doom]{--trim:#81ffb5;--panel:#102b28}
 .winter-game-page:is([data-world=dune],[data-world=doom]) .village-controls :is(button,summary,details div){background:var(--panel);color:var(--trim);border-color:var(--trim)}
+
+.profile-qr{display:grid;gap:10px}
+.profile-qr p{margin:0}

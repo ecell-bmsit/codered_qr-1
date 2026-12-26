@@ -35,7 +35,7 @@ function EventPass({tagState}){
       {badge&&<Link className="arc-pass-scan" to={badge.path}>Open my badge</Link>}
       {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
       {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
-      {tagState.status==='ready'&&!badge&&<p className="arc-note arc-note-warn">No printed QR badge has been assigned yet. Ask the badge desk; your participant ID still works.</p>}
+      {tagState.status==='ready'&&!badge&&<p className="arc-note arc-note-warn">No QR is linked to your profile yet. <Link to="/profile">Scan my QR</Link></p>}
   </section>;
 }
 
@@ -144,6 +144,7 @@ function HomeActions({villageTheme}){
 function ReadyParticipantDashboard({user}){
   const eventState=useHomeSlice(user.userId,'event');
   const networkState=useHomeSlice(user.userId,'stats');
+  const badgeState=useCheckpoint('/api/qr/mine');
   const assignment=eventState.value?.assignment;
   const stats=networkState.value;
   const name=user.name?.trim()||'Player';
@@ -161,6 +162,7 @@ function ReadyParticipantDashboard({user}){
           <Readout label="Hall" busy={seatLoading}>{place(assignment?.hall)}</Readout>
           <Readout label="Seat" busy={seatLoading}>{place(assignment?.seatNumber)}</Readout>
         </dl>
+        {badgeState.status==='ready'&&!badgeState.value.badge&&<p className="arc-note arc-note-warn" role="status">You need a linked QR for meals. <Link to="/profile">Scan my QR</Link></p>}
         {seatFailed&&<p className="arc-note arc-note-warn" role="alert">Seating details could not load. <button type="button" className="arc-retry" onClick={eventState.retry}>Try again</button></p>}
         <HomeActions villageTheme={user.villageTheme}/>
         {networkState.status==='ready'&&<p>{count(stats?.connectionsMade)} connections · {count(stats?.profileViews)} profile views</p>}

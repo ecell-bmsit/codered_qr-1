@@ -1,8 +1,8 @@
 const express=require('express');
 const db=require('../db');
 const {requireAuth,optionalUser}=require('../auth');
-const {UUID,pair,safeUrl,connectionStatus}=require('../nfc');
-const {coderedEvent,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
+const {UUID,pair,safeUrl,connectionStatus,createToken,encryptToken,hashToken}=require('../nfc');
+const {coderedEvent,requireCoderedAccess,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
 const {resourceCheck,resourceState,actingVolunteerId,reissueReturnedBag}=require('./nfc');
 const {mealBlock}=require('../mealAccess');
 const router=express.Router();
@@ -235,6 +235,68 @@ router.post('/:number/action',requireAuth,async(req,res,next)=>{try{
     return res.status(message==='Badge is inactive'||message==='Badge is not active in this event'?410:409).json({message});
   }
   res.json({message:data.duplicate?'This action was already recorded':`${data.resourceName} ${action==='claim'?'issued':'returned'} for ${data.participantName}.`,result:data});
+}catch(error){next(error);}});
+
+async function activeTagId(participantId,event){
+  const tag=await runEventQuery(event,scope=>withEvent(db.from('participant_tags').select('id').eq('participant_id',participantId).eq('status','active'),scope).maybeSingle());
+  if(tag.error)throw tag.error;
+  return tag.data?.id||null;
+}
+async function ensureTagId(participantId,event){
+  const current=await activeTagId(participantId,event);
+  if(current)return current;
+  const token=createToken();
+  const created=await writeWithEvent(event,fields=>db.from('participant_tags').insert({participant_id:participantId,public_token_hash:hashToken(token),public_token_ciphertext:encryptToken(token),token_hint:token.slice(-8),assigned_by:participantId,assigned_by_role:'participant',...fields}).select('id').single());
+  // A second request may have created this participant's tag at the same moment.
+  if(created.error?.code==='23505')return activeTagId(participantId,event);
+  if(created.error)throw created.error;
+  return created.data.id;
+}
+async function badgeForTag(tagId,event){
+  const linked=await withEvent(db.from('qr_badges').select('badge_number').eq('tag_id',tagId),event).maybeSingle();
+  if(linked.error)throw linked.error;
+  return linked.data?printedNumber(linked.data.badge_number):null;
+}
+
+// Onboarding: a participant scans any free badge from their team's packet and it becomes theirs.
+// The update only matches a free badge and tag_id is unique, so simultaneous scans cannot share one.
+router.post('/:number/claim',requireAuth,async(req,res,next)=>{try{
+  if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});
+  const event=await requireCoderedAccess(req,res);
+  if(!event)return;
+  const number=req.params.number;
+  const done=()=>res.json({message:`${number} is now linked to your profile.`,badge:{badgeNumber:number,path:`/qr/${number}`}});
+  const alreadyLinked=mine=>mine===number?done():res.status(409).json({message:`Your profile is already linked to ${mine}. Ask an organizer if you need to change it.`});
+  const printed=await findCoderedBadge(number,event);
+  if(!printed)return res.status(404).json({message:'Badge not found'});
+  const tagId=await ensureTagId(req.user.userId,event);
+  if(!tagId)return res.status(409).json({message:'Could not prepare your badge. Scan again.'});
+  const mine=await badgeForTag(tagId,event);
+  if(mine)return alreadyLinked(mine);
+  const taken=()=>res.status(409).json({message:`${number} is already linked to someone else. Scan another QR from your team’s packet.`});
+  if(printed.tag_id)return taken();
+  const result=await withEvent(db.from('qr_badges').update({tag_id:tagId,assigned_at:new Date().toISOString(),assigned_by:req.user.userId}).eq('badge_number',printed.badge_number).is('tag_id',null),event).select('badge_number').maybeSingle();
+  if(result.error&&result.error.code!=='23505')throw result.error;
+  if(result.data)return done();
+  const now=await badgeForTag(tagId,event);
+  return now?alreadyLinked(now):taken();
+}catch(error){next(error);}});
+
+// Frees a badge scanned by mistake. The participant and their claim history are unchanged.
+router.patch('/:number/unlink',requireAuth,async(req,res,next)=>{try{
+  if(req.user.role!=='admin')return res.status(403).json({message:'Admin access required'});
+  const event=await requireCoderedAccess(req,res);
+  if(!event)return;
+  const badge=await findCoderedBadge(req.params.number,event);
+  if(!badge)return res.status(404).json({message:'Badge not found'});
+  if(!badge.tag_id)return res.status(409).json({message:'Badge is not linked'});
+  const tag=await runEventQuery(event,scope=>withEvent(db.from('participant_tags').select('status').eq('id',badge.tag_id),scope).maybeSingle());
+  if(tag.error)throw tag.error;
+  if(tag.data&&tag.data.status!=='active')return res.status(409).json({message:'This badge was marked lost, so its number cannot be reused.'});
+  const result=await withEvent(db.from('qr_badges').update({tag_id:null,assigned_at:null,assigned_by:null}).eq('badge_number',badge.badge_number).eq('tag_id',badge.tag_id),event).select('badge_number').maybeSingle();
+  if(result.error)throw result.error;
+  if(!result.data)return res.status(409).json({message:'This badge changed. Refresh and try again.'});
+  res.json({message:`${req.params.number} is unlinked and can be scanned again.`,badgeNumber:req.params.number});
 }catch(error){next(error);}});
 
 // Issue the participant's identity through /api/badges/issue first, then bind its tag ID.

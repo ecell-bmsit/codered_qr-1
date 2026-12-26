@@ -8,7 +8,13 @@ No placeholder participant accounts are created.
 
 Apply migrations 013, 014 and 015 in order, then deploy the backend and client. Migration 014 removes unused badges 251-255; migration 015 renames the remaining badges CR26001-CR26250. The generated images alone do not activate the live routes.
 
-## Assign the final roster
+## Linking during onboarding
+
+Give each team a packet of printed QRs. While creating their player card (`/profile`), each participant must scan any free QR from the packet and it is linked to their profile (`POST /api/qr/:number/claim`). A QR belongs to one person, and a person has one QR. The portal does not know which packet belongs to which team, so any free QR can be linked.
+
+Fix a wrong scan with **Unlink badge** on `/admin/tags`. To free every CodeRed badge before handing packets out, run `node scripts/unlink_qr_badges.js` in `backend` for a dry run, then add `--confirm`. It saves a backup in `backend/backups/`; undo with `--restore <file>`.
+
+## Assign the final roster manually
 
 Import participant details using the existing roster importer. Keep badge numbers as text when editing `output/qr-badges-CR26001-CR26250/badge-mapping.csv`.
 For each participant, using an authenticated administrator session:

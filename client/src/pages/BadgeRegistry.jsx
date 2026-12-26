@@ -9,6 +9,7 @@ export function BadgeRegistry(){
   const [roster,setRoster]=useState([]);
   const [assign,setAssign]=useState({badge:'',participantId:''});
   const [lostBadge,setLostBadge]=useState('');
+  const [unlinkBadge,setUnlinkBadge]=useState('');
   const [error,setError]=useState('');
   const [notice,setNotice]=useState('');
   const [busy,setBusy]=useState(false);
@@ -46,6 +47,17 @@ export function BadgeRegistry(){
       await load();
     }catch(cause){setError(cause.message);}finally{setBusy(false);}
   }
+  async function unlink(event){
+    event.preventDefault();
+    if(!confirm(`Unlink ${unlinkBadge} from its participant? Anyone can then scan it to link it.`))return;
+    setBusy(true);setError('');setNotice('');
+    try{
+      const result=await api(`/api/qr/${unlinkBadge}/unlink`,{method:'PATCH'});
+      setNotice(result.message);
+      setUnlinkBadge('');
+      await load();
+    }catch(cause){setError(cause.message);}finally{setBusy(false);}
+  }
 
   return <main className="shell volunteer-shell">
     <header>
@@ -68,6 +80,10 @@ export function BadgeRegistry(){
         <label>Lost badge<select value={lostBadge} onChange={event=>setLostBadge(event.target.value)} required><option value="">Choose assigned badge</option>{badges.filter(badge=>badge.tag_id).map(badge=><option key={badge.badge_number} value={badge.badge_number}>{badge.badge_number}</option>)}</select></label>
         <button disabled={busy}>Mark lost and keep number</button>
       </form>
+      <form onSubmit={unlink}>
+        <label>Linked by mistake<select value={unlinkBadge} onChange={event=>setUnlinkBadge(event.target.value)} required><option value="">Choose linked badge</option>{badges.filter(badge=>badge.tag_id).map(badge=><option key={badge.badge_number} value={badge.badge_number}>{badge.badge_number}</option>)}</select></label>
+        <button disabled={busy}>Unlink badge</button>
+      </form>
     </section>
     <section className="panel admin-tag-tools">
       <p className="muted">{teams?`${assignedCount} printed QR badges assigned`:'Loading badges…'}</p>
@@ -83,7 +99,7 @@ export function BadgeRegistry(){
         return <article className="panel" key={m.id}>
         {qrValue
           ?<div className="admin-tag-qr"><QRCode value={qrValue} size={128}/></div>
-          :<p className="error">QR unavailable. Assign a printed badge.</p>}
+          :<p className="error">No QR linked yet.</p>}
         <p><strong>{m.name}</strong></p>
         {printed&&<p>{printed}</p>}
       </article>;
