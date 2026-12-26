@@ -20,6 +20,20 @@ test('badge URLs require the portal origin',()=>{
   assert.equal(volunteerCardCode('CR26001'),null);
 });
 
+test('printed badges scan from either portal address',()=>{
+  const portals=['https://ecell-bmsit-events.vercel.app','https://codered-portal.vercel.app'];
+  for(const open of [...portals,'http://localhost:5173']){
+    globalThis.window={location:{origin:open}};
+    for(const printed of portals){
+      assert.equal(coderedBadgeNumber(`${printed}/qr/CR26001`),'CR26001');
+      assert.equal(venturexBadgeNumber(`${printed}/venturex/qr/VX26001`),'VX26001');
+      assert.equal(volunteerCardCode(`${printed}/volunteer/qr/vol001`),'vol001');
+    }
+    assert.equal(coderedBadgeNumber('https://codered-portal.vercel.app.evil.example/qr/CR26001'),null);
+    assert.equal(coderedBadgeNumber('http://codered-portal.vercel.app/qr/CR26001'),null);
+  }
+});
+
 test('VentureX cache keeps statistics but removes old profile data',()=>{
   const entries=new Map();
   globalThis.sessionStorage={getItem:key=>entries.get(key)||null,setItem:(key,value)=>entries.set(key,value),removeItem:key=>entries.delete(key)};

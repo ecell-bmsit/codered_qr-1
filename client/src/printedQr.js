@@ -1,9 +1,13 @@
+// The portal is served from both addresses, and printed badges carry one of them.
+// Accept either, whichever address the scanning desk has open.
+const PORTAL_ORIGINS=['https://ecell-bmsit-events.vercel.app','https://codered-portal.vercel.app'];
+
 function printedNumber(raw,prefix,min,max,pathPrefix){
   const value=String(raw||'').trim();
-  const origin=typeof window!=='undefined'?window.location.origin:'https://ecell-bmsit-events.vercel.app';
+  const origin=typeof window!=='undefined'?window.location.origin:PORTAL_ORIGINS[0];
   try{
     const parsed=new URL(value,origin);
-    if(parsed.origin!==origin)return null;
+    if(parsed.origin!==origin&&!PORTAL_ORIGINS.includes(parsed.origin))return null;
     const numbered=parsed.pathname.match(new RegExp(`^${pathPrefix}/(${prefix}\\d{3})/?$`));
     if(numbered){
       const n=Number(numbered[1].slice(prefix.length));
