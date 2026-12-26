@@ -70,6 +70,7 @@ function ParticipantDesk({token}){
       return <article className="inv-tile" key={resource.id}>
       <h2>{resource.name}</h2>
       <p className="inv-meta">{remaining(resource)} remaining · {resource.claim_count}/{resource.claim_limit} claims{resource.team_scoped?' · team item':''}</p>
+      {resource.blocked_reason&&<p className="error">{resource.blocked_reason}</p>}
       <div className={`resource-actions${returnable?'':' is-issue-only'}`}>
         <button type="button" disabled={Boolean(loadError||busy)||!resource.can_issue} onClick={()=>act(resource,'claim')} aria-label={`Issue ${resource.name}`}>
           {busy===`${resource.id}:claim`?'WORKING…':'ISSUE'}

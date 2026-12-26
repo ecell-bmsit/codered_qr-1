@@ -4,6 +4,7 @@ const {requireAuth}=require('../auth');
 const {UUID}=require('../nfc');
 const {coderedEvent,venturexEvent,staffAllowed,withEvent}=require('../event');
 const {resourceEligibility,actingVolunteerId}=require('./nfc');
+const {withMealAccess}=require('../mealAccess');
 const MISSING=new Set(['42P01','PGRST205']);
 async function adminCanAssign(user){
   if(user.role!=='admin')return false;
@@ -65,9 +66,9 @@ router.put('/qr/:code/assignment',requireAuth,async(req,res,next)=>{try{
 }catch(error){next(error);}});
 
 function volunteerEligibility(resource,claims,returns){
-  const checked=resourceEligibility(resource,claims,returns);
+  const checked=withMealAccess(resourceEligibility(resource,claims,returns),null);
   if(!checked.team_scoped)return checked;
-  return {...checked,team_scoped:false,claim_count:checked.active_quantity,can_issue:checked.active_quantity<checked.claim_limit&&resource.distributed_quantity<resource.total_quantity};
+  return {...checked,team_scoped:false,claim_count:checked.active_quantity,can_issue:!checked.blocked_reason&&checked.active_quantity<checked.claim_limit&&resource.distributed_quantity<resource.total_quantity};
 }
 async function requireCoderedStaff(req,res){
   if(!['volunteer','admin'].includes(req.user.role)){
@@ -150,6 +151,7 @@ router.post('/qr/:code/action',requireAuth,async(req,res,next)=>{try{
   if(history.missing)return res.status(503).json({message:'Volunteer resource logging is not configured yet. Apply database migration 022.'});
   const checked=volunteerEligibility(resource.data,history.claims,history.returns);
   if(action==='claim'&&resource.data.distributed_quantity>=resource.data.total_quantity)return res.status(409).json({message:'Resource out of stock'});
+  if(action==='claim'&&checked.blocked_reason)return res.status(403).json({message:checked.blocked_reason});
   if(action==='claim'&&!checked.can_issue)return res.status(409).json({message:checked.claim_count>=checked.claim_limit?`Claim limit reached (${checked.claim_count}/${checked.claim_limit}).`:'Cannot issue this item.'});
   if(action==='return'&&!checked.can_return)return res.status(409).json({message:'No active claim to return'});
   const nextDistributed=resource.data.distributed_quantity+(action==='claim'?1:-1);

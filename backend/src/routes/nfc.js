@@ -4,6 +4,7 @@ const config=require('../config');
 const {requireAuth,optionalUser}=require('../auth');
 const {TOKEN,UUID,hashToken,decryptToken,pair,safeUrl,connectionStatus}=require('../nfc');
 const {coderedEvent,withEvent,runEventQuery,writeWithEvent,staffAllowed}=require('../event');
+const {mealBlock,withMealAccess}=require('../mealAccess');
 const router=express.Router();
 
 function isTeamScoped(resource){
@@ -37,7 +38,7 @@ async function resourceState(participant){
     const relevant=(transactions.data||[]).filter(t=>t.resource_id===resource.id&&(teamScoped||t.user_id===participant.id));
     const claims=relevant.filter(t=>t.action==='claim').length;
     const returns=relevant.filter(t=>t.action==='return').length;
-    return resourceEligibility(resource,claims,returns);
+    return withMealAccess(resourceEligibility(resource,claims,returns),participant);
   });
 }
 
@@ -55,7 +56,7 @@ async function resourceCheck(participant,resource){
   const relevant=(transactions.data||[]).filter(t=>teamScoped||t.user_id===participant.id);
   const claims=relevant.filter(t=>t.action==='claim').length;
   const returns=relevant.filter(t=>t.action==='return').length;
-  return resourceEligibility(resource,claims,returns);
+  return withMealAccess(resourceEligibility(resource,claims,returns),participant);
 }
 
 // Older database functions still count lifetime sleeping-bag claims. After a return,
@@ -170,15 +171,17 @@ router.post('/volunteer-action',requireAuth,async(req,res,next)=>{try{
   if(event.error&&!['42P01','PGRST205'].includes(event.error.code))throw event.error;
   if(event.data){
     if(!(await staffAllowed(req.user,event.data.id)))return res.status(403).json({message:'This staff account is not assigned to CodeRed'});
-    const resource=await db.from('resources').select('id').eq('id',resourceId).eq('event_id',event.data.id).maybeSingle();
+    const resource=await db.from('resources').select('id,name').eq('id',resourceId).eq('event_id',event.data.id).maybeSingle();
     if(resource.error)throw resource.error;
     if(!resource.data)return res.status(404).json({message:'CodeRed resource not found'});
     const tag=await runEventQuery({id:event.data.id},scope=>withEvent(db.from('participant_tags').select('id,participant_id').eq('public_token_hash',hashToken(token)),scope).maybeSingle());
     if(tag.error)throw tag.error;
     if(!tag.data)return res.status(410).json({message:'Badge is inactive'});
-    const participant=await db.from('participants').select('id,name,team_id,event_id').eq('id',tag.data.participant_id).eq('event_id',event.data.id).maybeSingle();
+    const participant=await db.from('participants').select('id,name,team_id,participant_id,event_id').eq('id',tag.data.participant_id).eq('event_id',event.data.id).maybeSingle();
     if(participant.error)throw participant.error;
     if(!participant.data)return res.status(403).json({message:'Badge belongs to another event'});
+    const blocked=action==='claim'?mealBlock(resource.data,participant.data):null;
+    if(blocked)return res.status(403).json({message:blocked});
   }
   const volunteerId=await actingVolunteerId(req.user);
   const rpc=event.data

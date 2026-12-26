@@ -4,6 +4,7 @@ const {requireAuth,optionalUser}=require('../auth');
 const {UUID,pair,safeUrl,connectionStatus}=require('../nfc');
 const {coderedEvent,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
 const {resourceCheck,resourceState,actingVolunteerId,reissueReturnedBag}=require('./nfc');
+const {mealBlock}=require('../mealAccess');
 const router=express.Router();
 const validNumber=value=>/^CR26(?:0(?:0[1-9]|[1-9]\d)|1\d{2}|2(?:[0-4]\d|50))$/.test(value);
 router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
@@ -211,9 +212,11 @@ router.post('/:number/action',requireAuth,async(req,res,next)=>{try{
   const desk=await assignedCoderedDesk(req,res);
   if(!desk)return;
   if(desk.event?.id){
-    const resource=await db.from('resources').select('id').eq('id',resourceId).eq('event_id',desk.event.id).maybeSingle();
+    const resource=await db.from('resources').select('id,name').eq('id',resourceId).eq('event_id',desk.event.id).maybeSingle();
     if(resource.error)throw resource.error;
     if(!resource.data)return res.status(404).json({message:'CodeRed resource not found'});
+    const blocked=action==='claim'?mealBlock(resource.data,desk.participant):null;
+    if(blocked)return res.status(403).json({message:blocked});
   }
   const volunteerId=await actingVolunteerId(req.user);
   const rpc=desk.event?.id

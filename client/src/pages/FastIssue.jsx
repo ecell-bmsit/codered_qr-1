@@ -13,6 +13,7 @@ function heldCount(resource){
 function blockReason(resource,action){
   if(!resource)return '';
   if(action==='return')return resource.can_return?'':'No active claim to return.';
+  if(resource.blocked_reason)return resource.blocked_reason;
   if(resource.distributed_quantity>=resource.total_quantity)return 'This item is out of stock.';
   const used=heldCount(resource);
   if(used>=resource.claim_limit)return resource.team_scoped?'This team already has a sleeping bag.':`Claim limit reached (${used}/${resource.claim_limit}).`;
