@@ -5,13 +5,27 @@ import {BackButton} from '../BackButton';
 
 const csvCell=value=>`"${String(value??'').replaceAll('"','""')}"`;
 
+function rosterTrack(value){
+  const track=value?.trim();
+  switch(track?.toLowerCase()){
+    case 'mystartupwave': return 'MyStartupWave';
+    case 'think robotics':
+    case 'thinks robotics': return 'Think Robotics';
+    default: return track;
+  }
+}
+
 export function ParticipantRoster(){
   const [roster,setRoster]=useState(null);
   const [query,setQuery]=useState('');
   const [track,setTrack]=useState('all');
   const [setup,setSetup]=useState('all');
   const [error,setError]=useState('');
-  useEffect(()=>{api('/api/admin/roster').then(r=>setRoster(r.roster)).catch(e=>setError(e.message));},[]);
+  useEffect(()=>{
+    api('/api/admin/roster')
+      .then(({roster})=>setRoster(roster.map(item=>({...item,track:rosterTrack(item.track)}))))
+      .catch(e=>setError(e.message));
+  },[]);
   const tracks=useMemo(()=>[...new Set((roster||[]).map(item=>item.track).filter(Boolean))].sort(),[roster]);
   const shown=useMemo(()=>{
     const needle=query.trim().toLowerCase();
