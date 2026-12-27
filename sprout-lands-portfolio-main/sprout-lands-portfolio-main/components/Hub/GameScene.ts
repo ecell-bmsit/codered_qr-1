@@ -194,19 +194,29 @@ export class GameScene extends Phaser.Scene {
     let frame = 0;
     this.time.addEvent({ delay: 280, loop: true, callback: () => water.setFrame((frame = (frame + 1) % 4)) });
 
-    const map = this.make.tilemap({ tileWidth: 16, tileHeight: 16, width: WORLD.width, height: WORLD.height });
-    const layers: [string, string, readonly number[], number][] = [
-      ['grass', 'tiles-grass', WORLD.grass, -12],
-      ['dirt', 'tiles-dirt', WORLD.dirt, -11],
-      ['hills', 'tiles-hills', WORLD.hills, -10],
-    ];
-    for (const [name, key, data, depth] of layers) {
-      const ts = map.addTilesetImage(name, winterTexture(this,key), 16, 16, 0, 0)!;
-      const layer = map.createBlankLayer(name, ts)!.setScale(S).setDepth(depth);
-      for (let i = 0; i < data.length; i++) {
-        if (data[i] >= 0) layer.putTileAt(data[i], i % WORLD.width, Math.floor(i / WORLD.width));
+    // Bake every ground tile into one image. Drawn separately, tiles land on fractional
+    // pixels at phone zoom levels and the water shows through the gaps as a grid.
+    const key = 'winter-ground';
+    if (!this.textures.exists(key)) {
+      const tile = 16;
+      const ground = this.textures.createCanvas(key, WORLD.width * tile, WORLD.height * tile)!;
+      const layers: [string, readonly number[]][] = [
+        ['tiles-grass', WORLD.grass],
+        ['tiles-dirt', WORLD.dirt],
+        ['tiles-hills', WORLD.hills],
+      ];
+      for (const [tiles, data] of layers) {
+        const sheet = this.textures.get(winterTexture(this, tiles)).getSourceImage() as HTMLCanvasElement;
+        const columns = Math.floor(sheet.width / tile);
+        data.forEach((index, n) => {
+          if (index < 0) return;
+          ground.context.drawImage(sheet, (index % columns) * tile, Math.floor(index / columns) * tile, tile, tile,
+            (n % WORLD.width) * tile, Math.floor(n / WORLD.width) * tile, tile, tile);
+        });
       }
+      ground.refresh();
     }
+    this.add.image(0, 0, key).setOrigin(0).setScale(S).setDepth(-12);
   }
 
   private buildObjects() {
