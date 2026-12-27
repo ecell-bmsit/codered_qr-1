@@ -370,6 +370,7 @@ export function ResourceTracking(){
             <div><dt>Issue time</dt><dd><time dateTime={item.issuedAt||undefined}>{formatWhen(item.issuedAt)}</time>{item.issuedAt?<small>{ago(item.issuedAt)}</small>:null}</dd></div>
             <div><dt>Issued by</dt><dd>{item.issuedBy||'Volunteer unavailable'}</dd></div>
             <div><dt>Return time</dt><dd>{item.returnedAt?<><time dateTime={item.returnedAt}>{formatWhen(item.returnedAt)}</time><small>{ago(item.returnedAt)}</small></>:'Not returned'}</dd></div>
+            {!outstanding&&item.returnedByTeammate&&<div><dt>Brought back by</dt><dd>{item.returnedByTeammate} (teammate)</dd></div>}
             <div><dt>Returned by</dt><dd>{item.returnedBy||(outstanding?'Still with participant':'—')}</dd></div>
             <div><dt>Issued / returned</dt><dd>{item.claims} issued · {item.returns} returned</dd></div>
             <div><dt>{outstanding?'Held for':'Last activity'}</dt><dd>{outstanding?heldFor(item.issuedAt):formatWhen(item.lastActivity)}</dd></div>

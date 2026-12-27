@@ -1,4 +1,4 @@
-const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const {attachCoderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');const router=express.Router();router.use(requireAuth);router.use(attachCoderedEvent);
+const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const {attachCoderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');const {isTeamScoped}=require('./nfc');const {buildHolders}=require('../holders');const router=express.Router();router.use(requireAuth);router.use(attachCoderedEvent);
 
 // Keep venue credentials out of public responses and shared caches.
 const demoWifi={ssid:'CODE-RED-26',password:'codered26',demo:true};
@@ -92,7 +92,6 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     volunteerPeople.set(item.card_code,record);
   }
   const volunteers=[...volunteerPeople.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
-  const people=new Map();
   const events=[];
   let claims=0,returns=0;
   for(const item of transactions.data||[]){
@@ -102,21 +101,8 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     const volunteer=related(item.volunteers);
     const volunteerName=volunteer?.name||null;
     events.push({id:item.id,action:item.action,timestamp:item.timestamp,volunteer:volunteerName,participant:participant?{id:participant.id,name:participant.name,participant_id:participant.participant_id,team_id:participant.team_id}:null});
-    if(!participant)continue;
-    const record=people.get(item.user_id)||{participant,claims:0,returns:0,issuedAt:null,issuedBy:null,returnedAt:null,returnedBy:null,lastActivity:item.timestamp,lastVolunteer:null,events:[]};
-    record.events.push({id:item.id,action:item.action,timestamp:item.timestamp,volunteer:volunteerName});
-    if(item.action==='claim'){
-      record.claims+=1;
-      if(!record.issuedAt||item.timestamp>=record.issuedAt){record.issuedAt=item.timestamp;record.issuedBy=volunteerName;}
-    }
-    if(item.action==='return'){
-      record.returns+=1;
-      if(!record.returnedAt||item.timestamp>=record.returnedAt){record.returnedAt=item.timestamp;record.returnedBy=volunteerName;}
-    }
-    if(item.timestamp>=record.lastActivity){record.lastActivity=item.timestamp;record.lastVolunteer=volunteerName;}
-    people.set(item.user_id,record);
   }
-  const holders=[...people.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
+  const holders=buildHolders(transactions.data,isTeamScoped(resource.data));
   const remaining=Math.max(0,(resource.data.total_quantity||0)-(resource.data.distributed_quantity||0));
   const participantOutstanding=holders.reduce((sum,item)=>sum+item.outstanding,0);
   const volunteerOutstanding=volunteers.reduce((sum,item)=>sum+item.outstanding,0);

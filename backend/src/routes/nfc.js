@@ -207,6 +207,7 @@ router.post('/volunteer-action',requireAuth,async(req,res,next)=>{try{
   res.json({message:data.duplicate?'This action was already recorded':`${data.resourceName} ${action==='claim'?'issued':'returned'} for ${data.participantName}.`,result:data});
 }catch(error){next(error);}});
 module.exports=router;
+module.exports.isTeamScoped=isTeamScoped;
 module.exports.resourceCheck=resourceCheck;
 module.exports.resourceState=resourceState;
 module.exports.resourceEligibility=resourceEligibility;
