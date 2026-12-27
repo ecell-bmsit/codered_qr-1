@@ -1,6 +1,6 @@
 // Paint and pictures for the arcade cabinet. The cabinet's shape, panels and motion
 // are the same in every skin. Doomsday and Desert are only worn on /timer, and
-// everything in them is original art: no film characters, props or logos.
+// everything drawn in them is original art. The Doomsday poster was supplied.
 const cabinet={
   paint:['#441269','#7d259b','#6035a0','#25114f'],slash:['#b21872','#fa399d','#cf2389'],ink:'#270934',
   brow:['#10132c','#62ca6b'],rim:['#120938','#274065','#76e18b'],chin:['#65b76c','#272357'],
@@ -86,8 +86,17 @@ const Art=({name,x=0,y=0,w,h,px=PX})=><image className="skin-art" href={`/assets
   x={x*px} y={y*px} width={w*px} height={h*px} preserveAspectRatio="none"/>;
 
 // What shows on the glass, behind the falling blocks.
-export function SkinScene({skin}){
-  if(skin==='doomsday')return <Art name="doomsday" w={193} h={149}/>;
+export function SkinScene({skin,phone}){
+  // A supplied poster, not drawn here. The phone's glass is taller, so it shows a
+  // narrower slice around the figure instead of squeezing the picture.
+  if(skin==='doomsday')return <>
+    <linearGradient id="skin-dim" x2="0" y2="1">
+      <stop stopColor="#020806" stopOpacity=".72"/><stop offset=".3" stopColor="#020806" stopOpacity=".3"/>
+      <stop offset="1" stopColor="#020806" stopOpacity=".3"/>
+    </linearGradient>
+    <image href="/assets/timer/doomsday-poster.webp" x={phone?-258:0} width={phone?861:540} height="416" preserveAspectRatio="none"/>
+    <path fill="url(#skin-dim)" d="M0 0H540V416H0Z"/>
+  </>;
   // The Sandfin, a finned and beaked burrower, towers over the countdown.
   return <>
     <Art name="desert" w={193} h={149}/>
