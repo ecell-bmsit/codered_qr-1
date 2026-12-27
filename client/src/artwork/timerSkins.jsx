@@ -8,10 +8,10 @@ const cabinet={
   block:['#77f895','#4d996b','#c0ff86'],pieces:['#54e782','#3bd7a8','#91e55d'],clear:'#edffc9'
 };
 const doomsday={
-  paint:['#05100d','#123a30','#0b2821','#020605'],slash:['#0b5a37','#2fc574','#0f7a47'],ink:'#010504',
-  brow:['#010504','#1a7f4c'],rim:['#010504','#0f3027','#2fc574'],chin:['#176b43','#020a07'],
-  phosphor:['#18694a','#0d4632','#072a1f','#03130e'],glow:'#35e07a',bezel:'#0a3a28',grid:'#2f8f62',shine:'#8dffb4',
-  block:['#33483f','#010504','#7f9a8a'],pieces:['#1c2f28','#27413a','#223a30'],clear:'#a8ffc4'
+  paint:['#112521','#23483b','#1b352e','#101c1a'],slash:['#526064','#a5afb4','#778488'],ink:'#14171a',
+  brow:['#30383b','#a5afb4'],rim:['#14171a','#526064','#a5afb4'],chin:['#778488','#242e30'],
+  phosphor:['#f3efe4','#f3efe4','#ebe5d8','#dcd5c7'],glow:'#778488',bezel:'#444e50',grid:'#ded8cb',shine:'#fffaf0',
+  block:['#384744','#14171a','#a5afb4'],pieces:['#263b35','#344b43','#40514c'],clear:'#f3efe4'
 };
 const desert={
   paint:['#4a1c12','#a9552a','#83401f','#2a0f0b'],slash:['#c07a2c','#ffd07a','#dc9a45'],ink:'#2a0f0b',
@@ -84,16 +84,26 @@ const Art=({name,x=0,y=0,w,h,px})=><image className="skin-art" href={`/assets/ti
   x={x*px} y={y*px} width={w*px} height={h*px} preserveAspectRatio="none"/>;
 
 // What shows on the glass, behind the falling blocks.
-export function SkinScene({skin,phone}){
-  // A supplied poster, not drawn here. The phone's glass is taller, so it shows a
-  // narrower slice around the figure instead of squeezing the picture.
+export function SkinScene({skin}){
   if(skin==='doomsday')return <>
-    <linearGradient id="skin-dim" x2="0" y2="1">
-      <stop stopColor="#020806" stopOpacity=".72"/><stop offset=".3" stopColor="#020806" stopOpacity=".3"/>
-      <stop offset="1" stopColor="#020806" stopOpacity=".3"/>
-    </linearGradient>
-    <image href="/assets/timer/doomsday-poster.webp" x={phone?-258:0} width={phone?861:540} height="416" preserveAspectRatio="none"/>
-    <path fill="url(#skin-dim)" d="M0 0H540V416H0Z"/>
+    <radialGradient id="doom-poster-fade" gradientUnits="userSpaceOnUse"
+      cx="0" cy="0" r="1" gradientTransform="translate(463 86) scale(86 96)">
+      <stop stopColor="white"/>
+      <stop offset=".52" stopColor="white" stopOpacity=".85"/>
+      <stop offset="1" stopColor="white" stopOpacity="0"/>
+    </radialGradient>
+    <mask id="doom-poster-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="540" height="416">
+      <path fill="url(#doom-poster-fade)" d="M0 0H540V416H0Z"/>
+    </mask>
+    <g fill="none" stroke="#74817d" strokeWidth="1.6" opacity=".36">
+      <path id="doom-tracery" d="M40 414V96Q40 50 69 19Q98 50 98 96V414M48 414V97Q48 63 69 34Q90 63 90 97V414M48 226Q48 201 69 177Q90 201 90 226M48 133Q48 112 69 93Q90 112 90 133M69 93V414"/>
+      <use href="#doom-tracery" transform="translate(540 0) scale(-1 1)"/>
+    </g>
+    <g mask="url(#doom-poster-mask)">
+      <svg x="365" y="0" width="175" height="219" viewBox="666 0 700 876">
+        <image href="/assets/timer/doomsday-poster.webp" width="1366" height="1213"/>
+      </svg>
+    </g>
   </>;
   // Open dunes under a low sun.
   return <g>
