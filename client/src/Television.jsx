@@ -2,7 +2,10 @@ import {useEffect,useState} from 'react';
 import {Link,NavLink} from 'react-router-dom';
 import {Icon} from './arcade';
 import {ArcadeCabinet} from './artwork/ArcadeCabinet';
+import {CrMark} from './artwork/CrMark';
 import {TubeFinish} from './artwork/TubeFinish';
+import {TimerMark} from './TimerDesigns';
+import {DESIGNS,useTimerDesign} from './timerDesign';
 import './arcade.css';
 import './television.css';
 
@@ -43,11 +46,9 @@ function MailMatrix(){
   </div>;
 }
 
-function Instruments({ready,phone,onBack,venturex}){
+function Instruments({ready,phone,onBack,venturex,timer}){
   const root=venturex?'/venturex':'';
-  const mark=<svg className="cab-logo" viewBox="0 0 36 22" aria-hidden="true" fill="currentColor">
-    <path d="M4 1h12v5H6v10h10v5H4v-2H1V4h3zm15 0h13v3h3v8h-4v3h2v3h2v3h-6v-3h-2v-4h-3v7h-5zm5 5v4h6V6z" fillRule="evenodd"/>
-  </svg>;
+  const mark=<CrMark/>;
   const waveform=<svg className="signal-bars" viewBox="0 0 88 30" fill="currentColor" aria-hidden="true">
     {[8,16,25,13,21,29,22,13,8].map((h,i)=><rect key={i} x={i*10} y={15-h/2} width="6" height={h}/>)}
   </svg>;
@@ -65,7 +66,8 @@ function Instruments({ready,phone,onBack,venturex}){
       <span>Piece</span>
       {ready?<NavLink to={`${root}/menu`} className="readout" aria-label="Menu">
         {mark}<b><Icon name="menu"/>Menu</b>
-      </NavLink>:<div className="readout">{mark}<b>CodeRed</b></div>}
+      </NavLink>:timer?<TimerMark design={DESIGNS[0]} className="readout">{mark}<b>CodeRed</b></TimerMark>
+        :<div className="readout">{mark}<b>CodeRed</b></div>}
     </div>
     <div className="instrument signal">
       <span>Signal</span>
@@ -87,13 +89,15 @@ function Instruments({ready,phone,onBack,venturex}){
   </div>;
 }
 
-export function Television({children,program=false,ready=false,venturex=false,onBack}){
+export function Television({children,program=false,ready=false,venturex=false,timer=false,onBack}){
   const phone=useMedia('(max-aspect-ratio: 1/1)');
   const reduced=useMedia('(prefers-reduced-motion: reduce)');
   const [paused,setPaused]=useState(null);
-  const stopped=paused??reduced;
+  // Another timer design covers the cabinet. Keep it mounted, since the clock lives inside it.
+  const covered=useTimerDesign()!==DESIGNS[0]&&timer;
+  const stopped=(paused??reduced)||covered;
   return <div className="arc-world tv-world">
-    <div className="tv-shell" data-paused={stopped||program}>
+    <div className="tv-shell" data-covered={covered||undefined} data-paused={stopped||program}>
       <ArcadeCabinet phone={phone} program={program} paused={stopped}/>
       <TubeFinish phone={phone}/>
       <div className="tv-screen" data-program={program}>
@@ -107,7 +111,7 @@ export function Television({children,program=false,ready=false,venturex=false,on
         </div>}
         {children}
       </div>
-      <Instruments ready={ready} phone={phone} venturex={venturex} onBack={onBack}/>
+      <Instruments ready={ready} phone={phone} venturex={venturex} timer={timer} onBack={onBack}/>
     </div>
   </div>;
 }

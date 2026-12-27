@@ -1,0 +1,107 @@
+/* The two full-screen /timer designs. The first design is the arcade cabinet in channels.css. */
+.tv-shell[data-covered=true]{visibility:hidden}
+.cab-instruments .piece button.readout{padding:0;cursor:pointer;font:inherit;text-transform:inherit}
+
+.td-stage{
+  --display:'Bowlby One',sans-serif;--copy:'Rubik Variable',sans-serif;
+  position:fixed;inset:0;z-index:50;isolation:isolate;box-sizing:border-box;overflow:hidden;
+  display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);
+  padding:max(2.6vh,env(safe-area-inset-top)) max(3vw,14px) max(2.6vh,env(safe-area-inset-bottom));
+  user-select:none
+}
+.td-stage :is(h1,p){margin:0;text-align:center}
+.td-stage h1{font:400 clamp(26px,min(6vw,8.5vh),84px)/1.1 var(--display);white-space:nowrap}
+.td-stage .td-top p{
+  margin:clamp(6px,1.4vh,14px) auto 0;max-width:30em;text-wrap:balance;overflow-wrap:anywhere;
+  font:700 clamp(16px,min(3.2vw,4.6vh),44px)/1.2 var(--copy)
+}
+.td-clock{container-type:size;display:grid;place-items:center;min-height:0}
+.td-clock time,.td-pair{display:flex;align-items:center;justify-content:center}
+.td-foot{display:flex;align-items:flex-end;gap:16px;min-height:clamp(58px,13vh,120px)}
+.td-mark{
+  flex:none;display:grid;place-items:center;box-sizing:border-box;cursor:pointer;
+  width:clamp(64px,min(9vw,15vh),132px);aspect-ratio:36/25;padding:clamp(8px,1vw,16px);
+  border:0;border-radius:8px;background:transparent;color:inherit;box-shadow:none
+}
+.td-mark svg{width:100%;height:auto;display:block}
+.td-mark:focus-visible{outline:4px solid currentColor;outline-offset:2px}
+.td-mark:active{transform:translateY(2px)}
+.td-award{
+  display:flex;align-items:center;gap:clamp(10px,1.4vw,24px);min-width:0;
+  margin:0 auto;padding:clamp(8px,1.4vh,16px) clamp(14px,1.8vw,30px);border-radius:8px;
+  animation:td-award .3s ease-out
+}
+.td-award b{font:400 clamp(24px,min(4vw,6vh),58px)/1 var(--display);white-space:nowrap}
+.td-award span{display:grid;gap:3px;min-width:0}
+.td-award small{font:600 clamp(12px,min(1.5vw,2.2vh),20px)/1.2 var(--copy)}
+.td-award strong{font:700 clamp(18px,min(2.8vw,4.2vh),40px)/1.1 var(--copy);overflow-wrap:anywhere}
+@keyframes td-award{from{opacity:0;transform:translateY(16px)}}
+/* Centre the award on the screen, not on the space beside the logo. */
+@media(min-width:760px){.td-award{translate:calc(clamp(64px,min(9vw,15vh),132px)/-2 - 8px)}}
+
+/* Blocks: the cabinet's falling blocks, grown to build the countdown itself. */
+.td-blocks{background:#170c2b;color:#fff7de}
+.td-blocks h1{color:#fff7de}
+.td-blocks .td-top p{color:#ffd45c}
+.td-blocks time{--cell:min(3.62cqw,17cqh);gap:0}
+.tb-digit{display:grid;grid-template:repeat(5,var(--cell))/repeat(3,var(--cell))}
+.td-blocks .td-pair>.tb-digit+.tb-digit{margin-left:var(--cell)}
+.tb-digit i{display:block;box-shadow:inset 0 0 0 1px #ffffff12}
+.tb-digit b,.td-blocks .td-colon b{
+  display:block;box-sizing:border-box;width:100%;height:100%;background:var(--block);
+  border:max(1px,calc(var(--cell)*.09)) solid;border-color:var(--hi) var(--lo) var(--lo) var(--hi)
+}
+.tb-digit b{animation:tb-drop .18s calc(var(--col)*25ms) cubic-bezier(.4,0,.9,.6) backwards}
+@keyframes tb-drop{from{opacity:0;transform:translateY(calc(var(--cell)*-1.6))}40%{opacity:1}}
+.td-pair{--block:#3fdc7d;--hi:#b5ffc9;--lo:#1a8a4d}
+.td-pair:nth-child(2){--block:#f2489d;--hi:#ffb0d6;--lo:#9c1a5c}
+.td-pair:nth-child(3){--block:#ffcf4a;--hi:#fff0b8;--lo:#b57d12}
+.td-blocks .is-offline .td-pair{--block:#a08a6c;--hi:#cdbb9f;--lo:#655439}
+.td-blocks .td-colon{display:grid;gap:var(--cell);width:var(--cell);margin-inline:var(--cell);--block:#6b4a94;--hi:#9a78c6;--lo:#432a63}
+.td-blocks .td-colon b{height:var(--cell)}
+.td-blocks .td-mark{color:#3fdc7d}
+.td-blocks .td-mark:hover{background:#ffffff14}
+.td-blocks .td-award{background:#fff7de;color:#211535}
+.td-blocks .td-award b{color:#a81759}
+
+/* Village: the sky runs from night to dawn as the 24 hours run out. */
+.td-village{background:linear-gradient(#0d1538,#2a2d6e 50%,#5b4a9a 80%);color:#fff}
+.tv-scene,.tv-scene>*{position:absolute;inset:0;pointer-events:none}
+.tv-scene{z-index:-1;overflow:hidden}
+.tv-dawn{background:linear-gradient(#3a3f92,#9a5299 40%,#ee7a86 64%,#ffb184 82%)}
+.tv-stars i{position:absolute;width:var(--size);height:var(--size);background:#dfe9ff;border-radius:50%}
+.td-village{--land:min(33vh,46vw)}
+.tv-scene>.tv-hills{top:auto;width:100%;height:calc(var(--land)*1.12)}
+.tv-scene>.tv-village{top:auto;bottom:calc(var(--land)*.3);height:calc(var(--land)*.86)}
+.tv-scene>.tv-ground{top:auto;width:100%;height:calc(var(--land)*.42)}
+.tv-village>*{position:absolute;bottom:0;width:auto;transform:translateX(-50%)}
+.tv-snow i{
+  position:absolute;top:-10px;width:var(--size);height:var(--size);border-radius:50%;background:#fff;opacity:.85;
+  animation:tv-snow linear infinite
+}
+@keyframes tv-snow{to{transform:translate(var(--drift),calc(100vh + 20px))}}
+.td-village :is(h1,.td-top p){text-shadow:0 .06em 0 #101a45,0 0 .5em #101a45a8}
+.td-village .td-clock{margin-bottom:calc(var(--land) - clamp(58px,13vh,120px))}
+.td-village time{font:400 min(18.5cqw,86cqh)/1 var(--display);color:#fff;text-shadow:0 .055em 0 #101a45}
+.tv-digit{display:block;width:.76em;text-align:center}
+.td-village .td-colon{display:grid;gap:.2em;margin-inline:.07em}
+.td-village .td-colon b{width:.15em;height:.15em;border-radius:50%;background:#ffd45c;box-shadow:0 .045em 0 #101a45}
+.td-village .is-offline{color:#ffd9a0}
+.td-village .td-mark{color:#a81743}
+.td-village .td-mark:hover{background:#ffffff8c}
+.td-village .td-award{background:#7d1d2b;color:#fff;box-shadow:0 5px 0 #4a0f19}
+.td-village .td-award b{color:#ffd45c}
+
+/* Upright screens stack hours, minutes and seconds so each stays large. */
+@media(max-aspect-ratio:1/1){
+  .td-clock time{flex-direction:column}
+  .td-clock .td-colon{display:none}
+  .td-blocks time{--cell:min(12cqw,5.4cqh);gap:var(--cell)}
+  .td-village{--land:min(27vh,56vw)}
+  .td-village time{font-size:min(50cqw,31cqh);gap:.04em}
+  .tv-village>.is-wide{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .tb-digit b,.td-award{animation:none}
+  .tv-snow{display:none}
+}

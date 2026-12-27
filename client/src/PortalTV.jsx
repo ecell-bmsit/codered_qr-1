@@ -107,7 +107,7 @@ function Cabinet({location,children}){
     if(window.history.state?.idx)navigate(-1);
     else navigate('/',{replace:true});
   }
-  return <Television program={program} ready={ready} venturex={venturex} onBack={back}>
+  return <Television program={program} ready={ready} venturex={venturex} timer={path==='/timer'} onBack={back}>
     {program&&(ready||user||!loading)&&<nav className="tv-toolbar" data-ready={ready} aria-label="Portal" onKeyDown={event=>event.stopPropagation()}>
       {ready&&<>
         <button onClick={back}>
