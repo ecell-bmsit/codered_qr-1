@@ -1,3 +1,4 @@
+const {readVolunteerCards,rosterCardHolder,MISSING_ROSTER}=require('../volunteerCards');
 const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const {attachCoderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');const {isTeamScoped}=require('./nfc');const {buildHolders}=require('../holders');const router=express.Router();router.use(requireAuth);router.use(attachCoderedEvent);
 
 // Keep venue credentials out of public responses and shared caches.
@@ -44,10 +45,16 @@ function related(value){return Array.isArray(value)?value[0]||null:value||null;}
 router.get('/resources/:id/activity',async(req,res,next)=>{try{
   if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
   if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid resource ID'});
-  const volunteerLogsQuery=(()=>{
-    let query=db.from('volunteer_resource_logs').select('id,card_code,action,created_at,scanner_id,volunteers:scanner_id(id,name)').eq('resource_id',req.params.id).order('created_at',{ascending:false}).limit(3000);
-    if(req.event?.id)query=query.eq('event_id',req.event.id);
-    return query;
+  const volunteerLogsQuery=(async()=>{
+    const columns='id,card_code,action,created_at,scanner_id,volunteers:scanner_id(id,name)';
+    function read(fields){
+      const query=db.from('volunteer_resource_logs').select(fields).eq('resource_id',req.params.id).order('created_at',{ascending:false}).limit(3000);
+      return withEvent(query,req.event);
+    }
+    const snapshot=await read(`${columns},shared_badge_number,roster_volunteer_id`);
+    if(!MISSING_ROSTER.has(snapshot.error?.code))return snapshot;
+    const shared=await read(`${columns},shared_badge_number`);
+    return MISSING_ROSTER.has(shared.error?.code)?read(columns):shared;
   })();
   const [resource,transactions,volunteerLogs]=await Promise.all([
     withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id),req.event).maybeSingle(),
@@ -58,27 +65,47 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
   if(transactions.error)throw transactions.error;
   if(volunteerLogs.error&&!['42P01','PGRST205'].includes(volunteerLogs.error.code))throw volunteerLogs.error;
-  const volunteerRows=volunteerLogs.error?[]:(volunteerLogs.data||[]);
-  const cardCodes=[...new Set(volunteerRows.map(item=>item.card_code))];
-  const cards=cardCodes.length?await db.from('volunteer_qr_cards').select('card_code,staff_id,staff_role').in('card_code',cardCodes):{data:[]};
+  const volunteerRows=(volunteerLogs.data||[]).map(item=>({...item,card_code:item.shared_badge_number||item.card_code}));
+  const cardCodes=[...new Set(volunteerRows.filter(item=>!item.shared_badge_number).map(item=>item.card_code))];
+  const sharedCodes=[...new Set(volunteerRows.map(item=>item.shared_badge_number).filter(Boolean))];
+  const [cards,shared]=await Promise.all([
+    cardCodes.length?readVolunteerCards('card_code,staff_id,staff_role',columns=>db.from('volunteer_qr_cards').select(columns).in('card_code',cardCodes)):{data:[]},
+    sharedCodes.length?withEvent(db.from('qr_badges').select('badge_number,holder:roster_volunteer_id(volunteer_id,name)').in('badge_number',sharedCodes),req.event):{data:[]}
+  ]);
   if(cards.error&&!['42P01','PGRST205'].includes(cards.error.code))throw cards.error;
+  if(shared.error)throw shared.error;
   const staffIds={admins:[],volunteers:[]};
   for(const card of cards.data||[]){
     if(card.staff_id&&card.staff_role==='admin')staffIds.admins.push(card.staff_id);
     if(card.staff_id&&card.staff_role==='volunteer')staffIds.volunteers.push(card.staff_id);
   }
-  const [adminRows,volunteerStaff]=await Promise.all([
+  const rosterIds=[...new Set(volunteerRows.map(item=>item.roster_volunteer_id).filter(Boolean))];
+  const [adminRows,volunteerStaff,rosterRows]=await Promise.all([
     staffIds.admins.length?db.from('admins').select('id,name').in('id',staffIds.admins):Promise.resolve({data:[]}),
-    staffIds.volunteers.length?db.from('volunteers').select('id,name').in('id',staffIds.volunteers):Promise.resolve({data:[]})
+    staffIds.volunteers.length?db.from('volunteers').select('id,name').in('id',staffIds.volunteers):Promise.resolve({data:[]}),
+    rosterIds.length?db.from('volunteer_checkin_roster').select('volunteer_id,name').in('volunteer_id',rosterIds):Promise.resolve({data:[]})
   ]);
   if(adminRows.error)throw adminRows.error;
   if(volunteerStaff.error)throw volunteerStaff.error;
+  if(rosterRows.error)throw rosterRows.error;
+  const rosterNames=new Map(rosterRows.data.map(row=>[row.volunteer_id,row.name]));
   const staffNames=new Map([...(adminRows.data||[]),...(volunteerStaff.data||[])].map(row=>[row.id,row.name]));
-  const cardNames=new Map((cards.data||[]).map(card=>[card.card_code,card.staff_id?staffNames.get(card.staff_id)||null:null]));
+  const cardHolders=new Map((cards.data||[]).map(card=>{
+    const holder=rosterCardHolder(card);
+    return [card.card_code,{name:holder?.name||staffNames.get(card.staff_id)||null,volunteerId:holder?.volunteer_id||null}];
+  }));
+  for(const badge of shared.data){
+    const holder=rosterCardHolder(badge);
+    if(holder)cardHolders.set(badge.badge_number,{name:holder.name,volunteerId:holder.volunteer_id});
+  }
   const volunteerPeople=new Map();
   for(const item of volunteerRows){
     const scanner=related(item.volunteers);
-    const record=volunteerPeople.get(item.card_code)||{cardCode:item.card_code,name:cardNames.get(item.card_code)||'Unassigned volunteer',assigned:Boolean(cardNames.get(item.card_code)),claims:0,returns:0,issuedAt:null,issuedBy:null,returnedAt:null,returnedBy:null,lastActivity:item.created_at,events:[]};
+    let holder=cardHolders.get(item.card_code);
+    if(item.roster_volunteer_id)holder={name:rosterNames.get(item.roster_volunteer_id),volunteerId:item.roster_volunteer_id};
+    else if(item.roster_volunteer_id===null&&holder?.volunteerId)holder=null;
+    const key=holder?.volunteerId||item.card_code;
+    const record=volunteerPeople.get(key)||{cardCode:item.card_code,volunteerId:holder?.volunteerId||null,name:holder?.name||'Unassigned volunteer',assigned:Boolean(holder?.name),claims:0,returns:0,issuedAt:null,issuedBy:null,returnedAt:null,returnedBy:null,lastActivity:item.created_at,events:[]};
     record.events.push({id:item.id,action:item.action,timestamp:item.created_at,volunteer:scanner?.name||null});
     if(item.action==='claim'){
       record.claims+=1;
@@ -89,7 +116,7 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
       if(!record.returnedAt||item.created_at>=record.returnedAt){record.returnedAt=item.created_at;record.returnedBy=scanner?.name||null;}
     }
     if(item.created_at>=record.lastActivity)record.lastActivity=item.created_at;
-    volunteerPeople.set(item.card_code,record);
+    volunteerPeople.set(key,record);
   }
   const volunteers=[...volunteerPeople.values()].map(record=>({...record,outstanding:Math.max(0,record.claims-record.returns)})).sort((a,b)=>b.outstanding-a.outstanding||String(b.issuedAt||b.lastActivity).localeCompare(String(a.issuedAt||a.lastActivity)));
   const events=[];

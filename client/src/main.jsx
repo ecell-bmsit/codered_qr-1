@@ -21,6 +21,7 @@ import {RepositoryAudit} from './pages/RepositoryAudit';
 import {QrScanner} from './pages/QrScanner';
 import {PortalGuide,Welcome} from './pages/PortalGuide';
 import {ParticipantRoster} from './pages/ParticipantRoster';
+import {VolunteerRoster} from './pages/VolunteerRoster';
 import {CampusMap} from './pages/CampusMap';
 import {Seating} from './pages/Seating';
 import {WinterControl} from './pages/WinterTimer';
@@ -90,6 +91,7 @@ const portalRoutes = <>
   <Route path="/admin/overview" element={<Navigate to="/" replace/>}/>
   <Route path="/admin/tags" element={<RoleGuard role="admin"><BadgeRegistry/></RoleGuard>}/>
   <Route path="/admin/staff" element={<RoleGuard role="admin"><StaffManagement/></RoleGuard>}/>
+  <Route path="/admin/volunteers/:volunteerId?" element={<RoleGuard role="admin"><VolunteerRoster/></RoleGuard>}/>
   <Route path="/admin/participants/:id" element={<RoleGuard role="admin"><ParticipantDetail/></RoleGuard>}/>
   <Route path="/admin/repositories" element={<RoleGuard role="admin"><RepositoryAudit/></RoleGuard>}/>
   <Route path="/admin/participants" element={<RoleGuard role="admin"><ParticipantRoster/></RoleGuard>}/>

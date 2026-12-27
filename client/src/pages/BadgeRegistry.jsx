@@ -27,7 +27,8 @@ export function BadgeRegistry(){
     if(!teams||!needle)return teams||[];
     return teams.filter(t=>`${t.teamId} ${t.members.map(m=>m.name).join(' ')}`.toLowerCase().includes(needle));
   },[teams,query]);
-  const assignedCount=badges.filter(badge=>badge.tag_id).length;
+  const assignedCount=badges.filter(badge=>badge.tag_id||badge.roster_volunteer_id).length;
+  const available=badges.filter(badge=>!badge.tag_id&&!badge.roster_volunteer_id);
   const printedFor=useMemo(()=>new Map(badges.filter(badge=>badge.tag_id).map(badge=>[badge.tag_id,badge.badge_number])),[badges]);
   async function assignBadge(event){
     event.preventDefault();setBusy(true);setError('');setNotice('');
@@ -70,9 +71,9 @@ export function BadgeRegistry(){
     {notice&&<p className="notice" role="status">{notice}</p>}
     <section className="panel">
       <h2>Printed CodeRed badges</h2>
-      <p>{badges.filter(badge=>!badge.tag_id).length} unassigned of {badges.length}.</p>
+      <p>{available.length} unassigned of {badges.length}.</p>
       <form onSubmit={assignBadge}>
-        <label>Badge<select value={assign.badge} onChange={event=>setAssign({...assign,badge:event.target.value})} required><option value="">Choose CR26 badge</option>{badges.filter(badge=>!badge.tag_id).map(badge=><option key={badge.badge_number} value={badge.badge_number}>{badge.badge_number}</option>)}</select></label>
+        <label>Badge<select value={assign.badge} onChange={event=>setAssign({...assign,badge:event.target.value})} required><option value="">Choose CR26 badge</option>{available.map(badge=><option key={badge.badge_number} value={badge.badge_number}>{badge.badge_number}</option>)}</select></label>
         <label>Participant<select value={assign.participantId} onChange={event=>setAssign({...assign,participantId:event.target.value})} required><option value="">Choose participant</option>{roster.map(person=><option key={person.id} value={person.id}>{person.name} · {person.participant_id}</option>)}</select></label>
         <button disabled={busy}>Assign printed badge</button>
       </form>
