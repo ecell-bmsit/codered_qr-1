@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  earnedPoints,
   groupByHouse,
   resolveSelectedHouse,
   resolveSelectedTask,
@@ -77,4 +78,15 @@ test('handles house 3 completion (6 tasks) and treats house 4 as non-challenge h
   assert.equal(resolveSelectedHouse(houses, '99', 1), null);
   assert.equal(resolveSelectedHouse(houses, 'abc', 1), null);
   assert.equal(resolveSelectedHouse(houses, null, 3).house, 3);
+});
+
+test('counts points from approved tasks only', () => {
+  const tasks = makeTasks({
+    1: { status: 'approved', points: 50 },
+    4: { status: 'rejected', points: 0 },
+    7: { status: 'pending', points: 60 },
+    2: { status: 'approved', points: 75 },
+  });
+  assert.equal(earnedPoints(tasks), 125);
+  assert.equal(earnedPoints([]), 0);
 });

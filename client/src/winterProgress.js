@@ -60,3 +60,9 @@ export function taskStateLabel(task) {
   if (state === 'locked') return 'Locked';
   return 'Open';
 }
+
+export function earnedPoints(tasks = []) {
+  return tasks.reduce((sum, task) => task.submission?.status === 'approved'
+    ? sum + (Number(task.submission.points) || 0)
+    : sum, 0);
+}
