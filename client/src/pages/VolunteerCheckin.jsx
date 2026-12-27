@@ -4,31 +4,6 @@ import {api} from '../api';
 import {volunteerCardCode,volunteerCardUrl} from '../printedQr';
 import {VolunteerQrCamera} from './VolunteerQrCamera';
 
-export function UnlinkVolunteerQr({volunteer,onUnlinked}){
-  const [busy,setBusy]=useState(false);
-  const [error,setError]=useState('');
-
-  async function unlink(){
-    if(!window.confirm(`Unlink ${volunteer.cardCode} from ${volunteer.name}? The card can be assigned again.`))return;
-    setBusy(true);
-    setError('');
-    try{
-      const result=await api(`/api/volunteer/qr/${encodeURIComponent(volunteer.cardCode)}/checkin/unlink`,{
-        method:'PATCH',body:JSON.stringify({volunteerId:volunteer.id})
-      });
-      onUnlinked(result.message);
-    }catch(cause){setError(cause.message);}
-    finally{setBusy(false);}
-  }
-
-  return <>
-    <button type="button" className="secondary compact volunteer-qr-unlink" disabled={busy} onClick={unlink} aria-label={`Unlink QR from ${volunteer.name}`}>
-      {busy?'Unlinking…':'Unlink QR'}
-    </button>
-    {error&&<p className="error" role="alert">{error}</p>}
-  </>;
-}
-
 export function VolunteerCheckin({onAssigned,volunteerId}){
   const titleId=useId();
   const working=useRef(false);
@@ -130,10 +105,6 @@ export function VolunteerCheckin({onAssigned,volunteerId}){
             <QRCode ref={qrImage} size={192} level="M" value={volunteerCardUrl(selected.cardCode)} title={`Volunteer QR card ${selected.cardCode}`} role="img"/>
           </div>
           <button type="button" className="secondary volunteer-qr-download" onClick={downloadQr}>Download QR code</button>
-          <UnlinkVolunteerQr volunteer={selected} onUnlinked={message=>{
-            setVolunteers(current=>current.map(person=>person.id===selected.id?{...person,cardCode:null}:person));
-            setError('');setNotice(message);
-          }}/>
         </>}
         {!volunteerId&&selected?.cardCode&&<p>{selected.name} already has card {selected.cardCode}.</p>}
         {!selected?.cardCode&&
