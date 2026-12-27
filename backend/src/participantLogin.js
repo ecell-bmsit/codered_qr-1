@@ -5,7 +5,8 @@ const TESTING_EMAILS=new Set([
   '24ug1bycs383@bmsit.in',
   'vanshbaranwal2@gmail.com',
   'ecell@bmsit.in',
-  'architk760@gmail.com'
+  'architk760@gmail.com',
+  '25ug1bycs0016@bmsit.in'
 ]);
 const ROSTER_ID=/^CR-\d+$/;
 const closedLoginMessage='This email is not registered for CodeRed 26';
