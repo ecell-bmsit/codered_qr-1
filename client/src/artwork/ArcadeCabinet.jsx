@@ -33,7 +33,7 @@ function Paint({skin}){
       <stop offset=".85" stopColor={c.phosphor[2]}/><stop offset="1" stopColor={c.phosphor[3]}/>
     </radialGradient>
     <pattern id="cab-pixels" width="3" height="3" patternUnits="userSpaceOnUse">
-      <path d="M0 0H3 M0 0V3" fill="none" stroke="#145346" strokeOpacity=".16"/>
+      <path d="M0 0H3 M0 0V3" fill="none" stroke={skin==='doomsday'?'#504c42':'#145346'} strokeOpacity={skin==='doomsday'?.055:.16}/>
     </pattern>
     <g id="cab-block" strokeLinejoin="round">
       <rect width="42" height="38" fill={c.block[0]} stroke={c.block[1]} strokeWidth="2"/>
@@ -111,8 +111,17 @@ function Glass({phone,program,paused,skin}){
     <clipPath id="cab-face"><path d={glass}/></clipPath>
     <path d={glass} fill="none" stroke={c.glow} strokeWidth="24" opacity=".63" filter="blur(10px)"/>
     <path d={glass} fill="url(#cab-phosphor)" stroke={c.bezel} strokeWidth="16" paintOrder="stroke"/>
+    {skin==='doomsday'&&<g stroke="#252c2d" strokeWidth="1.4">
+      {[[-6,[76,173,270,367,464]],[422,[48,159,270,381,492]]].map(([y,positions])=>
+        positions.map(x=><g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <circle r="3.8" fill="#4d5759"/>
+          <circle cy="-.6" r="2.8" fill="#a5afb4" stroke="none"/>
+          <path d="M-1.5 1 1.5 -1" stroke="#5b6568"/>
+        </g>)
+      )}
+    </g>}
     <g clipPath="url(#cab-face)">
-      {skin&&<SkinScene skin={skin} phone={phone}/>}
+      {skin&&<SkinScene skin={skin}/>}
       <g fill="none" stroke={c.grid} strokeOpacity={program ? .13 : .22} strokeWidth="1.15">
         {Array.from({length:15},(_,i)=>{
           const x=270+(i-7)*37;
