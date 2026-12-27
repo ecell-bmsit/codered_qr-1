@@ -5,21 +5,20 @@ const {UUID,pair,safeUrl,connectionStatus,createToken,encryptToken,hashToken}=re
 const {coderedEvent,requireCoderedAccess,staffAllowed,withEvent,runEventQuery,writeWithEvent}=require('../event');
 const {resourceCheck,resourceState,actingVolunteerId,reissueReturnedBag}=require('./nfc');
 const {mealBlock}=require('../mealAccess');
+const {readVolunteerCards,rosterCardHolder,sharedVolunteerIdentity,validCoderedBadge}=require('../volunteerCards');
+const {checkVolunteerResource,recordVolunteerResource}=require('./volunteerQr');
 const router=express.Router();
-const validNumber=value=>/^CR26(?:0(?:0[1-9]|[1-9]\d)|1\d{2}|2(?:[0-4]\d|50))$/.test(value);
 router.use((_req,res,next)=>{res.set('Cache-Control','no-store');next();});
-router.param('number',(req,res,next,number)=>validNumber(number)?next():res.status(400).json({message:'Badge number must be CR26001-CR26250'}));
+router.param('number',(req,res,next,number)=>validCoderedBadge(number)?next():res.status(400).json({message:'Badge number must be CR26001-CR26250'}));
 function printedNumber(value){return /^[0-9]{3}$/.test(value)?'CR26'+value:value;}
 router.get('/',requireAuth,async(req,res,next)=>{try{
   if(req.user.role!=='admin')return res.status(403).json({message:'Admin access required'});
   const event=await coderedEvent();
   if(event?.id&&!(await staffAllowed(req.user,event.id)))return res.status(403).json({message:'This staff account is not assigned to CodeRed'});
   const columns=event?.id?'badge_number,tag_id,assigned_at,event_id':'badge_number,tag_id,assigned_at';
-  let query=db.from('qr_badges').select(columns).order('badge_number');
-  if(event?.id)query=query.eq('event_id',event.id);
-  const badges=await query;
+  const badges=await readVolunteerCards(columns,fields=>withEvent(db.from('qr_badges').select(fields).order('badge_number'),event),{includeHolder:false});
   if(badges.error)throw badges.error;
-  res.json({badges:(badges.data||[]).map(row=>({badge_number:printedNumber(row.badge_number),tag_id:row.tag_id,assigned_at:row.assigned_at}))});
+  res.json({badges:(badges.data||[]).map(row=>({badge_number:printedNumber(row.badge_number),tag_id:row.tag_id,assigned_at:row.assigned_at,...(row.roster_volunteer_id?{roster_volunteer_id:row.roster_volunteer_id}:{})}))});
 }catch(error){next(error);}});
 router.get('/mine',requireAuth,async(req,res,next)=>{try{
   if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});
@@ -38,15 +37,12 @@ router.get('/mine',requireAuth,async(req,res,next)=>{try{
 }catch(error){next(error);}});
 async function findCoderedBadge(number,event){
   const columns=event?.id?'badge_number,tag_id,event_id':'badge_number,tag_id';
-  let query=db.from('qr_badges').select(columns).eq('badge_number',number);
-  if(event?.id)query=query.eq('event_id',event.id);
-  let result=await query.maybeSingle();
+  const read=code=>readVolunteerCards(columns,fields=>withEvent(db.from('qr_badges').select(fields).eq('badge_number',code),event).maybeSingle());
+  let result=await read(number);
   if(result.error)throw result.error;
   if(!result.data){
     const legacy=number.slice(4);
-    let fallback=db.from('qr_badges').select(columns).eq('badge_number',legacy);
-    if(event?.id)fallback=fallback.eq('event_id',event.id);
-    result=await fallback.maybeSingle();
+    result=await read(legacy);
     if(result.error)throw result.error;
   }
   return result.data;
@@ -57,15 +53,12 @@ function relatedRow(value){
 }
 const JOIN_COLUMNS='badge_number,tag_id,event_id,participant_tags(id,status,participant_id,public_token_hash,event_id,participants(id,name,username,bio,avatar_key,team_id,track,participant_id,github_profile,linkedin_url,portfolio_url,event_id))';
 async function queryJoinedBadge(number,event){
-  let query=db.from('qr_badges').select(JOIN_COLUMNS).eq('badge_number',number);
-  if(event?.id)query=query.eq('event_id',event.id);
-  let result=await query.maybeSingle();
+  const read=code=>readVolunteerCards(JOIN_COLUMNS,fields=>withEvent(db.from('qr_badges').select(fields).eq('badge_number',code),event).maybeSingle());
+  let result=await read(number);
   if(result.error)return result;
   if(!result.data){
     const legacy=number.slice(4);
-    let fallback=db.from('qr_badges').select(JOIN_COLUMNS).eq('badge_number',legacy);
-    if(event?.id)fallback=fallback.eq('event_id',event.id);
-    result=await fallback.maybeSingle();
+    result=await read(legacy);
   }
   return result;
 }
@@ -74,7 +67,7 @@ async function loadCoderedAssignment(number,event,{profile=false}={}){
   if(!joined.error&&joined.data&&Object.prototype.hasOwnProperty.call(joined.data,'participant_tags')){
     const tag=relatedRow(joined.data.participant_tags);
     const participant=relatedRow(tag?.participants);
-    return {badge:{badge_number:joined.data.badge_number,tag_id:joined.data.tag_id,event_id:joined.data.event_id},tag,participant};
+    return {badge:joined.data,tag,participant};
   }
   const badge=await findCoderedBadge(number,event);
   if(!badge)return null;
@@ -100,6 +93,12 @@ router.get('/:number',async(req,res,next)=>{try{
   const event=await coderedEvent();
   const record=await loadCoderedAssignment(req.params.number,event);
   if(!record)return res.status(404).json({message:'Badge not found'});
+  const holder=rosterCardHolder(record.badge);
+  if(holder){
+    const user=await optionalUser(req);
+    if(!user||user.eventKey==='venturex26'||!['admin','volunteer'].includes(user.role)||!event?.id||!(await staffAllowed(user,event.id)))return res.json({status:'staff_only'});
+    return res.json({status:'volunteer_assigned',badgeNumber:req.params.number,volunteer:sharedVolunteerIdentity(req.params.number,holder)});
+  }
   if(!record.badge.tag_id)return res.json({status:'unassigned'});
   const user=await optionalUser(req);
   if(!user)return res.json({status:'login_required'});
@@ -110,7 +109,7 @@ router.get('/:number',async(req,res,next)=>{try{
   res.json({status:'assigned',badgeNumber:req.params.number,path:user.role==='volunteer'?`/volunteer/badge/${req.params.number}`:`/qr/${req.params.number}`,participant:{name:record.participant.name,participantId:record.participant.participant_id,teamId:record.participant.team_id}});
 }catch(error){next(error);}});
 
-async function assignedCoderedViewer(req,res,{staff=false,profile=false}={}){
+async function assignedCoderedViewer(req,res,{staff=false,profile=false,allowVolunteer=false}={}){
   if(staff&&!['volunteer','admin'].includes(req.user.role)){
     res.status(403).json({message:'Staff access required'});
     return null;
@@ -130,6 +129,8 @@ async function assignedCoderedViewer(req,res,{staff=false,profile=false}={}){
     res.status(404).json({message:'Badge not found'});
     return null;
   }
+  const holder=allowVolunteer&&rosterCardHolder(record.badge);
+  if(holder)return {event,volunteer:sharedVolunteerIdentity(req.params.number,holder)};
   if(!record.badge.tag_id){
     res.status(409).json({message:'This QR badge is not assigned yet.'});
     return null;
@@ -196,10 +197,10 @@ router.post('/:number/connect',requireAuth,async(req,res,next)=>{try{
 router.get('/:number/check',requireAuth,async(req,res,next)=>{try{
   const resourceId=String(req.query.resourceId||'');
   if(!UUID.test(resourceId))return res.status(400).json({message:'A resource is required'});
-  const resourceQuery=coderedEvent().then(event=>withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',resourceId),event).maybeSingle()).catch(error=>({error,data:null}));
-  const desk=await assignedCoderedDesk(req,res);
+  const desk=await assignedCoderedViewer(req,res,{staff:true,allowVolunteer:true});
+  if(desk?.volunteer)return checkVolunteerResource(req,res,desk.event,desk.volunteer);
   if(!desk)return;
-  const resource=await resourceQuery;
+  const resource=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',resourceId),desk.event).maybeSingle();
   if(resource.error)throw resource.error;
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
   const checked=await resourceCheck(desk.participant,resource.data);
@@ -209,7 +210,8 @@ router.get('/:number/check',requireAuth,async(req,res,next)=>{try{
 router.post('/:number/action',requireAuth,async(req,res,next)=>{try{
   const {resourceId,action,requestId}=req.body||{};
   if(!UUID.test(resourceId||'')||!['claim','return'].includes(action)||!UUID.test(requestId||''))return res.status(400).json({message:'Valid resource, action, and request ID are required'});
-  const desk=await assignedCoderedDesk(req,res);
+  const desk=await assignedCoderedViewer(req,res,{staff:true,allowVolunteer:true});
+  if(desk?.volunteer)return recordVolunteerResource(req,res,desk.event,desk.volunteer);
   if(!desk)return;
   if(desk.event?.id){
     const resource=await db.from('resources').select('id,name').eq('id',resourceId).eq('event_id',desk.event.id).maybeSingle();
@@ -269,14 +271,15 @@ router.post('/:number/claim',requireAuth,async(req,res,next)=>{try{
   const alreadyLinked=mine=>mine===number?done():res.status(409).json({message:`Your profile is already linked to ${mine}. Ask an organizer if you need to change it.`});
   const printed=await findCoderedBadge(number,event);
   if(!printed)return res.status(404).json({message:'Badge not found'});
+  const taken=()=>res.status(409).json({message:`${number} is already linked to someone else. Scan another QR from your team’s packet.`});
+  if(printed.roster_volunteer_id)return taken();
   const tagId=await ensureTagId(req.user.userId,event);
   if(!tagId)return res.status(409).json({message:'Could not prepare your badge. Scan again.'});
   const mine=await badgeForTag(tagId,event);
   if(mine)return alreadyLinked(mine);
-  const taken=()=>res.status(409).json({message:`${number} is already linked to someone else. Scan another QR from your team’s packet.`});
   if(printed.tag_id)return taken();
   const result=await withEvent(db.from('qr_badges').update({tag_id:tagId,assigned_at:new Date().toISOString(),assigned_by:req.user.userId}).eq('badge_number',printed.badge_number).is('tag_id',null),event).select('badge_number').maybeSingle();
-  if(result.error&&result.error.code!=='23505')throw result.error;
+  if(result.error&&result.error.code!=='23505'&&result.error.code!=='23514')throw result.error;
   if(result.data)return done();
   const now=await badgeForTag(tagId,event);
   return now?alreadyLinked(now):taken();
@@ -321,10 +324,12 @@ router.put('/:number/assignment',requireAuth,async(req,res,next)=>{try{
   }
   const printed=await findCoderedBadge(req.params.number,event);
   if(!printed)return res.status(404).json({message:'Badge not found'});
+  if(printed.roster_volunteer_id)return res.status(409).json({message:'This badge is assigned to a volunteer'});
   let assignment=db.from('qr_badges').update({tag_id:tagId,assigned_at:new Date().toISOString(),assigned_by:req.user.userId}).eq('badge_number',printed.badge_number).is('tag_id',null);
   if(event?.id)assignment=assignment.eq('event_id',event.id);
   const result=await assignment.select('badge_number').maybeSingle();
   if(result.error?.code==='23505')return res.status(409).json({message:'This participant badge already has a printed number'});
+  if(result.error?.code==='23514')return res.status(409).json({message:'Badge unavailable or already assigned'});
   if(result.error)throw result.error;
   if(!result.data){
     let existingQuery=db.from('qr_badges').select('tag_id').eq('badge_number',printed.badge_number);

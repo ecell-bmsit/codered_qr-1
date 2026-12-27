@@ -35,6 +35,11 @@ export function volunteerCardCode(raw){
   return printedNumber(value,'vol',1,70,'/volunteer/qr')||printedNumber(value.toLowerCase(),'vol',1,70,'/volunteer/qr');
 }
 
+export function volunteerCardUrl(code){
+  const path=coderedBadgePath(code)||`/volunteer/qr/${code}`;
+  return `${PORTAL_ORIGINS[0]}${path}`;
+}
+
 export function coderedBadgePath(raw){
   const number=coderedBadgeNumber(raw);
   return number?`/qr/${number}`:null;

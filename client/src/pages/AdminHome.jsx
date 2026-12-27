@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api';
 import {WifiSettings} from './Wifi';
+import {FindVolunteer} from './VolunteerRoster';
 import {InventoryBoard} from '../InventoryBoard';
 import {foodResourceName,groupResources,remaining} from '../resourceGroups';
 import '@fontsource-variable/inter/wght.css';
@@ -145,7 +146,7 @@ export function AdminHome({user,logout}){
   const setupPending=desk.roster.filter(item=>!item.onboarding_completed).length;
   const setupComplete=desk.roster.filter(item=>item.onboarding_completed).length;
   const teams=new Set(desk.roster.map(item=>item.team_id).filter(Boolean)).size;
-  const qrAssigned=desk.qrBadges.filter(item=>item.tag_id).length;
+  const qrAssigned=desk.qrBadges.filter(item=>item.tag_id||item.roster_volunteer_id).length;
   const admins=desk.staff.filter(item=>item.role==='admin').length;
   const volunteers=desk.staff.filter(item=>item.role==='volunteer').length;
   const event=eventStatus(desk.winter,now,offset);
@@ -251,6 +252,7 @@ export function AdminHome({user,logout}){
       <a href="#proofs">Proofs waiting</a>
       <a href="#help">Help open</a>
       <a href="#repositories">Repositories</a>
+      <a href="#find-volunteer">Find volunteer</a>
       <a href="#stock">Inventory</a>
     </nav>
 
@@ -353,6 +355,8 @@ export function AdminHome({user,logout}){
           </ul>}
       </section>
 
+      <FindVolunteer/>
+
       <section className="panel admin-section admin-inventory" id="stock" aria-labelledby="stock-heading">
         <div className="volunteer-section-head">
           <h2 id="stock-heading">Inventory</h2>
@@ -388,7 +392,6 @@ export function AdminHome({user,logout}){
       <Link to="/admin/participants">Roster</Link>
       <Link to="/timer/control#review">Challenge review</Link>
       <Link to="/admin/tags">QR badge assignment</Link>
-      <Link to="/admin/tags">QR badge registry</Link>
       <Link to="/admin/staff">Staff accounts</Link>
       <Link to="/staff/resources">Resource tracking</Link>
       <Link to="/admin/repositories">Repositories</Link>

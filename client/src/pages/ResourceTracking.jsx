@@ -43,11 +43,11 @@ function haystack(item){
 }
 
 function volunteerHaystack(item){
-  return `${item.name||''} ${item.cardCode||''} volunteer`.toLowerCase();
+  return `${item.name||''} ${item.cardCode||''} ${item.volunteerId||''} volunteer`.toLowerCase();
 }
 
-function volunteerKey(cardCode){
-  return `volunteer:${cardCode}`;
+function volunteerKey({volunteerId,cardCode}){
+  return `volunteer:${volunteerId||cardCode}`;
 }
 
 function DeskBack({onClick,to}){
@@ -103,7 +103,7 @@ export function ResourceTracking(){
   const sectionItems=useMemo(()=>section==='food'?(day?dayItems(resources||[],day):[]):(sectionGroup(resources||[],section)?.items||[]),[resources,section,day]);
   const selectedResource=resources?.find(item=>item.id===selected)||data?.resource||null;
   const selectedPerson=data?.participants?.find(item=>item.participant.id===personId)||null;
-  const selectedVolunteer=personId.startsWith('volunteer:')?data?.volunteers?.find(item=>volunteerKey(item.cardCode)===personId)||null:null;
+  const selectedVolunteer=personId.startsWith('volunteer:')?data?.volunteers?.find(item=>volunteerKey(item)===personId)||null:null;
 
   const shown=useMemo(()=>{
     const needle=query.trim().toLowerCase();
@@ -173,7 +173,7 @@ export function ResourceTracking(){
         item.claims,item.returns,item.outstanding,item.issuedAt,item.issuedBy,item.returnedAt,item.returnedBy,item.lastActivity,item.lastVolunteer
       ]),
       ...shownVolunteers.map(item=>[
-        'Volunteer',item.name,'',item.cardCode,'','','','','','',
+        'Volunteer',item.name,'',item.volunteerId||item.cardCode,'','','','','','',
         item.claims,item.returns,item.outstanding,item.issuedAt,item.issuedBy,item.returnedAt,item.returnedBy,item.lastActivity,item.issuedBy
       ])
     ];
@@ -308,11 +308,11 @@ export function ResourceTracking(){
               <h2>Volunteers</h2>
               <ul className="tracking-people">{shownVolunteers.map(item=>{
                 const outstanding=Boolean(item.outstanding);
-                return <li key={item.cardCode}>
-                  <button type="button" className={`tracking-person ${outstanding?'is-out':'is-clear'}`} onClick={()=>setPersonId(volunteerKey(item.cardCode))}>
+                return <li key={volunteerKey(item)}>
+                  <button type="button" className={`tracking-person ${outstanding?'is-out':'is-clear'}`} onClick={()=>setPersonId(volunteerKey(item))}>
                     <span>
                       <strong>{item.name}</strong>
-                      <small>{item.cardCode}{item.assigned?'':' · Unassigned card'}</small>
+                      <small>{item.volunteerId?`${item.volunteerId} · `:''}{item.cardCode}{item.assigned?'':' · Unassigned card'}</small>
                     </span>
                     <em>{outstanding?'STILL OUT':'RETURNED'}</em>
                   </button>
@@ -336,6 +336,7 @@ export function ResourceTracking(){
             <strong className="tracking-state">{outstanding?'STILL OUT':'RETURNED'}</strong>
           </div>
           <dl className="tracking-facts">
+            {item.volunteerId&&<div><dt>Volunteer ID</dt><dd>{item.volunteerId}</dd></div>}
             <div><dt>Card</dt><dd>{item.cardCode}</dd></div>
             <div><dt>Assignment</dt><dd>{item.assigned?item.name:'Unassigned volunteer'}</dd></div>
             <div><dt>Issue time</dt><dd><time dateTime={item.issuedAt||undefined}>{formatWhen(item.issuedAt)}</time>{item.issuedAt?<small>{ago(item.issuedAt)}</small>:null}</dd></div>

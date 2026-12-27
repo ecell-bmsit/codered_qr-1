@@ -1,3 +1,4 @@
+import {VolunteerCheckin} from './VolunteerCheckin';
 import {BadgeReview} from './BadgeReview';
 import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useMemo,useState} from 'react';
@@ -86,6 +87,11 @@ export function VolunteerHome({user,logout}){
         const details=await api(`/api/qr/${number}`);
         if(details.status==='login_required')throw new Error('Log in again to scan badges.');
         if(details.status==='unassigned')throw new Error('This QR badge is not assigned yet.');
+        if(details.status==='volunteer_assigned'){
+          const {name,volunteerId,role}=details.volunteer;
+          setPendingBadge({kind:'volunteer',path:null,number,participant:{name,participantId:volunteerId,teamId:null,role}});
+          return;
+        }
         if(!details.participant)throw new Error('This badge has no participant.');
         prefetchDesk(number).catch(()=>{});
         setPendingBadge({kind:'participant',path:`/volunteer/badge/${number}`,number,participant:details.participant});
@@ -101,7 +107,7 @@ export function VolunteerHome({user,logout}){
           number:card,
           participant:{
             name:assigned?details.staff?.name:'Unassigned volunteer',
-            participantId:card,
+            participantId:details.staff?.volunteerId||card,
             teamId:null,
             role:assigned?(details.staff?.role||'volunteer'):'volunteer'
           }
@@ -146,6 +152,7 @@ export function VolunteerHome({user,logout}){
       </a>
     </section>
 
+    <div className="volunteer-checkin-grid">
     <section className="panel volunteer-badge" aria-labelledby="badge-desk-heading">
       <h2 id="badge-desk-heading">Scan a badge</h2>
       <p>Scan a participant badge to open their desk, or a volunteer card to identify that volunteer. Meal and inventory scans log the two groups separately.</p>
@@ -162,6 +169,9 @@ export function VolunteerHome({user,logout}){
         <button disabled={badgeBusy}>{badgeBusy?'Checking…':'Check badge'}</button>
       </form>
     </section>
+
+    <VolunteerCheckin/>
+    </div>
 
     <div className="volunteer-board">
       <div className="volunteer-queues">
