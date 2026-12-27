@@ -23,3 +23,11 @@
 [data-skin=desert] .tv-timer .timer-clock.is-offline{color:#8d3a6b}
 [data-skin=desert] .tv-timer .timer-notice{color:#4a1608;text-shadow:0 0 6px #fff1cc}
 [data-skin=desert] .tv-timer .timer-award b{color:#a8400f}
+
+.skin-art{image-rendering:pixelated}
+
+/* The Sandfins rise through the dunes and sink back. */
+.skin-surface{animation:skin-surface 9s steps(9) infinite alternate}
+.skin-surface.is-near{animation-duration:7s;animation-direction:alternate-reverse}
+@keyframes skin-surface{from{transform:translate(0,0)}to{transform:translate(5.6px,22.4px)}}
+[data-paused=true] .skin-surface{animation-play-state:paused}
