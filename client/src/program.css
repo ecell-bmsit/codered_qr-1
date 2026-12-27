@@ -307,8 +307,6 @@
 .tv-world .tv-content .winter-result strong{font:700 17px/1.4 var(--body)}
 .tv-world .tv-content .winter-result p{grid-column:2;margin:0}
 .tv-world .tv-content .winter-result.is-rejected :is(svg,strong){color:#8d104a}
-.tv-world .tv-content .winter-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:8px;font-size:15px}
-.tv-world .tv-content .winter-links a{display:inline-flex;align-items:center;min-height:44px}
 @container (max-height:560px){
   .tv-world .tv-content .winter-challenges.program-fit > header p:not(.winter-total){display:none}
 }

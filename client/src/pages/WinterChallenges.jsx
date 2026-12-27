@@ -110,13 +110,6 @@ export function WinterChallenges(){
 
   if(houseParam==='4')return <Navigate to="/games" replace/>;
 
-  const links=<nav className="winter-links" aria-label="More in the village">
-    {houseParam&&<Link to="/winter-challenges">All houses</Link>}
-    <Link to="/games">Games</Link>
-    <Link to="/game">Village</Link>
-    <Link to="/leaderboard">Standings</Link>
-  </nav>;
-
   return <main className="winter-challenges program-fit">
     <header>
       <div>
@@ -161,9 +154,7 @@ export function WinterChallenges(){
             <button className="winter-primary" disabled={busy||!open}>{busy?'Sending…':'Send for approval'}</button>
           </form>}
         </>}
-        {links}
       </section>}
     </>}
-    {!currentHouse&&links}
   </main>;
 }

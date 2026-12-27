@@ -30,7 +30,7 @@ import {WinterChallenges} from './pages/WinterChallenges';
 import {WinterVillageGame} from './pages/WinterVillageGame';
 import {ErrorBoundary} from './ErrorBoundary';
 import '@fontsource/jersey-10/400.css';import '@fontsource/instrument-serif/400-italic.css';import '@fontsource/bowlby-one/400.css';import '@fontsource-variable/rubik/wght.css';
-import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';import './volunteer.css';
+import './fonts.css';import './styles.css';import './nfc.css';import './map.css';import './dashboard.css';import './arcade.css';import './arcade-theme.css';import './volunteer.css';
 import {PortalTV,ScreenWait} from './PortalTV';
 import {PlayerMenu,PassScreen} from './pages/ParticipantDashboard';
 const Loading=ScreenWait;

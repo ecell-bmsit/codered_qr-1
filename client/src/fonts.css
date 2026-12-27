@@ -1,0 +1,43 @@
+/* Participant lettering. Jersey 10 stands in for Mr Robot, Instrument Serif Italic for That That New Pixel.
+   "Portal" is both: reading text (up to 500) is the serif, labels, keys and headings (600 up) are the pixel face.
+   size-adjust brings each to the size of the face it replaced, so the layouts keep their font sizes. */
+@font-face{
+  font-family:'Portal Pixel';font-style:normal;font-weight:100 900;font-display:swap;size-adjust:135%;
+  src:url('../node_modules/@fontsource/jersey-10/files/jersey-10-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range:U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+218-21B
+}
+@font-face{
+  font-family:'Portal';font-style:normal;font-weight:600 900;font-display:swap;size-adjust:135%;
+  src:url('../node_modules/@fontsource/jersey-10/files/jersey-10-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range:U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+218-21B
+}
+@font-face{
+  font-family:'Portal';font-style:normal;font-weight:100 500;font-display:swap;size-adjust:114%;
+  src:url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-ext-400-italic.woff2') format('woff2');
+  unicode-range:U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+218-21B
+}
+@font-face{
+  font-family:'Portal Pixel';font-style:normal;font-weight:100 900;font-display:swap;size-adjust:135%;
+  src:url('../node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2') format('woff2');
+  unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
+}
+@font-face{
+  font-family:'Portal';font-style:normal;font-weight:600 900;font-display:swap;size-adjust:135%;
+  src:url('../node_modules/@fontsource/jersey-10/files/jersey-10-latin-400-normal.woff2') format('woff2');
+  unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
+}
+@font-face{
+  font-family:'Portal';font-style:normal;font-weight:100 500;font-display:swap;size-adjust:114%;
+  src:url('../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+  unicode-range:U+20-7E, U+A0-A3, U+A5, U+A7-AB, U+AE-B0, U+B4, U+B6-B8, U+BA-BB, U+BF-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212
+}
+
+/* Campus map drawing, on the participant screen only. */
+.tv-world :is(.corridor-label,.map-room foreignObject div){font-family:var(--display)}
+
+/* The public countdown keeps its own lettering. */
+.arc-world.tv-world[data-timer]{
+  --display:'Bowlby One','Rubik Variable',system-ui,sans-serif;
+  --body:'Rubik Variable',system-ui,sans-serif;
+  font-family:var(--body);
+}

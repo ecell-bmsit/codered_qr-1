@@ -36,37 +36,37 @@ colors:
   staff-success-wash: "#b9edcf"
 typography:
   display:
-    fontFamily: "'Bowlby One','Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal Pixel','Rubik Variable',system-ui,sans-serif"
     fontSize: "clamp(20px,min(8.2cqw,13cqh),56px)"
     fontWeight: 400
     lineHeight: 1.13
     letterSpacing: "0.01em"
   headline:
-    fontFamily: "'Bowlby One','Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal Pixel','Rubik Variable',system-ui,sans-serif"
     fontSize: "clamp(22px,5cqi,34px)"
     fontWeight: 400
     lineHeight: 1.2
   screen-key:
-    fontFamily: "'Bowlby One','Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal Pixel','Rubik Variable',system-ui,sans-serif"
     fontSize: "clamp(13px,3.6cqw,20px)"
     fontWeight: 400
     lineHeight: 1.15
   body:
-    fontFamily: "'Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal','Rubik Variable',system-ui,sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.48
   label:
-    fontFamily: "'Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal','Rubik Variable',system-ui,sans-serif"
     fontSize: "clamp(13px,3.2cqw,17px)"
     fontWeight: 700
     lineHeight: 1.25
   input:
-    fontFamily: "'Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal','Rubik Variable',system-ui,sans-serif"
     fontSize: "clamp(16px,3.8cqw,20px)"
     fontWeight: 500
   navigation:
-    fontFamily: "'Rubik Variable',system-ui,sans-serif"
+    fontFamily: "'Portal','Rubik Variable',system-ui,sans-serif"
     fontSize: "16px"
     fontWeight: 700
     lineHeight: 1.15
@@ -224,7 +224,7 @@ Staff screens sit on a blue checker ground. Cream panels, ink borders, yellow se
 
 **Key Characteristics:**
 - Two native compositions with controls aligned to the artwork.
-- Bowlby One for cabinet lettering and Rubik for working text.
+- Jersey 10 for participant headings, keys, labels and numbers; Instrument Serif Italic for reading text. The public `/timer` keeps Bowlby One and Rubik.
 - A pixel cursor for Home and a ruled, two-section index for Menu.
 - Staff cream panels, 3px ink borders, hard offset shadows, and yellow selection.
 - Inter for staff working text, with tabular live counts on the desk.
@@ -250,15 +250,15 @@ Participant screens keep raspberry, violet ink, mint, and plum. Staff screens us
 - **Staff ink** is staff text, borders, table heads, and offset shadows. **Staff cream** is the panel and key fill. **Staff paper** fills inputs, tiles, and the roster table. **Staff ground** and the darker checker square paint the page. **Staff muted** is supporting copy on volunteer-shell screens. Error, low-stock, issued, waiting, and written washes sit behind status.
 
 ### Named Rules (optional, powerful)
-**The Two Worlds Rule.** Keep cabinet raspberry, mint, Bowlby, and curved glass on participant screens. Keep staff cream, ink, yellow, red, and the blue checker on staff screens.
+**The Two Worlds Rule.** Keep cabinet raspberry, mint, Jersey 10, and curved glass on participant screens. Keep staff cream, ink, yellow, red, and the blue checker on staff screens.
 
 ## Typography
 
-**Display Font:** Bowlby One (with Rubik Variable) on the cabinet; Inter Variable on the staff desk
-**Body Font:** Rubik Variable (with system-ui) on the cabinet; Inter Variable on the staff desk
+**Display Font:** Jersey 10 (`Portal Pixel` in `fonts.css`) on the cabinet; Inter Variable on the staff desk
+**Body Font:** `Portal` on the cabinet: Instrument Serif Italic up to weight 500, Jersey 10 from 600; Inter Variable on the staff desk
 **Label/Mono Font:** ui-monospace on staff labels, fact keys, roster heads, and badge state chips
 
-**Character:** Cabinet lettering is uppercase Bowlby. Staff type is Inter for titles, counts, and keys, with compact monospace labels.
+**Character:** Cabinet lettering is uppercase Jersey 10. Staff type is Inter for titles, counts, and keys, with compact monospace labels.
 
 ### Hierarchy
 - **Display** (400, clamp(20px,min(8.2cqw,13cqh),56px), 1.13): Player name or login title, sized to the glass.
@@ -274,14 +274,14 @@ Participant screens keep raspberry, violet ink, mint, and plum. Staff screens us
 - **Staff label** (800, 12px, 0.06em): Field labels. Fact keys are 11px uppercase.
 - **Staff key** (900, 16px): Primary and secondary buttons.
 
-Use uppercase Bowlby One (400) for the player name and login title (20–56px), screen keys (13–20px) and program headings (22–34px). The name fits one line with an ellipsis. Keep assignment values tabular.
+Use uppercase Jersey 10 (400) for the player name and login title (20–56px), screen keys (13–20px) and program headings (22–34px). The name fits one line with an ellipsis. Keep assignment values tabular.
 
-Rubik Variable carries login labels (700, 13–17px), input values (500, 16–20px), toolbar controls (700, 16px) and program copy (400, 16px/1.48, up to 70ch). Size the opening title against both dimensions of the glass.
+`Portal` carries login labels (700, 13–17px), input values (500, 16–20px), toolbar controls (700, 16px) and program copy (400, 16px/1.48, up to 70ch). Size the opening title against both dimensions of the glass.
 
 Admin desk loads Inter Variable and sets that stack on the dash. Other volunteer-shell pages inherit the root Inter stack.
 
 ### Named Rules (optional)
-**The Staff Face Rule.** Staff working text is Inter. Bowlby One stays on the participant cabinet.
+**The Staff Face Rule.** Staff working text is Inter. Jersey 10 and Instrument Serif stay on participant screens.
 
 ## Layout
 
@@ -382,7 +382,7 @@ The sticky prompt is a cream panel. Waiting uses the pale blue wash, writing use
 ### Don't:
 - **Don't** crop the landscape cabinet to manufacture a phone layout.
 - **Don't** bake participant data or the local clock into the artwork.
-- **Don't** put Bowlby lettering or the participant cabinet on staff screens.
+- **Don't** put Jersey 10 lettering or the participant cabinet on staff screens.
 - **Don't** round staff panels, keys, or fields.
 
 # Winter timer

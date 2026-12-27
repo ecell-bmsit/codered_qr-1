@@ -22,7 +22,7 @@ export function draw(ctx,s,preview=false){
     box(x+4,y,w-8,h,color);box(x,y+4,w,h-8,color);
   }
   function text(str,x,y,size,color){
-    ctx.font='bold '+size+'px sans-serif';ctx.fillStyle=color;
+    ctx.font='bold '+size+'px "Portal Pixel",sans-serif';ctx.fillStyle=color;
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y);
   }
   background(ctx);

@@ -29,9 +29,9 @@
   --seat-gray: #c7c7c7;
   --seat-rule: #b8b8b8;
   --seat-muted: #555;
-  --seat-label: Consolas, ui-monospace, monospace;
-  --seat-body: 'Seating Lil Grotesk', Arial, sans-serif;
-  --seat-display: 'Seating Valentine', Georgia, serif;
+  --seat-label: 'Portal Pixel', Consolas, ui-monospace, monospace;
+  --seat-body: 'Portal', 'Seating Lil Grotesk', Arial, sans-serif;
+  --seat-display: 'Portal Pixel', 'Seating Valentine', Georgia, serif;
   color: var(--seat-black);
   background: #fff;
   font-family: var(--seat-body);
@@ -411,7 +411,8 @@
 
 .seating-team-block strong {
   max-width: 100%;
-  font-size: min(1em, calc(148cqw / var(--longest-word)));
+  font-size: min(.94em, calc(148cqw / var(--longest-word)));
+  line-height: .92;
   overflow-wrap: break-word;
   word-break: normal;
   text-wrap: balance;
@@ -454,6 +455,9 @@
 }
 
 @media (max-width: 600px) {
+  .seating-team-block { gap: 2px; padding-block: 0; }
+  .seating-back { white-space: nowrap; }
+  .seating-team-block strong { font-size: min(.88em, calc(148cqw / var(--longest-word))); line-height: .88; }
   .seating-header { flex-wrap: wrap; gap: 8px; }
   .seating-title { font-size: clamp(28px, 9.5vw, 38px); line-height: .95; }
   .seating-kicker { font-size: 10px; letter-spacing: .045em; }

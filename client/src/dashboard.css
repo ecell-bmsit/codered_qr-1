@@ -5,7 +5,7 @@
 .winter-game-page iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .village-controls{
   position:absolute;z-index:1;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
-  display:flex;gap:4px;color:#fff7de;font:700 15px/1.25 'Rubik Variable',system-ui,sans-serif
+  display:flex;gap:4px;color:#fff7de;font:700 15px/1.25 'Portal','Rubik Variable',system-ui,sans-serif
 }
 .village-controls :is(button,summary,details div){
   color:inherit;background:#211535f5;border:2px solid #a2ffca;border-radius:5px;

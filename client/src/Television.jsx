@@ -98,7 +98,7 @@ export function Television({children,program=false,ready=false,venturex=false,ti
   // Only the paint changes with the theme. The page inside, and its clock, stay mounted.
   const design=useTimerDesign();
   const skin=timer&&design!==DESIGNS[0]?design:undefined;
-  return <div className="arc-world tv-world" data-skin={skin}>
+  return <div className="arc-world tv-world" data-skin={skin} data-timer={timer||undefined}>
     <div className="tv-shell" data-paused={stopped||program}>
       <ArcadeCabinet phone={phone} program={program} paused={stopped} skin={skin}/>
       <TubeFinish phone={phone}/>
