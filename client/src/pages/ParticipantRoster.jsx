@@ -2,8 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api';
 import {BackButton} from '../BackButton';
-
-const csvCell=value=>`"${String(value??'').replaceAll('"','""')}"`;
+import {downloadCsv} from '../downloadCsv';
 
 function rosterTrack(value){
   const track=value?.trim();
@@ -33,13 +32,7 @@ export function ParticipantRoster(){
   },[roster,query,track,setup]);
   function exportCsv(){
     const rows=[['Name','Email','Participant ID','Team','Track','Hall','Seat','Onboarding','Activity count'],...shown.map(item=>[item.name,item.email,item.participantId,item.teamId,item.track,item.hall,item.seatNumber,item.onboarding_completed?'Complete':'Pending',item.activityCount])];
-    const blob=new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-    const href=URL.createObjectURL(blob);
-    const link=document.createElement('a');
-    link.href=href;
-    link.download=`codered-participants-${new Date().toISOString().slice(0,10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(href);
+    downloadCsv(rows,`codered-participants-${new Date().toISOString().slice(0,10)}.csv`);
   }
   return <main className="shell volunteer-shell">
     <header>

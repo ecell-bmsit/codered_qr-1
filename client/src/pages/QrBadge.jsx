@@ -44,6 +44,13 @@ export function QrBadge(){
       <p>Log in to view this participant badge.</p>
       <Link className="login-link" to="/login">Participant login</Link>
       <Link to={`/staff-login?role=volunteer&event=codered&returnTo=${returnTo}`}>Volunteer login</Link>
+    </>:result?.status==='volunteer_assigned'?<>
+      <h2>{result.volunteer.name}</h2>
+      <p>Volunteer · {result.volunteer.volunteerId}</p>
+      <Link to="/volunteer/inventory">Resource desk</Link>
+    </>:result?.status==='staff_only'?<>
+      <p>This badge is assigned to a CodeRed volunteer.</p>
+      {!user&&<Link to={`/staff-login?role=volunteer&event=codered&returnTo=${returnTo}`}>Staff login</Link>}
     </>:p?<>
       <div className="avatar" aria-hidden="true">{p.name.slice(0,1).toUpperCase()}</div>
       <h2>{p.name}</h2>

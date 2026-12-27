@@ -55,7 +55,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
   async function inspectQr(number,volunteer=false){
     const current=armed?{...armed,volunteer}:null;
     if(!current||busy||pending)return;
-    const key=`${volunteer?'volunteer':'participant'}:${number}:${current.id}`;
+    const key=`${number}:${current.id}`;
     if(Date.now()-(recent.current.get(key)||0)<2500){setError('Already processed. Scan the next badge.');return;}
     const seq=++lookupSeq.current;
     setError('');
@@ -68,7 +68,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
         :`/api/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`);
       if(seq!==lookupSeq.current)return;
       beep(true);
-      setPending({number,status:'ready',kind:volunteer?'volunteer':'participant',participant:body.participant,resource:body.resource});
+      setPending({number,status:'ready',kind:body.kind==='volunteer'||volunteer?'volunteer':'participant',participant:body.participant,resource:body.resource});
     }catch(e){
       if(seq!==lookupSeq.current)return;
       beep(false);
@@ -106,11 +106,11 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     setBusy(true);
     setError('');
     try{
-      const path=pending.kind==='volunteer'
+      const path=volunteerCardCode(pending.number)
         ?`/api/volunteer/qr/${encodeURIComponent(pending.number)}/action`
         :`/api/qr/${encodeURIComponent(pending.number)}/action`;
       const result=await submit(path,{resourceId:armed.id,action});
-      recent.current.set(`${pending.kind||'participant'}:${pending.number}:${armed.id}`,Date.now());
+      recent.current.set(`${pending.number}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
     }catch(e){setError(e.message);push(false,`${armed.name}: ${e.message}`);}

@@ -162,6 +162,6 @@ export function VolunteerQrCard(){
   useEffect(()=>{api(`/api/volunteer/qr/${encodeURIComponent(code)}`).then(setResult).catch(cause=>setError(cause.message));},[code]);
   return <main className="center"><section className="panel profile-card">
     <p className="eyebrow">VOLUNTEER CARD</p><h1>{code}</h1>
-    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<p>This volunteer card has not been assigned.</p>:result?.status==='assigned'?<><h2>{result.staff.name}</h2><p>{result.staff.role}</p><p>This card identifies a staff member. It is not a login credential.</p>{result.events?.length>0&&<p>Event access: {result.events.map(event=>event.name).join(', ')}</p>}</>:<p role="status">Checking card…</p>}
+    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<p>This volunteer card has not been assigned.</p>:result?.status==='staff_only'?<p>Show this card to a signed-in volunteer at the desk.</p>:result?.status==='assigned'?<><h2>{result.staff.name}</h2><p>{result.staff.role}</p><p>This card identifies a staff member. It is not a login credential.</p>{result.events?.length>0&&<p>Event access: {result.events.map(event=>event.name).join(', ')}</p>}</>:<p role="status">Checking card…</p>}
   </section></main>;
 }

@@ -9,11 +9,11 @@ const {createApp}=require('../src/app');
 async function request(fn){const server=createApp().listen(0);try{await fn(`http://127.0.0.1:${server.address().port}`);}finally{await new Promise(resolve=>server.close(resolve));}}
 function stub(rows){const original=db.from;db.from=table=>{const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:rows[table]||null,error:null})};return q;};return()=>{db.from=original;};}
 test('numbered QR rejects invalid and out-of-range numbers',async()=>request(async base=>{
-  for(const number of ['000','251','CR26000','CR26251','CR26255','1','abc'])assert.equal((await fetch(`${base}/api/qr/${number}`)).status,400);
+  for(const number of ['000','251','CR26000','CR26251','CR26300','1','abc'])assert.equal((await fetch(`${base}/api/qr/${number}`)).status,400);
 }));
 test('unassigned badges expose no participant identity',async()=>{
-  const restore=stub({qr_badges:{badge_number:'CR26001',tag_id:null}});
-  try{await request(async base=>assert.deepEqual(await (await fetch(`${base}/api/qr/CR26001`)).json(),{status:'unassigned'}));}finally{restore();}
+  const restore=stub({qr_badges:{badge_number:'CR26250',tag_id:null}});
+  try{await request(async base=>assert.deepEqual(await (await fetch(`${base}/api/qr/CR26250`)).json(),{status:'unassigned'}));}finally{restore();}
 });
 test('assigned badges require login before returning a destination',async()=>{
   const restore=stub({qr_badges:{badge_number:'CR26001',tag_id:'tag'}});
