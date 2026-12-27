@@ -1,0 +1,25 @@
+/* The CR logo on /timer is a button that changes the cabinet's skin. */
+.cab-instruments .piece button.readout{padding:0;cursor:pointer;font:inherit;text-transform:inherit}
+
+[data-skin=doomsday].tv-world{background:radial-gradient(ellipse at 50% 36%,#0c3b2b,#04130e 64%,#010504)}
+[data-skin=doomsday] .cab-instruments{--led:#8dffb4;--panel:#03150e;--case:#020806;--face:linear-gradient(145deg,#0a3325,#10583e)}
+[data-skin=desert].tv-world{background:radial-gradient(ellipse at 50% 36%,#7a3a1e,#2f120c 64%,#140706)}
+[data-skin=desert] .cab-instruments{--led:#ffd884;--panel:#4a1c12;--case:#2a0f0b;--face:linear-gradient(145deg,#6b2a19,#a04a26)}
+[data-skin] .instrument .readout{background:repeating-linear-gradient(#ffffff08 0 1px,transparent 1px 3px),var(--face)}
+[data-skin] .instrument>span{text-shadow:0 2px 0 var(--case),0 2px 6px var(--case)}
+[data-skin] .instrument .readout>:is(svg,.cab-logo){filter:drop-shadow(2px 3px var(--case))}
+[data-skin] .cab-instruments button:is(:hover,:focus-visible){background:var(--led)}
+
+[data-skin] .tv-screen:has(.tv-timer){background:none}
+[data-skin=doomsday] .cab-pause{color:#a8ffc4}
+[data-skin=doomsday] .cab-pause:hover{background:#ffffff26}
+[data-skin=doomsday] .tv-timer h1{color:#effff4;text-shadow:0 .05em 0 #020806,0 0 .3em #020806}
+[data-skin=doomsday] .tv-timer .timer-clock{color:#9dffbf;text-shadow:0 .07em 0 #020806}
+[data-skin=doomsday] .tv-timer .timer-clock.is-offline{color:#ffd27a}
+[data-skin=doomsday] .tv-timer .timer-notice{color:#fff;text-shadow:0 1px 3px #020806,0 0 8px #020806}
+[data-skin=doomsday] .tv-timer .timer-award b{color:#0a6b3d}
+[data-skin=desert] .tv-timer h1{color:#4a1608;text-shadow:1px 1px #ffcf7a,-1px -1px #fff6dc}
+[data-skin=desert] .tv-timer .timer-clock{color:#6b210c}
+[data-skin=desert] .tv-timer .timer-clock.is-offline{color:#8d3a6b}
+[data-skin=desert] .tv-timer .timer-notice{color:#4a1608;text-shadow:0 0 6px #fff1cc}
+[data-skin=desert] .tv-timer .timer-award b{color:#a8400f}

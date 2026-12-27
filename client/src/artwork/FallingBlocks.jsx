@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 
 // Column heights, bottom up. Leave the left ledge free for the village player.
 const shapes=[[1,2,1],[2,1,1],[1,1,2],[1,1,1,1],[2,2],[1,3],[3,1],[3],[2]];
-const colors=['#54e782','#3bd7a8','#91e55d'];
+const COLORS=3;
 const ledge=[2,2,1,1,1,1,1,1,1,1,1,1,1];
 const initial={
   stack:[[],[],[],[0,0],[0],[0]],
@@ -23,7 +23,7 @@ function nextPiece(stack,previous,random){
   const available=choices.length?choices:fits;
   return {
     stack,...available[Math.floor(random*available.length)],
-    color:(previous.color+1)%colors.length,start:1+Math.floor(random*6),tick:0
+    color:(previous.color+1)%COLORS,start:1+Math.floor(random*6),tick:0
   };
 }
 
@@ -46,7 +46,7 @@ function tiles(heights){
   return heights.flatMap((height,x)=>Array.from({length:height},(_,y)=>[x,y]));
 }
 
-export function FallingBlocks({paused}){
+export function FallingBlocks({paused,colors,clear}){
   const [state,setState]=useState(initial);
   useEffect(()=>{
     if(paused)return;
@@ -81,7 +81,7 @@ export function FallingBlocks({paused}){
         <use key={`${i}-${j}`} href="#cab-block" x={42*i} y={-38*j}
           color={colors[shade]} opacity={j<rows&&tick>fall+3 ? .3 : 1}/>))}
       {rows>0&&<rect className="cab-clear" width="252" height={rows*38} y={38-rows*38}
-        fill="#edffc9" opacity={tick<=fall+3 ? .72 : .18}/>}
+        fill={clear} opacity={tick<=fall+3 ? .72 : .18}/>}
     </g>
     {tick<=fall&&<g className="cab-falling" color={colors[color]} opacity={tick<15 ? .62 : 1}
       transform={`translate(${42*Math.min(x,13-width)-3} ${y})`}>

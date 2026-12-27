@@ -4,10 +4,11 @@ import {Icon} from './arcade';
 import {ArcadeCabinet} from './artwork/ArcadeCabinet';
 import {CrMark} from './artwork/CrMark';
 import {TubeFinish} from './artwork/TubeFinish';
-import {TimerMark} from './TimerDesigns';
-import {DESIGNS,useTimerDesign} from './timerDesign';
+import {SkinMatrix,SkinPower,SkinSignal} from './artwork/timerSkins';
+import {DESIGNS,nextDesign,useTimerDesign} from './timerDesign';
 import './arcade.css';
 import './television.css';
+import './timer-skins.css';
 
 function useMedia(query){
   const [matches,setMatches]=useState(()=>matchMedia(query).matches);
@@ -46,27 +47,27 @@ function MailMatrix(){
   </div>;
 }
 
-function Instruments({ready,phone,onBack,venturex,timer}){
+function Instruments({ready,phone,onBack,venturex,timer,skin}){
   const root=venturex?'/venturex':'';
   const mark=<CrMark/>;
-  const waveform=<svg className="signal-bars" viewBox="0 0 88 30" fill="currentColor" aria-hidden="true">
+  const waveform=skin?<SkinSignal skin={skin}/>:<svg className="signal-bars" viewBox="0 0 88 30" fill="currentColor" aria-hidden="true">
     {[8,16,25,13,21,29,22,13,8].map((h,i)=><rect key={i} x={i*10} y={15-h/2} width="6" height={h}/>)}
   </svg>;
   return <div className="cab-instruments" data-ready={ready}>
     <div className="instrument power" aria-hidden="true">
       <span>Power</span>
       <div className="readout">
-        <svg viewBox="0 0 88 22" fill="currentColor">
+        {skin?<SkinPower skin={skin}/>:<svg viewBox="0 0 88 22" fill="currentColor">
           {[12,44,76].map(x=><path key={x} transform={`translate(${x} 11)`}
             d="M-11 -7H-8V-10H-3V-7H3V-10H8V-7H11V1H8V4H5V7H2V10H-2V7H-5V4H-8V1H-11Z"/>)}
-        </svg>
+        </svg>}
       </div>
     </div>
     <div className="instrument piece">
       <span>Piece</span>
       {ready?<NavLink to={`${root}/menu`} className="readout" aria-label="Menu">
         {mark}<b><Icon name="menu"/>Menu</b>
-      </NavLink>:timer?<TimerMark design={DESIGNS[0]} className="readout">{mark}<b>CodeRed</b></TimerMark>
+      </NavLink>:timer?<button type="button" className="readout" aria-label="CodeRed logo: change timer theme" title="Change timer theme" onClick={nextDesign}>{mark}<b>CodeRed</b></button>
         :<div className="readout">{mark}<b>CodeRed</b></div>}
     </div>
     <div className="instrument signal">
@@ -84,7 +85,7 @@ function Instruments({ready,phone,onBack,venturex,timer}){
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
           :<NavLink to={venturex?'/venturex/map':'/campus-map'} aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
         <NavLink to={venturex?'/venturex/games':'/game'} aria-label={venturex?'Games':'Village'}><Icon name={venturex?'gamepad':'village'}/>{venturex?'Games':'Village'}</NavLink>
-      </nav>:<MailMatrix/>}
+      </nav>:skin?<SkinMatrix skin={skin}/>:<MailMatrix/>}
     </div>
   </div>;
 }
@@ -93,12 +94,13 @@ export function Television({children,program=false,ready=false,venturex=false,ti
   const phone=useMedia('(max-aspect-ratio: 1/1)');
   const reduced=useMedia('(prefers-reduced-motion: reduce)');
   const [paused,setPaused]=useState(null);
-  // Another timer design covers the cabinet. Keep it mounted, since the clock lives inside it.
-  const covered=useTimerDesign()!==DESIGNS[0]&&timer;
-  const stopped=(paused??reduced)||covered;
-  return <div className="arc-world tv-world">
-    <div className="tv-shell" data-covered={covered||undefined} data-paused={stopped||program}>
-      <ArcadeCabinet phone={phone} program={program} paused={stopped}/>
+  const stopped=paused??reduced;
+  // Only the paint changes with the theme. The page inside, and its clock, stay mounted.
+  const design=useTimerDesign();
+  const skin=timer&&design!==DESIGNS[0]?design:undefined;
+  return <div className="arc-world tv-world" data-skin={skin}>
+    <div className="tv-shell" data-paused={stopped||program}>
+      <ArcadeCabinet phone={phone} program={program} paused={stopped} skin={skin}/>
       <TubeFinish phone={phone}/>
       <div className="tv-screen" data-program={program}>
         {!program&&<div className="cab-nav">
@@ -111,7 +113,7 @@ export function Television({children,program=false,ready=false,venturex=false,ti
         </div>}
         {children}
       </div>
-      <Instruments ready={ready} phone={phone} venturex={venturex} timer={timer} onBack={onBack}/>
+      <Instruments ready={ready} phone={phone} venturex={venturex} timer={timer} skin={skin} onBack={onBack}/>
     </div>
   </div>;
 }

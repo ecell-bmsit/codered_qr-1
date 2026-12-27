@@ -1,6 +1,6 @@
 import {useSyncExternalStore} from 'react';
 
-// Which look the public /timer wears. It is kept outside the clock's own state, so
+// Which skin the arcade cabinet wears on the public /timer. It is kept outside the clock's own state, so
 // changing the design only repaints the screen: the countdown never restarts.
 export const DESIGNS=['cabinet','doomsday','desert'];
 const KEY='timer-design';

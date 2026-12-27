@@ -1,12 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
-import {TimerStage} from '../TimerDesigns';
-import {DESIGNS,useTimerDesign} from '../timerDesign';
 
 const clock=seconds=>[Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':');
 
 export function WinterTimer(){
-  const design=useTimerDesign();
   const [event,setEvent]=useState(null),[now,setNow]=useState(Date.now());
   const [offset,setOffset]=useState(0),[failed,setFailed]=useState(false);
   const [notice,setNotice]=useState(null);
@@ -60,17 +57,12 @@ export function WinterTimer(){
 
   const toggleFullscreen=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{});
 
-  const label=`${time} remaining${failed?'. Connection unavailable.':''}`;
-  const dateTime=started?event.ends_at:undefined;
-  if(design!==DESIGNS[0])return <TimerStage design={design} time={time} left={seconds} offline={failed}
-    dateTime={dateTime} label={label} notice={liveNotice} award={award} onDoubleClick={toggleFullscreen}/>;
-
   return <main className="channel tv-login tv-timer" aria-labelledby="timer-title" onDoubleClick={toggleFullscreen}>
     <div className="login-heading">
       <h1 id="timer-title"><span className="login-event-name">CodeRed ’26</span></h1>
       {liveNotice&&<p className="timer-notice" role="status">{liveNotice.text}</p>}
     </div>
-    <time className={`timer-clock${failed?' is-offline':''}`} dateTime={dateTime} aria-label={label}>{time}</time>
+    <time className={`timer-clock${failed?' is-offline':''}`} dateTime={started?event.ends_at:undefined} aria-label={failed?`${time} remaining. Connection unavailable.`: `${time} remaining`}>{time}</time>
     {award&&<div key={award.id} className="timer-award" role="status">
       <small>Task completed</small>
       <b>+{award.points}</b>
