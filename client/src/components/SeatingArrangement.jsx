@@ -5,7 +5,10 @@ import {SEATING_DATA} from '../lib/seatingData';
 import {teamKey} from '../lib/seatingHall';
 import '../pages/seating.css';
 
+// Most rows stretch their teams over unused chairs (team null).
+// A row with an empty name ("") keeps those chairs visible, so teams stay at their real seats. An optional third value sets the box width in chairs.
 function visibleGroups(groups) {
+  if (groups.some(([team, , span]) => team === '' || span)) return groups.map(([team, count, span = count]) => ({team, count, span}));
   const assigned = groups.filter(([team]) => team);
   const total = groups.reduce((sum, [, count]) => sum + count, 0);
   const hasUnusedSpace = assigned.length !== groups.length;
@@ -16,6 +19,8 @@ function visibleGroups(groups) {
   }));
 }
 
+const ROW_COUNT = Math.max(...layout.map(({rows}) => rows.length)) + 1;
+
 export function FinalSeatingPlan({query,highlightTeam}) {
   const search = query.trim().toLowerCase();
   const highlighted = teamKey(highlightTeam);
@@ -25,7 +30,7 @@ export function FinalSeatingPlan({query,highlightTeam}) {
   }, [highlighted]);
   return (
         <div className="seating-plan-scroll" tabIndex={0} role="region" aria-label="Team seating layout">
-          <div className="seating-plan">
+          <div className="seating-plan" style={{'--row-count': ROW_COUNT}}>
             <div className="seating-stage">Stage / Front</div>
             <div className="seating-front-aisle">Entry passage<span className="seating-entry"><span>Entry</span><span aria-hidden="true">▲</span></span></div>
             <div className="seating-aisle">Walking aisle</div>
@@ -39,10 +44,12 @@ export function FinalSeatingPlan({query,highlightTeam}) {
                   <span><span className={rowNumberClass}>R1</span></span>
                   <div className="seating-reserved" style={{'--seat-span': chairs}}>Reserved for TEAM</div>
                 </div>
-                {rows.map((groups, rowIndex) => (
+                {Array.from({length: ROW_COUNT - 1}, (_, rowIndex) => rows[rowIndex] || []).map((groups, rowIndex) => (
                   <div className="seating-chair-row" key={rowIndex}>
                     <span><span className={rowNumberClass}>R{rowIndex + 2}</span></span>
                     {visibleGroups(groups).map(({team, count, span}, groupIndex, assigned) => {
+                      if (!team) return <div key={groupIndex} className="seating-empty" aria-hidden="true"
+                        style={{'--seat-span': span, '--chair-order': assigned.length - groupIndex}} />;
                       const yours = Boolean(highlighted && teamKey(team) === highlighted);
                       return (
                       <div key={groupIndex}
@@ -65,7 +72,7 @@ export function FinalSeatingPlan({query,highlightTeam}) {
                 ))}
                 {blockIndex === 1 && (
                   <div className="seating-bottom-rows" aria-label="Row numbers">
-                    {Array.from({length: rows.length + 1}, (_, index) => (
+                    {Array.from({length: ROW_COUNT}, (_, index) => (
                       <span key={index}>R{index + 1}</span>
                     ))}
                   </div>
