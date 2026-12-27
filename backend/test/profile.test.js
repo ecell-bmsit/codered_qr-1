@@ -73,6 +73,7 @@ test('OTP login keeps participant sessions off the shared database client',async
       },{status:406});
       const body=JSON.parse(options.body);
       assert.equal(body.username,'login_player');
+      assert.equal('name' in body,false,'a typed name must never be saved');
       return Response.json({...participant,...body});
     }
     return Response.json(headers.get('accept')?.includes('object')?participant:[participant]);
@@ -84,7 +85,7 @@ test('OTP login keeps participant sessions off the shared database client',async
   assert.equal(login.status,200);
   const profile=await request(base+'/api/participants/me',{
     method:'PATCH',headers:{'content-type':'application/json',cookie:login.headers.get('set-cookie').split(';')[0]},
-    body:JSON.stringify({name:'Login Player',username:'chosen-login',village_theme:'dune',github_profile:'https://github.com/example'})
+    body:JSON.stringify({name:'Someone Else',username:'chosen-login',village_theme:'dune',github_profile:'https://github.com/example'})
   });
   assert.equal(profile.status,200);
   const saved=(await profile.json()).participant;

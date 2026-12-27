@@ -257,3 +257,24 @@ test('staff login stays on the assigned event',async()=>{
     assert.equal((await codered.json()).user.eventKey,'codered26');
   });}finally{restore();}
 });
+test('VentureX onboarding keeps the registered name and ignores a typed one',async()=>{
+  const original=db.from;
+  const person={id:'vx-person',event_id:'vx',name:'Asha Rao',email:'asha@example.com',participant_id:'VX-001'};
+  const saved=[];
+  db.from=table=>{
+    let changes=null;
+    const row=table==='events'?{id:'vx',event_key:'venturex26',status:'open'}:table==='participants'?person:null;
+    const q={select:()=>q,eq:()=>q,ilike:()=>q,update:value=>{changes=value;saved.push(value);return q;},maybeSingle:async()=>({data:row&&{...row,...changes},error:null})};
+    return q;
+  };
+  const cookie=`token=${jwt.sign({role:'participant',userId:'vx-person',eventKey:'venturex26'},process.env.JWT_SECRET)}`;
+  const save=(base,body)=>fetch(`${base}/api/venturex/me`,{method:'PATCH',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(body)});
+  try{await request(async base=>{
+    const response=await save(base,{name:'Someone Else',bio:'Hello'});
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).participant.name,'Asha Rao');
+    assert.deepEqual(saved,[{bio:'Hello',username:'asha_rao',onboarding_completed:true}]);
+    assert.equal((await save(base,{name:'Someone Else'})).status,400);
+    assert.equal(saved.length,1);
+  });}finally{db.from=original;}
+});

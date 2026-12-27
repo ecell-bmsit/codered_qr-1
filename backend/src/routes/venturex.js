@@ -175,7 +175,7 @@ router.patch('/me',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
   if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
   if(req.user.role!=='participant'||!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX participant access required'});
-  const allowedFields={name:100,bio:180,linkedin_url:500,portfolio_url:500,avatar_key:40};
+  const allowedFields={bio:180,linkedin_url:500,portfolio_url:500,avatar_key:40};
   const changes={};
   for(const [key,limit] of Object.entries(allowedFields))if(Object.hasOwn(req.body,key)){
     if(typeof req.body[key]!=='string'||req.body[key].trim().length>limit)return res.status(400).json({message:`Invalid ${key}`});
@@ -183,7 +183,14 @@ router.patch('/me',requireAuth,async(req,res,next)=>{try{
   }
   if(!Object.keys(changes).length)return res.status(400).json({message:'No supported profile fields provided'});
   for(const key of ['linkedin_url','portfolio_url'])if(changes[key]){try{if(!['http:','https:'].includes(new URL(changes[key]).protocol))throw Error();}catch{return res.status(400).json({message:`${key} must be an http(s) URL`});}}
-  if(changes.name){if(changes.name.length<2)return res.status(400).json({message:'Name must be at least 2 characters'});changes.username=handleFromName(changes.name);changes.onboarding_completed=true;}
+  // The name comes from the registration for this email, so a name sent by the browser is ignored.
+  const current=await db.from('participants').select('name').eq('id',req.user.userId).eq('event_id',event.id).maybeSingle();
+  if(current.error)throw current.error;
+  if(!current.data)return res.status(404).json({message:'Participant not found'});
+  const username=handleFromName(current.data.name);
+  if(!username)return res.status(409).json({message:'Your registration has no name yet. Ask the help desk to add it.'});
+  changes.username=username;
+  changes.onboarding_completed=true;
   const result=await db.from('participants').update(changes).eq('id',req.user.userId).eq('event_id',event.id).select(PROFILE).maybeSingle();
   if(result.error?.code==='23505')return res.status(409).json({message:'This profile name is already in use'});
   if(result.error)throw result.error;

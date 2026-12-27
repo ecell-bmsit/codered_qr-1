@@ -70,7 +70,7 @@ export function Profile(){
       <h1>Create your player card</h1>
       {firstRun&&<p className="muted">Scan your QR to finish. Your name and handle are set automatically. Add a bio or links if you like; you can also add them later.</p>}
       <form className="profile-form" onSubmit={save}>
-        <label>Name<input value={form.name||''} readOnly aria-readonly="true"/></label>
+        <label>Name<input value={form.name||''} readOnly aria-readonly="true" aria-describedby="name-note"/><small id="name-note" className="muted">Fixed to {form.email||'your registered email'}. If it is wrong, ask the help desk.</small></label>
         <label>Handle<input value={handle} readOnly aria-readonly="true" aria-describedby="handle-note" title="Your handle is created from your name and cannot be edited"/><small id="handle-note" className="muted">Locked. Built from your name as firstname_middlename_lastname.</small></label>
         <label>Bio<small className="muted">{(form.bio||'').length}/180</small><textarea rows="3" value={form.bio||''} onChange={e=>set('bio',e.target.value)} maxLength="180"/></label>
         <label>GitHub URL (optional)<input type="url" maxLength="500" value={form.github_profile||''} onChange={e=>set('github_profile',e.target.value)}/></label>

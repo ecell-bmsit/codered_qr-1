@@ -73,9 +73,9 @@ export function VenturexProfile(){
   const firstRun=!user.onboardingCompleted&&!form.onboarding_completed;
   const handle=handleFromName(form.name)||form.username||'';
   const set=(key,value)=>setForm({...form,[key]:value});
-  async function save(event){event.preventDefault();setSaving(true);setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({name:form.name,bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}finally{setSaving(false);}}
-  return <main className="shell narrow"><section className="panel"><h1>{firstRun?'Create your player card':'Edit your player card'}</h1>{firstRun&&<p className="muted">Your handle is set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
-    <label>Name<input value={form.name||''} onChange={event=>set('name',event.target.value)} required minLength="2"/></label>
+  async function save(event){event.preventDefault();setSaving(true);setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}finally{setSaving(false);}}
+  return <main className="shell narrow"><section className="panel"><h1>{firstRun?'Create your player card':'Edit your player card'}</h1>{firstRun&&<p className="muted">Your name and handle are set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
+    <label>Name<input value={form.name||''} readOnly aria-readonly="true" aria-describedby="name-note"/><small id="name-note" className="muted">Fixed to {form.email||'your registered email'}. If it is wrong, ask the help desk.</small></label>
     <label>Handle<input value={handle} readOnly aria-readonly="true" aria-describedby="handle-note"/><small id="handle-note" className="muted">Locked. Built from your name as firstname_middlename_lastname.</small></label>
     <label>Bio<small className="muted">{(form.bio||'').length}/180</small><textarea rows="3" value={form.bio||''} onChange={event=>set('bio',event.target.value)} maxLength="180"/></label>
     <label>LinkedIn URL (optional)<input type="url" maxLength="500" value={form.linkedin_url||''} onChange={event=>set('linkedin_url',event.target.value)}/></label>

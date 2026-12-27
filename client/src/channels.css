@@ -284,3 +284,38 @@
 @media(prefers-reduced-motion:reduce){
   .tv-toolbar :is(a,button),.tv-world .channel :is(a,button){transition:none}
 }
+
+/* Home lettering: Jersey 10 stands in for Mr Robot, Instrument Serif Italic for That That New Pixel. */
+.tv-world .tv-home{
+  --home-pixel:'Jersey 10',var(--display);
+  --home-serif:'Instrument Serif',Georgia,serif;
+}
+.tv-world .tv-home .arc-id-text h1{
+  font-family:var(--home-pixel);font-size:clamp(28px,min(12cqw,17cqh),80px);line-height:1
+}
+.tv-world .tv-home nav a{
+  font-family:var(--home-pixel);font-size:clamp(20px,min(5.6cqw,8cqh),32px);line-height:1.05;letter-spacing:.02em
+}
+.tv-world .tv-home nav .arc-icon{width:1em;height:1em}
+.tv-world .tv-home .player-stats dd{
+  font-family:var(--home-pixel);font-weight:400;font-size:clamp(17px,4.9cqw,26px);line-height:1.1
+}
+.tv-world .tv-home :is(.arc-id-text p,.player-stats dt),
+.tv-world .tv-home>p:not([role],.arc-note){
+  font-family:var(--home-serif);font-style:italic;font-weight:400;
+  font-size:clamp(16px,4.6cqw,22px);line-height:1.15;letter-spacing:.01em;color:var(--void)
+}
+.tv-world .tv-home .player-stats dt{text-transform:none}
+@container (max-width:290px){
+  .tv-world .tv-home nav a{font-size:18px;padding-right:0}
+  .tv-world .tv-home :is(.arc-id-text p,.player-stats dt),.tv-world .tv-home>p:not([role],.arc-note){font-size:15px}
+}
+@container (max-height:420px){
+  .tv-world .tv-home{gap:2px;padding-block:0}
+  .tv-world .tv-home .arc-id-text h1{font-size:28px;line-height:.9}
+  .tv-world .tv-home nav a{font-size:18px}
+  .tv-world .tv-home .player-stats{padding-block:2px}
+  .tv-world .tv-home .player-stats .arc-readout{gap:0}
+  .tv-world .tv-home :is(.arc-id-text p,.player-stats dt),.tv-world .tv-home>p:not([role],.arc-note){font-size:15px;line-height:1}
+  .tv-world .tv-home .player-stats dd{font-size:17px;line-height:1}
+}
