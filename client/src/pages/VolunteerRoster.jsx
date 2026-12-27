@@ -3,7 +3,7 @@ import {Link,useParams} from 'react-router-dom';
 import {api} from '../api';
 import {BackButton} from '../BackButton';
 import {downloadCsv} from '../downloadCsv';
-import {UnlinkVolunteerQr,VolunteerCheckin} from './VolunteerCheckin';
+import {VolunteerCheckin} from './VolunteerCheckin';
 
 const HEADINGS=['Name','Volunteer ID','QR card','Status'];
 const cardStatus=person=>person.cardCode?'Assigned':'Unassigned';
@@ -13,7 +13,6 @@ function VolunteerSearch({showAll=false}){
   const [status,setStatus]=useState('all');
   const [volunteers,setVolunteers]=useState(null);
   const [error,setError]=useState('');
-  const [notice,setNotice]=useState('');
   const [attempt,setAttempt]=useState(0);
 
   useEffect(()=>{
@@ -54,7 +53,6 @@ function VolunteerSearch({showAll=false}){
       <button type="button" className="secondary" disabled={!matches?.length} onClick={exportRoster}>Export {matches?.length??0} rows</button>
     </section>
     {failure}
-    {notice&&<p className="notice" role="status">{notice}</p>}
     {!volunteers&&!error&&<section className="panel" role="status">Loading volunteer roster…</section>}
     {volunteers&&<>
       <p role="status"><strong>{matches.length}</strong> of {volunteers.length} volunteers</p>
@@ -65,13 +63,7 @@ function VolunteerSearch({showAll=false}){
             <td><Link to={`/admin/volunteers/${person.id}`}>{person.name}</Link></td>
             <td>{person.id}</td>
             <td>{person.cardCode||'—'}</td>
-            <td><div className="volunteer-roster-status">
-              <span>{cardStatus(person)}</span>
-              {person.cardCode&&<UnlinkVolunteerQr key={person.cardCode} volunteer={person} onUnlinked={message=>{
-                setVolunteers(current=>current.map(row=>row.id===person.id?{...row,cardCode:null}:row));
-                setNotice(message);
-              }}/>}
-            </div></td>
+            <td>{cardStatus(person)}</td>
           </tr>)}</tbody>
         </table>}
     </>}
