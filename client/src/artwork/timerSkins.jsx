@@ -88,11 +88,10 @@ const Art=({name,x=0,y=0,w,h,px=PX})=><image className="skin-art" href={`/assets
 // What shows on the glass, behind the falling blocks.
 export function SkinScene({skin}){
   if(skin==='doomsday')return <Art name="doomsday" w={193} h={149}/>;
-  // The Sandfins, finned and beaked burrowers, rise behind the nearest dune.
+  // The Sandfin, a finned and beaked burrower, towers over the countdown.
   return <>
     <Art name="desert" w={193} h={149}/>
-    <g className="skin-surface"><Art name="sandfin-far" x={42} y={87} w={40} h={34}/></g>
-    <g className="skin-surface is-near"><Art name="sandfin" x={92} y={80} w={88} h={66}/></g>
+    <g className="skin-surface"><Art name="sandfin" w={193} h={149}/></g>
     <Art name="desert-front" w={193} h={149}/>
   </>;
 }

@@ -18,16 +18,19 @@
 [data-skin=doomsday] .tv-timer .timer-clock.is-offline{color:#ffd27a}
 [data-skin=doomsday] .tv-timer .timer-notice{color:#fff;text-shadow:0 1px 3px #020806,0 0 8px #020806}
 [data-skin=doomsday] .tv-timer .timer-award b{color:#0a6b3d}
-[data-skin=desert] .tv-timer h1{color:#4a1608;text-shadow:1px 1px #ffcf7a,-1px -1px #fff6dc}
+[data-skin=desert] .tv-timer h1{color:#4a1608;text-shadow:none;-webkit-text-stroke:.16em #fbe0a2;paint-order:stroke fill}
 [data-skin=desert] .tv-timer .timer-clock{color:#6b210c}
 [data-skin=desert] .tv-timer .timer-clock.is-offline{color:#8d3a6b}
-[data-skin=desert] .tv-timer .timer-notice{color:#4a1608;text-shadow:0 0 6px #fff1cc}
+[data-skin] .tv-timer .timer-notice{padding:4px 10px;border-radius:4px;font-size:clamp(13px,min(4cqw,4.2cqh),24px)}
+/* A message moves the countdown down, so neither covers the other. */
+[data-skin] .tv-timer:has(.timer-notice) .timer-clock{top:66%}
+[data-skin=doomsday] .tv-timer .timer-notice{background:#03130ed9}
+[data-skin=desert] .tv-timer .timer-notice{color:#4a1608;background:#fff1ccf0;text-shadow:none}
 [data-skin=desert] .tv-timer .timer-award b{color:#a8400f}
 
 .skin-art{image-rendering:pixelated}
 
-/* The Sandfins rise through the dunes and sink back. */
-.skin-surface{animation:skin-surface 9s steps(9) infinite alternate}
-.skin-surface.is-near{animation-duration:7s;animation-direction:alternate-reverse}
-@keyframes skin-surface{from{transform:translate(0,0)}to{transform:translate(5.6px,22.4px)}}
+/* The Sandfin sways as it towers over the dunes. */
+.skin-surface{animation:skin-surface 4s steps(2) infinite alternate}
+@keyframes skin-surface{to{transform:translate(2.8px,2.8px)}}
 [data-paused=true] .skin-surface{animation-play-state:paused}

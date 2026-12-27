@@ -120,13 +120,63 @@ def tower(img, left, right, top, spire, shade, windows=()):
         img[wy:wy + 6, wx + 1] = rgb('ffeeb0')
 
 
+def warden(img, cx, cy, r):
+    """The Hour Warden as a giant: a gear for a crown and a violet greatcoat."""
+    x, y, d = grid(W, H)
+    dx, dy = x - cx, y - cy
+    dist, ang = np.hypot(dx, dy), np.degrees(np.arctan2(-dy, dx))
+    brass = ['3a2110', '7a4a1c', 'b97a2a', 'f0bd4f', 'ffe9a6']
+    # Gear teeth over the top of the head, tallest in the middle.
+    tall = 4 + 5 * np.clip(1 - np.abs(ang - 90) / 62, 0, 1)
+    tooth = (dist >= r) & (dist < r + tall) & (np.abs(ang - 90) < 64) & ((ang + 5) % 20 < 11)
+    band = (dist >= r) & (dist < r + 3) & (np.abs(ang - 90) < 68)
+    img[tooth | band] = ramp(.62 - dx / 110 - (dist - r) / 30, brass, d)[tooth | band]
+    # Coat: broad shoulders, a standing collar and a brass clasp.
+    coat = ['0d0818', '1d1235', '33225a', '513a86', '7b62b4']
+    slope = ridge(W, [(0, 149), (30, 146), (52, 124), (76, 112), (116, 112), (140, 124), (162, 146), (192, 149)])
+    body = (y >= slope) & (x > 30) & (x < 162)
+    fold = np.sin(x / 3.1 + np.sin(y / 9)) * .13
+    img[body] = ramp(.5 - dx / 120 - (y - slope) / 80 + fold, coat, d)[body]
+    img[body & (y < slope + 1.2)] = rgb('a48fd6')
+    for s in (-1, 1):
+        lean = 30 + (118 - y) * .35
+        collar = (dx * s > 14) & (dx * s < lean) & (y > 104 - (dx * s - 14) * .55) & (y < 128 - (dx * s - 14) * .4)
+        img[collar] = ramp(.6 - dx / 90 + (118 - y) / 60, coat, d)[collar]
+        img[collar & (y < 105.5 - (dx * s - 14) * .55)] = rgb('f0bd4f')
+
+
+def glare(img, cx, cy):
+    """Two furnace-bright eyes under heavy lids, above the countdown."""
+    x, y, _ = grid(W, H)
+    for s in (-1, 1):
+        ex, ey = (x - cx) * s - 16, y - cy + 19
+        socket = (np.abs(ex) < 9) & (ey > -5 - ex * .42) & (ey < 5)
+        img[socket] = rgb('03100b')
+        eye = (np.abs(ex) < 7) & (ey > -2 - ex * .42) & (ey < 3)
+        img[eye] = rgb('f0912c')
+        img[eye & (np.abs(ex) < 5) & (ey > -.5 - ex * .3) & (ey < 2)] = rgb('ffe08a')
+
+
+def grip(img, left, top, flip):
+    """A gauntlet closed over the castle wall."""
+    x, y, d = grid(W, H)
+    for k in range(4):
+        fx = left + k * 5
+        lift = (1, 0, 0, 2)[k if not flip else 3 - k]
+        finger = (x >= fx) & (x < fx + 5) & (y >= top + lift) & (y < top + 12 + lift)
+        img[finger] = ramp(.72 - (x - fx) / 9 - (y - top) / 34, ['2a170c', '6b3f18', 'b97a2a', 'f0bd4f', 'ffe9a6'], d)[finger]
+        img[finger & ((x == fx + 4) | (y == top + 6 + lift) | (y == top + 11 + lift))] = rgb('1a0d08')
+
+
 def doomsday():
     x, y, d = grid(W, H)
     # Cloud banks: sums of sines, brightest around the clock.
     cloud = sum(np.sin(x / a + y / b + c) for a, b, c in ((19, 7, 0), (11, -5, 2), (31, 4, 4), (7, 9, 1))) / 4
     near = 1 - np.hypot((x - 96) / 105, (y - 74) / 80)
     img = ramp(.2 + near * .55 + cloud * .15 + np.clip((y - 60) / 130, 0, .4), ['020b08', '05190f', '08291c', '0d3d2a', '15573b', '217a50'], d)
+    warden(img, 96, 74, 43)
     clock_face(img, 96, 74, 43, True)
+    glare(img, 96, 74)
     for points in ([(33, 14), (27, 26), (34, 30), (28, 41), (31, 44), (24, 58)], [(161, 18), (168, 31), (161, 35), (167, 47), (163, 51), (170, 63)],
                    [(34, 30), (40, 37), (39, 43)], [(161, 35), (155, 41), (156, 47)]):
         for (ax, ay), (bx, by) in zip(points, points[1:]):
@@ -135,7 +185,7 @@ def doomsday():
                 img[i, j - 1:j + 2] = np.maximum(img[i, j - 1:j + 2], rgb('2f8f62'))
                 img[i, j] = rgb('eafff0')
     # Far keep, then the near walls.
-    for left, right, top, spire in ((48, 57, 104, 15), (136, 145, 104, 15), (62, 72, 113, 0), (121, 131, 113, 0)):
+    for left, right, top, spire in ((48, 58, 118, 0), (134, 144, 118, 0)):
         tower(img, left, right, top, spire, .55)
     tower(img, 33, 48, 112, 0, .8, ((39, 117),))
     tower(img, 145, 160, 112, 0, .8, ((151, 117),))
@@ -143,6 +193,8 @@ def doomsday():
     tower(img, 159, 173, 86, 22, 1, ((165, 92), (165, 106)))
     tower(img, 2, 15, 98, 18, .9, ((8, 104),))
     tower(img, 178, 191, 98, 18, .9, ((183, 104),))
+    grip(img, 40, 108, False)
+    grip(img, 133, 108, True)
     # Mist in flat drifting banks, so the walls stay readable above it.
     for level, colour in ((126, '0c3325'), (133, '114332'), (141, '175440')):
         bank = level + np.sin(x / 15 + level) * 3 + np.sin(x / 6.3 + level * 2) * 1.2
@@ -193,7 +245,7 @@ def desert():
     save('desert-front.png', img, y >= ridge(W, points))
 
 
-def sandfin(name, w, h, path, thick, plates):
+def sandfin(name, w, h, path, thick, plates, mirror=False, sand=False):
     """The Sandfin: overlapping plates, sail fins along the spine, a split wedge beak."""
     x, y, d = grid(w, h)
     img, alpha = np.zeros((h, w, 3), np.uint8), np.zeros((h, w), bool)
@@ -254,11 +306,24 @@ def sandfin(name, w, h, path, thick, plates):
     pad = np.pad(alpha, 1)
     rim = (pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]) & ~alpha
     img[rim] = rgb('240a10')
-    save(name, img, alpha | rim)
+    alpha |= rim
+    if sand:
+        # Sand still running off the plates after it broke the surface.
+        for k in np.linspace(.1, .8, 26):
+            i = int(np.searchsorted(run, k))
+            sx = int(curve[i, 0] + rng.uniform(-1, 1) * thick)
+            sy = int(curve[i, 1] + thick * .8)
+            for step in range(rng.integers(4, 15)):
+                if sy + step < h and 0 <= sx < w and rng.random() > step / 18 and not alpha[sy + step, sx]:
+                    img[sy + step, sx], alpha[sy + step, sx] = rgb('f7cf83' if step % 3 else 'dc9650'), True
+    if mirror:
+        img, alpha = img[:, ::-1], alpha[:, ::-1]
+    save(name, img, alpha)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
 doomsday()
 desert()
-sandfin('sandfin.png', 88, 66, [(18, 74), (10, 12), (52, 6), (62, 30)], 9.5, 12)
+# Rears up beside the countdown and leans over it, leaving the digits clear.
+sandfin('sandfin.png', W, H, [(15, 146), (-3, 30), (38, 26), (82, 41)], 9, 21, mirror=True, sand=True)
 sandfin('sandfin-far.png', 40, 34, [(9, 38), (5, 7), (26, 3), (30, 19)], 4.6, 9)
