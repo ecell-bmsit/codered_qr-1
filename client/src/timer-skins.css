@@ -18,11 +18,9 @@
 [data-skin=doomsday] .tv-timer .timer-clock.is-offline{color:#ffd27a}
 [data-skin=doomsday] .tv-timer .timer-notice{color:#fff;text-shadow:0 1px 3px #020806,0 0 8px #020806}
 [data-skin=doomsday] .tv-timer .timer-award b{color:#0a6b3d}
-[data-skin=desert] .cab-pause{color:#fff3d2}
-[data-skin=desert] .cab-pause:hover{background:#ffffff26}
-[data-skin=desert] .tv-timer h1{color:#fff6e0;text-shadow:0 .05em 0 #2a0f0b,0 0 .3em #2a0f0b}
-[data-skin=desert] .tv-timer .timer-clock{color:#ffe9b8;text-shadow:0 .07em 0 #2a0f0b,0 0 .25em #2a0f0b}
-[data-skin=desert] .tv-timer .timer-clock.is-offline{color:#ff9a80}
+[data-skin=desert] .tv-timer h1{color:#4a1608;text-shadow:1px 1px #ffcf7a,-1px -1px #fff6dc}
+[data-skin=desert] .tv-timer .timer-clock{color:#6b210c}
+[data-skin=desert] .tv-timer .timer-clock.is-offline{color:#8d3a6b}
 [data-skin] .tv-timer .timer-notice{padding:4px 10px;border-radius:4px;font-size:clamp(13px,min(4cqw,4.2cqh),24px)}
 /* A message moves the countdown down, so neither covers the other. */
 [data-skin] .tv-timer:has(.timer-notice) .timer-clock{top:66%}

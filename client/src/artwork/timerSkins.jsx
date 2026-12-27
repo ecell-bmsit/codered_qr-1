@@ -1,6 +1,6 @@
 // Paint and pictures for the arcade cabinet. The cabinet's shape, panels and motion
 // are the same in every skin. Doomsday and Desert are only worn on /timer, and
-// everything drawn in them is original art. The posters behind them were supplied.
+// everything drawn in them is original art. The Doomsday poster was supplied.
 const cabinet={
   paint:['#441269','#7d259b','#6035a0','#25114f'],slash:['#b21872','#fa399d','#cf2389'],ink:'#270934',
   brow:['#10132c','#62ca6b'],rim:['#120938','#274065','#76e18b'],chin:['#65b76c','#272357'],
@@ -79,24 +79,30 @@ export function SkinFigure({skin}){
   </g>;
 }
 
-// Matrix pictures are pixel art from scripts/draw-timer-skins.py.
+// Pixel art from scripts/draw-timer-skins.py.
 const Art=({name,x=0,y=0,w,h,px})=><image className="skin-art" href={`/assets/timer/${name}.png`}
   x={x*px} y={y*px} width={w*px} height={h*px} preserveAspectRatio="none"/>;
 
-// What shows on the glass, behind the falling blocks: a supplied poster, not drawn
-// here. The phone's glass is taller, so it shows a narrower slice around the figures
-// (`slice` is where that starts) instead of squeezing the picture.
-const POSTERS={doomsday:{slice:-258,shade:'#020806',top:.72,rest:.3},desert:{slice:-290,shade:'#2a0f0b',top:.62,rest:.34}};
+// What shows on the glass, behind the falling blocks.
 export function SkinScene({skin,phone}){
-  const {slice,shade,top,rest}=POSTERS[skin];
-  return <>
+  // A supplied poster, not drawn here. The phone's glass is taller, so it shows a
+  // narrower slice around the figure instead of squeezing the picture.
+  if(skin==='doomsday')return <>
     <linearGradient id="skin-dim" x2="0" y2="1">
-      <stop stopColor={shade} stopOpacity={top}/><stop offset=".3" stopColor={shade} stopOpacity={rest}/>
-      <stop offset="1" stopColor={shade} stopOpacity={rest}/>
+      <stop stopColor="#020806" stopOpacity=".72"/><stop offset=".3" stopColor="#020806" stopOpacity=".3"/>
+      <stop offset="1" stopColor="#020806" stopOpacity=".3"/>
     </linearGradient>
-    <image href={`/assets/timer/${skin}-poster.webp`} x={phone?slice:0} width={phone?861:540} height="416" preserveAspectRatio="none"/>
+    <image href="/assets/timer/doomsday-poster.webp" x={phone?-258:0} width={phone?861:540} height="416" preserveAspectRatio="none"/>
     <path fill="url(#skin-dim)" d="M0 0H540V416H0Z"/>
   </>;
+  // Open dunes under a low sun.
+  return <g>
+    <circle cx="270" cy="232" r="104" fill="#fff6d6" opacity=".55"/><circle cx="270" cy="232" r="82" fill="#fffbe8" opacity=".7"/>
+    <path fill="#d08a4e" opacity=".75" d="M0 300 34 296 44 246 96 242 108 274 134 278 144 304H404L416 262 446 258 456 280 480 276 490 236 526 234 540 262V340H0Z"/>
+    <path fill="#e5a560" d="M0 318Q90 278 190 302T390 296Q470 284 540 306V416H0Z"/>
+    <path fill="#b9693a" d="M190 302Q250 316 300 348 380 360 430 340 320 322 250 304 215 298 190 302Z"/>
+    <path fill="#c67c43" d="M0 356Q130 322 270 350T540 338V416H0Z"/>
+  </g>;
 }
 
 // The same outline as the arcade block, cut from other stone.
@@ -125,9 +131,7 @@ export function SkinMatrix({skin}){
     <path fill="currentColor" d="M7 6h1v5H7zM5 8h5v1H5zM36 31h1v5h-1zM34 33h5v1h-5zM39 7h1v1h-1zM5 31h1v1H5z"/>
     <g className="matrix-mail">{skin==='doomsday'
       ?<Art name="doomsday-matrix" px={.8} x={5.5} y={3} w={44} h={44}/>
-      :<><path fill="#ffcf74" d="M17 5h10v1h4v2h3v3h2v4h1v9h-1v4h-2v2H10v-2H8v-4H7v-9h1v-4h2V8h3V6h4z"/>
-        <Art name="sandfin-far" px={.9} x={4} y={5} w={40} h={34}/>
-        <path fill="#c67c43" d="M3 31h6v-1h9v1h8v1h8v-1h7v5H3z"/><path fill="#ffe4a8" d="M3 31h6v-1h9v1h8v1h8v-1h7v1h-7v1h-8v-1h-8v-1H9v1H3z"/></>}
+      :<><circle cx="22" cy="19" r="13" fill="#ffcf74"/><path fill="#c67c43" d="M3 32Q12 27 22 31T41 30V35H3Z"/></>}
     </g>
   </svg></div>;
 }
