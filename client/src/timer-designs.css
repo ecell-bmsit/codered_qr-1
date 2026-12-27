@@ -48,9 +48,9 @@
 .td-stage .td-clock{margin-bottom:var(--lift,0px)}
 
 /* Doomsday: a broken world falls towards the last city as the 24 hours run out. */
-.td-doomsday{--display:Anton,sans-serif;--land:44vh;--lift:20vh;background:linear-gradient(#14070f,#3d0d1c 38%,#93261c 66%,#e8692a 86%);color:#fff1dc}
-.td-doomsday h1{letter-spacing:.06em;text-transform:uppercase;text-shadow:0 .06em 0 #14070f}
-.td-doomsday .td-top p{color:#ffc46b;text-shadow:0 2px 0 #14070f,0 0 12px #14070f}
+.td-doomsday{--display:Anton,sans-serif;--land:44vh;--lift:20vh;background:linear-gradient(#030d0a,#06261c 38%,#0f5a3b 66%,#3fc474 86%);color:#eafff0}
+.td-doomsday h1{letter-spacing:.06em;text-transform:uppercase;text-shadow:0 .06em 0 #030d0a}
+.td-doomsday .td-top p{color:#a8ffc4;text-shadow:0 2px 0 #030d0a,0 0 12px #030d0a}
 .ts-clouds{width:100%;height:62%;bottom:auto!important}
 .ts-clouds g{animation:ts-drift 90s ease-in-out infinite alternate}
 .ts-clouds g+g{animation-duration:60s;animation-direction:alternate-reverse}
@@ -65,7 +65,7 @@
 .ts-bell{transform-origin:102px 98px;animation:ts-swing 4s ease-in-out infinite alternate}
 @keyframes ts-swing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 .ts-embers i{
-  position:absolute;bottom:-12px;width:var(--size);height:var(--size);background:#ffb04a;border-radius:1px;
+  position:absolute;bottom:-12px;width:var(--size);height:var(--size);background:#7dffa6;border-radius:1px;
   animation:ts-rise linear infinite
 }
 @keyframes ts-rise{
@@ -73,15 +73,15 @@
   50%{transform:translate(calc(var(--drift)*-.6),-52vh) rotate(200deg);opacity:.9}
   100%{transform:translate(calc(var(--drift)*1.5),-104vh) rotate(420deg);opacity:0}
 }
-.td-doomsday time{font:400 min(21.5cqw,86cqh)/1.12 var(--display);filter:drop-shadow(0 .035em 0 #14070f) drop-shadow(0 0 .05em #14070fcc)}
-.td-doomsday .td-digit{width:.535em;color:transparent;background:linear-gradient(#fff6e6 48%,#ffb45e 82%);background-clip:text;-webkit-background-clip:text}
+.td-doomsday time{font:400 min(21.5cqw,86cqh)/1.12 var(--display);filter:drop-shadow(0 .035em 0 #030d0a) drop-shadow(0 0 .05em #030d0acc)}
+.td-doomsday .td-digit{width:.535em;color:transparent;background:linear-gradient(#f4fff6 48%,#5fe890 82%);background-clip:text;-webkit-background-clip:text}
 .td-doomsday .td-colon{gap:.2em;margin-inline:.09em}
-.td-doomsday .td-colon b{width:.11em;height:.11em;background:#ff8a3c;transform:rotate(45deg)}
-.td-doomsday .is-offline .td-digit{background-image:linear-gradient(#cbbba8,#a08a72)}
-.td-doomsday .td-mark{color:#ffb04a}
+.td-doomsday .td-colon b{width:.11em;height:.11em;background:#3fe07f;transform:rotate(45deg)}
+.td-doomsday .is-offline .td-digit{background-image:linear-gradient(#d8c9a0,#a8905c)}
+.td-doomsday .td-mark{color:#7dffa6}
 .td-doomsday .td-mark:hover{background:#ffffff1f}
-.td-doomsday .td-award{background:#ffc46b;color:#2a0b12}
-.td-doomsday .td-award b{color:#8d1717}
+.td-doomsday .td-award{background:#a8ffc4;color:#04180f}
+.td-doomsday .td-award b{color:#0a5c35}
 
 /* Desert: a caravan crosses the sand while the sun sets on the 24 hours. */
 .td-desert{--display:Michroma,sans-serif;--land:42vh;--lift:12vh;background:linear-gradient(#8f3d22,#c4632f 34%,#e9a25a 62%,#f7d79c 80%);color:#fff6e2}

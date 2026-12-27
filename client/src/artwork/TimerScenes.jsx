@@ -34,10 +34,10 @@ const FAR=skyline(3,90,150,58),NEAR=skyline(41,50,150,92);
 
 const DoomsdayBack=memo(function DoomsdayBack(){
   return <svg className="ts-clouds" viewBox="0 0 1600 560" preserveAspectRatio="none">
-    <g fill="#240a17" opacity=".8">
+    <g fill="#04140f" opacity=".8">
       <path d="M-80 0H1680V150L1540 120 1430 196 1290 142 1170 210 1010 128 880 176 730 96 590 166 470 118 330 206 190 136 60 190-80 128Z"/>
     </g>
-    <g fill="#5a1420" opacity=".62">
+    <g fill="#0c4a33" opacity=".62">
       <path d="M-80 250 90 214 210 262 380 226 520 280 340 306 150 296-80 322ZM980 300 1160 262 1290 304 1470 250 1680 292V352L1450 336 1240 362 1090 338Z"/>
     </g>
   </svg>;
@@ -46,40 +46,40 @@ const DoomsdayBack=memo(function DoomsdayBack(){
 function BrokenWorld(){
   return <svg className="ts-world" viewBox="0 0 200 200">
     <defs>
-      <radialGradient id="ts-halo"><stop offset=".6" stopColor="#ff7a2c" stopOpacity=".75"/><stop offset="1" stopColor="#ff7a2c" stopOpacity="0"/></radialGradient>
-      <linearGradient id="ts-rock" x1=".1" y1="1" x2=".8" y2="0"><stop stopColor="#7c2418"/><stop offset=".45" stopColor="#35101b"/><stop offset="1" stopColor="#1b0913"/></linearGradient>
+      <radialGradient id="ts-halo"><stop offset=".6" stopColor="#35e07a" stopOpacity=".75"/><stop offset="1" stopColor="#35e07a" stopOpacity="0"/></radialGradient>
+      <linearGradient id="ts-rock" x1=".1" y1="1" x2=".8" y2="0"><stop stopColor="#0f5a3a"/><stop offset=".45" stopColor="#0a2a20"/><stop offset="1" stopColor="#04140f"/></linearGradient>
     </defs>
     <circle cx="100" cy="100" r="136" fill="url(#ts-halo)"/>
     <path fill="url(#ts-rock)" d="M100 8 146 18 178 48 192 92 184 136 158 170 116 190 72 186 34 164 12 126 10 82 28 42 62 16Z"/>
-    <path fill="#1b0913" opacity=".55" d="M126 34 148 40 152 58 134 66 116 54ZM48 62 70 56 80 74 64 90 44 82ZM136 112 160 106 168 124 150 140 132 130Z"/>
-    <path className="ts-cracks" fill="none" stroke="#ff9a3d" strokeWidth="3.4" strokeLinejoin="bevel"
+    <path fill="#04140f" opacity=".55" d="M126 34 148 40 152 58 134 66 116 54ZM48 62 70 56 80 74 64 90 44 82ZM136 112 160 106 168 124 150 140 132 130Z"/>
+    <path className="ts-cracks" fill="none" stroke="#7dffa6" strokeWidth="3.4" strokeLinejoin="bevel"
       d="M22 128 52 118 74 132 104 112 128 122 148 92 182 86M74 132 66 160 82 186M104 112 96 78 112 48 100 10M52 118 38 96 12 88M128 122 140 150 134 180"/>
-    <path fill="#35101b" d="M-8 176 10 168 18 184 2 194ZM24 196 38 190 44 204 30 210ZM-22 146-10 142-6 154-18 158Z"/>
+    <path fill="#0a2a20" d="M-8 176 10 168 18 184 2 194ZM24 196 38 190 44 204 30 210ZM-22 146-10 142-6 154-18 158Z"/>
   </svg>;
 }
 
 // A giant of stone and iron with a furnace for a head, tolling the hours.
 const Bellkeeper=()=><svg className="ts-figure ts-keeper" viewBox="0 0 170 260">
-  <path fill="#1a0912" d="M42 74 64 60H92L112 72 124 128 116 260H86L80 184 72 260H36L34 150 24 128Z"/>
-  <path fill="#2f111c" d="M42 74 64 60 70 120 60 184 36 172 34 150 24 128Z"/>
-  <path fill="#1a0912" d="M60 62 56 34 66 18H88L98 34 94 62Z"/>
-  <path fill="#ff9a3d" d="M64 38 70 28H84L90 38 86 54H68Z"/>
-  <path stroke="#1a0912" strokeWidth="4" d="M72 24V58M82 24V58"/>
-  <path fill="#1a0912" d="M62 20 52 4 70 14 77 0 84 14 102 4 92 20Z"/>
-  <path fill="#1a0912" d="M108 72 124 78 116 104 104 102ZM98 88 132 84 134 98 100 104Z"/>
-  <path fill="none" stroke="#ff7a2c" strokeWidth="2.4" d="M56 84 66 108 58 138M100 92 92 128 102 160"/>
+  <path fill="#03100c" d="M42 74 64 60H92L112 72 124 128 116 260H86L80 184 72 260H36L34 150 24 128Z"/>
+  <path fill="#0a2a20" d="M42 74 64 60 70 120 60 184 36 172 34 150 24 128Z"/>
+  <path fill="#03100c" d="M60 62 56 34 66 18H88L98 34 94 62Z"/>
+  <path fill="#7dffa6" d="M64 38 70 28H84L90 38 86 54H68Z"/>
+  <path stroke="#03100c" strokeWidth="4" d="M72 24V58M82 24V58"/>
+  <path fill="#03100c" d="M62 20 52 4 70 14 77 0 84 14 102 4 92 20Z"/>
+  <path fill="#03100c" d="M108 72 124 78 116 104 104 102ZM98 88 132 84 134 98 100 104Z"/>
+  <path fill="none" stroke="#35e07a" strokeWidth="2.4" d="M56 84 66 108 58 138M100 92 92 128 102 160"/>
   <g className="ts-bell" transform="translate(28 -6)">
-    <path fill="#1a0912" d="M98 96H106V118H98Z"/>
-    <path fill="#54201c" d="M102 112C120 112 122 134 124 150L132 166H72L80 150C82 134 84 112 102 112Z"/>
-    <path fill="#e8692a" d="M102 112C120 112 122 134 124 150L132 166H120L112 148C112 132 110 118 102 112Z"/>
-    <circle cx="102" cy="171" r="6" fill="#1a0912"/>
+    <path fill="#03100c" d="M98 96H106V118H98Z"/>
+    <path fill="#0f4a33" d="M102 112C120 112 122 134 124 150L132 166H72L80 150C82 134 84 112 102 112Z"/>
+    <path fill="#3fc474" d="M102 112C120 112 122 134 124 150L132 166H120L112 148C112 132 110 118 102 112Z"/>
+    <circle cx="102" cy="171" r="6" fill="#03100c"/>
   </g>
 </svg>;
 
 // Four builders on the rubble, one laptop between them. They are not done yet.
 const LastCrew=()=><svg className="ts-figure ts-wide" style={{'--x':'74%','--y':'8.6vh','--h':'15vh'}} viewBox="0 0 220 110">
-  <path fill="#ffc46b" opacity=".3" d="M112 74 70 34H152Z"/>
-  <g fill="#12060d">
+  <path fill="#d6ffe0" opacity=".3" d="M112 74 70 34H152Z"/>
+  <g fill="#020a07">
     <path d="M20 110 26 60 20 44 30 34H42L50 46 48 78 54 110H42L37 84 32 110Z"/><circle cx="36" cy="24" r="10"/>
     <path d="M76 110V92L70 74 80 62H92L104 78 100 84 90 80V94L106 98V110Z"/><circle cx="88" cy="52" r="10"/>
     <path d="M150 110V92L156 74 146 62H134L122 78 126 84 136 80V94L120 98V110Z"/><path d="M128 52A10 10 0 0 1 148 52L152 62H128Z"/>
@@ -87,18 +87,18 @@ const LastCrew=()=><svg className="ts-figure ts-wide" style={{'--x':'74%','--y':
   </g>
   <path fill="#e23b2e" d="M30 34H44L46 40 16 48-6 40 12 38Z"/>
   <path fill="#36c7b4" d="M190 36H203L204 42 180 48 164 42 178 40Z"/>
-  <path fill="#ffe2a0" d="M103 72H121L124 86H100Z"/><path fill="#12060d" d="M98 86H126V90H98Z"/>
+  <path fill="#ffe2a0" d="M103 72H121L124 86H100Z"/><path fill="#020a07" d="M98 86H126V90H98Z"/>
 </svg>;
 
 const Ruins=memo(function Ruins(){
   return <><svg className="ts-land" viewBox="0 0 1600 400" preserveAspectRatio="none">
-    <path fill="#6d1d1f" d={FAR.path}/>
-    {FAR.lights.map(([x,y],i)=><path key={i} fill="#ffb04a" opacity=".55" d={`M${x} ${y}h5v7h-5z`}/>)}
+    <path fill="#0d5237" d={FAR.path}/>
+    {FAR.lights.map(([x,y],i)=><path key={i} fill="#a8ffc4" opacity=".55" d={`M${x} ${y}h5v7h-5z`}/>)}
   </svg><Bellkeeper/><svg className="ts-land" viewBox="0 0 1600 400" preserveAspectRatio="none">
-    <path fill="#2b0d18" d={NEAR.path}/>
-    {NEAR.lights.map(([x,y],i)=><path key={i} fill="#ffc46b" d={`M${x} ${y}h7v10h-7z`}/>)}
+    <path fill="#062419" d={NEAR.path}/>
+    {NEAR.lights.map(([x,y],i)=><path key={i} fill="#d6ffe0" d={`M${x} ${y}h7v10h-7z`}/>)}
   </svg><LastCrew/><svg className="ts-land" viewBox="0 0 1600 400" preserveAspectRatio="none">
-    <path fill="#12060d" d="M0 330 70 316 120 336 210 308 290 334 400 322 470 340 560 326 640 312 760 320 850 308 960 318 1040 336 1150 320 1230 340 1340 312 1420 332 1510 306 1600 326V400H0Z"/>
+    <path fill="#020a07" d="M0 330 70 316 120 336 210 308 290 334 400 322 470 340 560 326 640 312 760 320 850 308 960 318 1040 336 1150 320 1230 340 1340 312 1420 332 1510 306 1600 326V400H0Z"/>
   </svg></>;
 });
 const Embers=memo(()=><div className="ts-embers">{EMBERS.map((style,i)=><i key={i} style={style}/>)}</div>);
