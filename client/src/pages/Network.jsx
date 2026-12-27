@@ -1,10 +1,12 @@
 import {useEffect,useState} from 'react';
-import {Link,useNavigate} from 'react-router-dom';
+import {Link,useNavigate,useSearchParams} from 'react-router-dom';
+import QRCode from 'react-qr-code';
 import {api} from '../api';
 import {useAuth} from '../auth';
 import {rememberHome} from '../homeCache';
 import {coderedBadgePath} from '../printedQr';
 import {Icon} from '../arcade';
+import {ProgramPanel,ProgramTabs} from '../Program';
 import './network.css';
 
 function initial(name){
@@ -28,7 +30,32 @@ function PersonLine({person,detail,status}){
   </>;
 }
 
+function MyQr(){
+  const [badge,setBadge]=useState(undefined);
+  const [error,setError]=useState('');
+  function load(){
+    setError('');
+    api('/api/qr/mine').then(result=>setBadge(result.badge)).catch(err=>setError(err.message));
+  }
+  useEffect(load,[]);
+  if(error)return <p className="error" role="alert">Could not load your QR. {error} <button type="button" className="secondary" onClick={load}>Try again</button></p>;
+  if(badge===undefined)return <p className="tv-wait-line" role="status">Loading your QR…</p>;
+  if(!badge)return <div className="program-empty">
+    <strong>No QR is linked to you yet</strong>
+    <p>Scan one from your team’s packet to link it. <Link to="/profile">Scan my QR</Link></p>
+  </div>;
+  return <div className="network-qr">
+    <div className="network-qr-code" role="img" aria-label={`Your QR, ${badge.badgeNumber}`}><QRCode value={`${window.location.origin}${badge.path}`} size={208}/></div>
+    <strong>{badge.badgeNumber}</strong>
+    <p>Ask another player to scan this to connect with you.</p>
+  </div>;
+}
+
+const VIEWS=['connect','qr','connections'];
+
 export function Network(){
+  const [params,setParams]=useSearchParams();
+  const view=VIEWS.includes(params.get('view'))?params.get('view'):'connect';
   const {user}=useAuth();
   const navigate=useNavigate();
   const [stats,setStats]=useState(null);
@@ -110,7 +137,10 @@ export function Network(){
     </header>
     {loading&&<p className="tv-wait-line" role="status">Loading your network…</p>}
     {loadError&&<p className="error" role="alert">{loadError} <button type="button" className="secondary" onClick={load}>Try again</button></p>}
-    {!loading&&<>
+    <ProgramTabs label="Network sections" value={view} onChange={next=>setParams(next==='connect'?{}:{view:next},{replace:true})}
+      tabs={[{id:'connect',label:'Connect'},{id:'qr',label:'My QR'},{id:'connections',label:requests.length?`Connections · ${requests.length} new`:'Connections'}]}/>
+    {view==='qr'&&<ProgramPanel id="qr"><MyQr/></ProgramPanel>}
+    {view==='connect'&&!loading&&<ProgramPanel id="connect">
       <section className="stats" aria-label="Network activity">
         <div><strong>{stats?.connectionsMade??'—'}</strong><span>Connections made</span></div>
         <div><strong>{stats?.profileViews??'—'}</strong><span>Profile views</span></div>
@@ -126,6 +156,9 @@ export function Network(){
         </form>
         {error&&<p className="error" role="alert">{error}</p>}
       </section>
+    </ProgramPanel>}
+    {view==='connections'&&connections&&<ProgramPanel id="connections">
+      {error&&<p className="error" role="alert">{error}</p>}
       {requests.length>0&&<section className="network-block">
         <h2>Friend requests</h2>
         <div className="connection-grid">
@@ -150,9 +183,9 @@ export function Network(){
           })}
         </div>:<div className="program-empty">
           <strong>No one here yet</strong>
-          <p>Scan another participant’s QR badge, or open their handle above.</p>
+          <p>Scan another participant’s QR badge, or show them your QR.</p>
         </div>}
       </section>
-    </>}
+    </ProgramPanel>}
   </main>;
 }

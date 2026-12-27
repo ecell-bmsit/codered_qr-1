@@ -168,3 +168,14 @@
   .tv-world .tv-content .network-scan{padding:0 10px;font-size:14px}
   .tv-world .tv-content .network-page .connection.is-request{grid-template-columns:auto minmax(0,1fr)}
 }
+.network-qr{display:grid;justify-items:center;gap:8px;padding:8px 0 16px;text-align:center}
+.network-qr-code{padding:14px;border:2px solid var(--void);border-radius:5px;background:#fff;line-height:0}
+.network-qr-code svg{width:min(208px,56vw);height:auto}
+.network-qr strong{font:400 22px/1.2 var(--display)}
+.tv-content .network-qr p{max-width:34ch;margin:0}
+.tv-world .tv-content .network-page .program-tabs{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)}
+.tv-world .tv-content .network-page .program-tabs button[role=tab]{overflow-wrap:normal}
+@container program (max-width:260px){
+  .tv-world .tv-content .network-page h1{font-size:14px}
+  .tv-world .tv-content .network-scan .arc-icon{display:none}
+}
