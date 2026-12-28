@@ -18,7 +18,10 @@ export function WinterControl(){
  const [busy,setBusy]=useState(false),[review,setReview]=useState([]),[award,setAward]=useState(null),[confirmStart,setConfirmStart]=useState(false),[confirmReset,setConfirmReset]=useState(false);
  const [hours,setHours]=useState('24'),[minutes,setMinutes]=useState('00'),[seconds,setSeconds]=useState('00');
  const [noticeText,setNoticeText]=useState(''),[noticeMinutes,setNoticeMinutes]=useState('0'),[noticeSeconds,setNoticeSeconds]=useState('30');
+ const [reviewStatus,setReviewStatus]=useState(null);
  const seen=useRef(null),editingTime=useRef(false);
+ // A refresh that began before a decision can finish after it. Reviewed proofs never return to pending, so keep them hidden.
+ const reviewed=useRef(new Set());
  const isAdmin=user?.role==='admin';
  async function load(){
   try{
@@ -26,7 +29,7 @@ export function WinterControl(){
    setOffset(Date.parse(d.serverNow)-Date.now());setData(d);
    if(seen.current&&d.recent.some(r=>!seen.current.has(r.id)))setAward(d.recent.find(r=>!seen.current.has(r.id)));
    seen.current=new Set(d.recent.map(r=>r.id));
-   const r=await api('/api/winter/review');setReview(r.submissions);
+   const r=await api('/api/winter/review');setReview(r.submissions.filter(s=>!reviewed.current.has(s.id)));
    if(!editingTime.current){
     const left=d.event?.ends_at?Math.max(0,Math.ceil((Date.parse(d.event.ends_at)-Date.parse(d.serverNow))/1000)):86400;
     setHours(String(Math.floor(left/3600)));
@@ -47,6 +50,20 @@ export function WinterControl(){
   try{await api('/api/winter/action',{method:'POST',body:JSON.stringify({action:name,submission,note,...extra})});setError('');setConfirmStart(false);setConfirmReset(false);await load();return true;}
   catch(e){setError(`Action failed: ${e.message}`);return false;}
   finally{setBusy(false);}
+ }
+ async function decide(proof,decision,note){
+  setBusy(true);setReviewStatus(null);
+  const label=`${proof.participants?.name} / ${proof.tasks?.title}`;
+  const remove=()=>{reviewed.current.add(proof.id);setReview(list=>list.filter(s=>s.id!==proof.id));};
+  try{
+   await api('/api/winter/action',{method:'POST',body:JSON.stringify({action:decision,submission:proof.id,note})});
+   remove();
+   setReviewStatus({ok:true,text:decision==='approved'?`Saved: ${label} approved, +${proof.tasks?.points} points.`:`Saved: ${label} rejected.`});
+  }catch(e){
+   if(e.message==='Proof already reviewed or missing'){remove();setReviewStatus({ok:true,text:`${label} was already reviewed.`});}
+   else setReviewStatus({ok:false,id:proof.id,text:`Not saved: ${e.message} Try again.`});
+  }finally{setBusy(false);}
+  load();
  }
  const event=data?.event;
  const started=!!event?.started_at,final=!!event?.finalized_at;
@@ -106,10 +123,12 @@ export function WinterControl(){
     </section>
     <section id="review" tabIndex={-1} className="winter-ctl-panel" aria-labelledby="winter-ctl-review">
      <h2 id="winter-ctl-review">Winter challenge proofs{review.length>0&&` / ${review.length} pending`}</h2>
+     {reviewStatus?.ok&&<p className="winter-ctl-live" role="status">{reviewStatus.text}</p>}
      {review.length===0&&<p className="winter-ctl-hint">{data?'Nothing waiting. New proofs appear here within 5 seconds of being submitted.':'Loading…'}</p>}
-     {review.map(s=><form key={s.id} className="winter-review" onSubmit={e=>{e.preventDefault();action(e.nativeEvent.submitter.value,s.id,new FormData(e.currentTarget).get('note'));}}>
+     {review.map(s=><form key={s.id} className="winter-review" onSubmit={e=>{e.preventDefault();decide(s,e.nativeEvent.submitter.value,new FormData(e.currentTarget).get('note'));}}>
       <h3>{s.participants?.name} / {s.tasks?.title} / {s.tasks?.points} points</h3>
       <p className="winter-proof">{s.proof_text}</p>
+      {reviewStatus?.id===s.id&&<p className="winter-ctl-alert" role="alert">{reviewStatus.text}</p>}
       <label>Review note<input name="note" maxLength="500" placeholder="Required when rejecting"/></label>
       <div><button disabled={busy} value="approved">Approve points</button><button className="winter-ctl-quiet" disabled={busy} value="rejected">Reject proof</button></div>
      </form>)}
