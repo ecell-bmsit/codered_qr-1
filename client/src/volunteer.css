@@ -158,9 +158,7 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 .volunteer-status a.is-hot{background:#ffe8e8}
 .volunteer-status a.is-hot:hover,.volunteer-status a.is-hot:focus-visible{background:#ffcf33}
 .volunteer-badge{margin-top:0}
-.volunteer-checkin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px;margin-top:24px}
-@media(max-width:760px){.volunteer-checkin-grid{grid-template-columns:minmax(0,1fr)}}
-.volunteer-badge h2,.volunteer-board h2,.volunteer-queues h2{margin:0 0 8px;font-size:clamp(24px,3vw,32px)}
+.volunteer-badge h2,.volunteer-board h2{margin:0 0 8px;font-size:clamp(24px,3vw,32px)}
 .volunteer-badge p{margin:0;max-width:70ch}
 .volunteer-badge form{margin-top:16px}
 .volunteer-record-qr{width:224px;max-width:100%;margin-top:12px;padding:16px;background:#fff}
@@ -173,8 +171,6 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
   margin-top:24px;
   align-items:start;
 }
-.volunteer-board>#stock{grid-column:1;grid-row:1}
-.volunteer-queues{display:grid;gap:20px;grid-column:2;grid-row:1}
 .volunteer-section-head{
   display:flex;
   align-items:baseline;
@@ -262,7 +258,6 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
   .volunteer-status a:nth-child(2){border-right:0}
   .volunteer-status a:nth-child(-n+2){border-bottom:3px solid #172033}
   .volunteer-board{grid-template-columns:1fr}
-  .volunteer-board>#stock,.volunteer-queues{grid-column:1;grid-row:auto}
   .volunteer-stock a,.volunteer-queue a{grid-template-columns:minmax(0,1fr) auto}
   .volunteer-stock b,.volunteer-queue time{grid-column:2;grid-row:1 / span 2;justify-self:end}
   .volunteer-jobs-nav a{flex:1 1 140px;justify-content:center}

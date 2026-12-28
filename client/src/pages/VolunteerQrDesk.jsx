@@ -52,7 +52,7 @@ function ParticipantDesk({number}){
   return <main className="shell volunteer-shell nfc-desk">
     <header>
       <BackButton to={backTo}/>
-      <button type="button" disabled={!!busy} onClick={()=>navigate("/",{state:{scanNext:true}})}>Scan next badge</button>
+      <button type="button" disabled={!!busy} onClick={()=>navigate('/volunteer/inventory')}>Inventory desk</button>
       <div className="nfc-identity">
         <h1>{title}</h1>
         <p>{data.participant.name} · {data.participant.participantId} · {data.participant.teamId||'No team'} · {number}</p>
