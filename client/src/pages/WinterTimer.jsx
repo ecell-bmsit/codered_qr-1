@@ -121,7 +121,7 @@ export function WinterControl(){
     {!data&&!error&&<p>Loading standings…</p>}
     {data?.leaderboard.length===0&&<div className="winter-empty"><strong>No points yet.</strong><p>Participants appear here once a proof is approved.</p></div>}
     <ol className="winter-ranks">{data?.leaderboard.map(p=><li key={p.id}><span>{String(p.rank).padStart(2,'0')}</span><div><strong>{p.name}</strong><small>{p.participantId} / {p.completed} cleared</small></div><b>{p.points}</b></li>)}</ol>
-    <footer>{final?'Results locked.':ended?'Locking results…':'Refreshes every 5 seconds.'}<small>Ties: earliest final approval, then participant ID.</small></footer>
+    <footer>{final?'Results locked.':ended?'Locking results…':'Refreshes every 5 seconds.'}<small>Ties: earliest final submission, then participant ID.</small></footer>
    </aside>
   </div>
   {award&&<div className="winter-award" role="status"><strong>+{award.points} points for {award.name}</strong><span>{award.title} / approved!</span></div>}
