@@ -84,26 +84,19 @@ const Art=({name,x=0,y=0,w,h,px})=><image className="skin-art" href={`/assets/ti
   x={x*px} y={y*px} width={w*px} height={h*px} preserveAspectRatio="none"/>;
 
 // What shows on the glass, behind the falling blocks.
-export function SkinScene({skin}){
+export function SkinScene({skin,phone}){
   if(skin==='doomsday')return <>
-    <radialGradient id="doom-poster-fade" gradientUnits="userSpaceOnUse"
-      cx="0" cy="0" r="1" gradientTransform="translate(463 86) scale(86 96)">
-      <stop stopColor="white"/>
-      <stop offset=".52" stopColor="white" stopOpacity=".85"/>
-      <stop offset="1" stopColor="white" stopOpacity="0"/>
-    </radialGradient>
-    <mask id="doom-poster-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="540" height="416">
-      <path fill="url(#doom-poster-fade)" d="M0 0H540V416H0Z"/>
-    </mask>
-    <g fill="none" stroke="#74817d" strokeWidth="1.6" opacity=".36">
-      <path id="doom-tracery" d="M40 414V96Q40 50 69 19Q98 50 98 96V414M48 414V97Q48 63 69 34Q90 63 90 97V414M48 226Q48 201 69 177Q90 201 90 226M48 133Q48 112 69 93Q90 112 90 133M69 93V414"/>
-      <use href="#doom-tracery" transform="translate(540 0) scale(-1 1)"/>
+    <linearGradient id="doom-shade" x2="0" y2="1">
+      <stop offset=".3" stopColor="#07100d" stopOpacity=".05"/>
+      <stop offset=".5" stopColor="#07100d" stopOpacity=".5"/>
+      <stop offset="1" stopColor="#07100d" stopOpacity=".3"/>
+    </linearGradient>
+    {/* The phone cabinet stretches the glass by about 1.35, so the poster is squeezed first to keep its shape. */}
+    <g transform={phone?'scale(1 .74)':undefined}>
+      <image href="/assets/timer/doomsday-poster.webp" width="540" height={phone?562:416}
+        preserveAspectRatio={phone?'xMaxYMin slice':'xMidYMin slice'}/>
     </g>
-    <g mask="url(#doom-poster-mask)">
-      <svg x="365" y="0" width="175" height="219" viewBox="666 0 700 876">
-        <image href="/assets/timer/doomsday-poster.webp" width="1366" height="1213"/>
-      </svg>
-    </g>
+    <path fill="url(#doom-shade)" d="M0 0H540V416H0Z"/>
   </>;
   // Open dunes under a low sun.
   return <g>

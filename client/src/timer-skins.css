@@ -20,8 +20,16 @@
 [data-skin=doomsday] .tv-screen::after{background:repeating-linear-gradient(transparent 0 2px,#504c420a 2px 3px)}
 [data-skin=doomsday] .cab-pause{color:#14171a;background:#f3efe4}
 [data-skin=doomsday] .cab-pause:hover{background:#e4ded0}
-[data-skin=doomsday] .tv-timer :is(h1,.timer-clock){color:#14171a;text-shadow:none}
-[data-skin=doomsday] .tv-timer .timer-clock.is-offline{color:#713a30}
+[data-skin=doomsday] .tv-timer :is(h1,.timer-clock){color:#f4ffe9;text-shadow:0 2px 0 #07100d,0 0 14px #07100d,0 0 28px #07100d}
+/* Keep the title below the hood, so the poster's face stays clear. */
+[data-skin=doomsday] .tv-timer h1{margin-top:22cqh;font-size:clamp(24px,min(9cqw,10cqh),60px)}
+[data-skin=doomsday] .tv-timer:not(:has(.timer-notice)) .timer-clock{top:53%}
+/* A phone held sideways has no room below the hood: make way for the award box. */
+@container (max-height:360px){
+  [data-skin=doomsday] .tv-timer h1{margin-top:3cqh;font-size:22px}
+  [data-skin=doomsday] .tv-timer:not(:has(.timer-notice)) .timer-clock{top:36%}
+}
+[data-skin=doomsday] .tv-timer .timer-clock.is-offline{color:#ffb199}
 [data-skin=doomsday] .tv-timer .timer-notice{color:#f3efe4;text-shadow:none}
 [data-skin=doomsday] .tv-timer .timer-award b{color:#23483b}
 [data-skin=desert] .tv-timer h1{color:#4a1608;text-shadow:1px 1px #ffcf7a,-1px -1px #fff6dc}

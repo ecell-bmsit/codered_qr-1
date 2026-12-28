@@ -121,7 +121,7 @@ function Glass({phone,program,paused,skin}){
       )}
     </g>}
     <g clipPath="url(#cab-face)">
-      {skin&&<SkinScene skin={skin}/>}
+      {skin&&<SkinScene skin={skin} phone={phone}/>}
       <g fill="none" stroke={c.grid} strokeOpacity={program ? .13 : .22} strokeWidth="1.15">
         {Array.from({length:15},(_,i)=>{
           const x=270+(i-7)*37;
