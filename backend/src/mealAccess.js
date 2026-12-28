@@ -1,4 +1,5 @@
-// Day 1 Breakfast is only for the outstation teams on the organisers' "Outstation Teams" sheet.
+// Among participants, Day 1 Breakfast is only for the outstation teams on the organisers' "Outstation Teams" sheet.
+// Volunteers can take it too: their cards are issued through routes/volunteerQr.js, which does not use this list.
 // Every other item stays open to everyone.
 const DAY_1_BREAKFAST=/^\s*day\s*1\s+breakfast\s*$/i;
 const ALLOWED_IDS=new Set([
@@ -12,10 +13,10 @@ const ALLOWED_IDS=new Set([
 ]);
 // On the sheet but not on the roster yet, so there is no participant ID to list.
 const ALLOWED_PEOPLE=new Set(['naanga naalu per|vedikka k']);
-const BLOCKED_MESSAGE='Not on the Day 1 Breakfast list. This meal is only for outstation teams.';
+const BLOCKED_MESSAGE='Not on the Day 1 Breakfast list. This meal is only for outstation teams and volunteers.';
 const clean=value=>String(value||'').trim().replace(/\s+/g,' ').toLowerCase();
 
-// Returns why this person cannot take the item, or null. Volunteer cards pass no participant.
+// Returns why this person cannot take the item, or null. A missing participant is refused.
 function mealBlock(resource,participant){
   if(!DAY_1_BREAKFAST.test(String(resource?.name||'')))return null;
   if(participant){

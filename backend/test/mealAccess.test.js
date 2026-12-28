@@ -23,7 +23,8 @@ test('other items stay open to everyone',()=>{
   for(const name of ['Day 1 Lunch','Day 2 Breakfast','Day 11 Breakfast','Coffee','Sleeping bag'])assert.equal(mealBlock({name},{participant_id:'CR-001'}),null);
 });
 
-async function scenario(participantId,name,fn){
+// Pass logs to let the scenario save volunteer claims; every other write still fails the test.
+async function scenario(participantId,name,fn,logs=null){
   const original={from:db.from,rpc:db.rpc};let issued=0;
   const rows={
     events:{id:'cr',event_key:'codered26',status:'open'},staff_event_access:{staff_id:'staff'},
@@ -31,11 +32,14 @@ async function scenario(participantId,name,fn){
     participant_tags:{id:'tag',status:'active',participant_id:'p',public_token_hash:'h'},
     participants:{id:'p',name:'Ada',participant_id:participantId,team_id:'T',event_id:'cr'},
     resources:{id:RESOURCE,name,category:'food',total_quantity:10,distributed_quantity:0},
+    volunteers:{id:'staff'},
     volunteer_qr_cards:{card_code:'vol001',staff_id:null,staff_role:null}
   };
-  db.from=table=>{const q={maybeSingle:async()=>({data:rows[table]||null,error:null}),then:(a,b)=>Promise.resolve({data:[],error:null}).then(a,b)};
+  db.from=table=>{const q={maybeSingle:async()=>({data:rows[table]||null,error:null}),then:(a,b)=>Promise.resolve({data:table==='volunteer_resource_logs'&&logs?logs:[],error:null}).then(a,b)};
     for(const k of ['select','eq','in','order','limit','is'])q[k]=()=>q;
     for(const k of ['insert','update','upsert'])q[k]=()=>{throw new Error('unexpected write to '+table);};
+    if(logs&&table==='resources')q.update=()=>q;
+    if(logs&&table==='volunteer_resource_logs')q.insert=async row=>{logs.push(row);return {error:null};};
     return q;};
   db.rpc=async()=>{issued++;return {data:{participantName:'Ada',resourceName:name},error:null};};
   const server=createApp().listen(0);
@@ -44,20 +48,33 @@ async function scenario(participantId,name,fn){
   try{await fn(call,()=>issued);}finally{Object.assign(db,original);await new Promise(r=>server.close(r));}
 }
 const token='a'.repeat(32);
-test('unlisted badges, NFC tags and volunteer cards are refused before anything is saved',()=>scenario('CR-001','Day 1 Breakfast',async(call,issued)=>{
-  for(const path of ['/qr/CR26001','/volunteer/qr/vol001',`/nfc/tags/${token}`]){
+test('unlisted badges, and NFC tags are refused before anything is saved',()=>scenario('CR-001','Day 1 Breakfast',async(call,issued)=>{
+  for(const path of ['/qr/CR26001',`/nfc/tags/${token}`]){
     const check=await call(`${path}/check?resourceId=${RESOURCE}`);
     assert.equal(check.status,200);
     assert.equal(check.body.resource.can_issue,false);
     assert.equal(check.body.resource.blocked_reason,BLOCKED_MESSAGE);
   }
-  for(const [path,body] of [['/qr/CR26001/action',{}],['/volunteer/qr/vol001/action',{}],['/nfc/volunteer-action',{token}]]){
+  for(const [path,body] of [['/qr/CR26001/action',{}],['/nfc/volunteer-action',{token}]]){
     const result=await call(path,body);
     assert.equal(result.status,403,path);
     assert.equal(result.body.message,BLOCKED_MESSAGE);
   }
   assert.equal(issued(),0);
 }));
+test('volunteer cards can take Day 1 Breakfast once',async()=>{
+  const logs=[];
+  await scenario('CR-001','Day 1 Breakfast',async call=>{
+    const check=await call(`/volunteer/qr/vol001/check?resourceId=${RESOURCE}`);
+    assert.equal(check.status,200);
+    assert.equal(check.body.resource.can_issue,true);
+    assert.equal(check.body.resource.blocked_reason,undefined);
+    assert.equal((await call('/volunteer/qr/vol001/action',{})).status,200);
+    assert.equal(logs.length,1);
+    assert.equal((await call('/volunteer/qr/vol001/action',{})).status,409);
+    assert.equal(logs.length,1);
+  },logs);
+});
 test('listed badges and NFC tags are issued',()=>scenario('CR-016','Day 1 Breakfast',async(call,issued)=>{
   assert.equal((await call(`/qr/CR26001/check?resourceId=${RESOURCE}`)).body.resource.can_issue,true);
   assert.equal((await call('/qr/CR26001/action',{})).status,200);
