@@ -1,5 +1,5 @@
 const {readVolunteerCards,rosterCardHolder,MISSING_ROSTER}=require('../volunteerCards');
-const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const {attachCoderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');const {isTeamScoped}=require('./nfc');const {buildHolders}=require('../holders');const router=express.Router();router.use(requireAuth);router.use(attachCoderedEvent);
+const express=require('express');const db=require('../db');const {requireAuth}=require('../auth');const {UUID}=require('../nfc');const {attachCoderedEvent,withEvent,runEventQuery,writeWithEvent}=require('../event');const {isTeamScoped,actingVolunteerId}=require('./nfc');const {buildHolders}=require('../holders');const router=express.Router();router.use(requireAuth);router.use(attachCoderedEvent);
 
 // Keep venue credentials out of public responses and shared caches.
 const demoWifi={ssid:'CODE-RED-26',password:'codered26',demo:true};
@@ -41,6 +41,21 @@ router.get('/help',async(req,res,next)=>{try{if(req.user.role==='participant'||[
 router.post('/help',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const description=String(req.body.description||'').trim().slice(0,1000);const category=['general','technical','food','accommodation','medical'].includes(req.body.category)?req.body.category:'general';const priority=['low','medium','high','urgent'].includes(req.body.priority)?req.body.priority:'medium';if(description.length<10)return res.status(400).json({message:'Describe the issue in at least 10 characters'});const result=await writeWithEvent(req.event,fields=>db.from('help_requests').insert({user_id:req.user.userId,description,category,priority,status:'pending',...fields}).select().single());if(result.error)throw result.error;res.status(201).json({message:'Help request sent',helpRequest:result.data});}catch(error){next(error);}});
 router.patch('/help/:id/resolve',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid request ID'});const result=await runEventQuery(req.event,scope=>withEvent(db.from('help_requests').update({status:'resolved',resolved_by:req.user.userId,resolved_at:new Date().toISOString()}).eq('id',req.params.id).eq('status','pending'),scope).select().maybeSingle());if(result.error)throw result.error;if(!result.data)return res.status(409).json({message:'Request was already resolved'});res.json({message:'Help request resolved',helpRequest:result.data});}catch(error){next(error);}});
 router.get('/resources',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});const {data,error}=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),req.event).order('name');if(error)throw error;res.json({resources:data||[]});}catch(error){next(error);}});
+const EXTRAS_UNAVAILABLE='Extras are not configured yet. Apply database migration 031.';
+router.post('/resources/:id/extra',async(req,res,next)=>{try{
+  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+  const requestId=req.body?.requestId;
+  if(!UUID.test(req.params.id)||!UUID.test(requestId||''))return res.status(400).json({message:'Valid resource and request ID are required'});
+  const scannerId=await actingVolunteerId(req.user);
+  const result=await db.rpc('issue_extra_resource',{p_resource_id:req.params.id,p_event_id:req.event?.id||null,p_scanner_id:scannerId,p_request_id:requestId});
+  if(['PGRST202','42883','42P01'].includes(result.error?.code))return res.status(503).json({message:EXTRAS_UNAVAILABLE});
+  if(result.error)throw result.error;
+  const {status,name}=result.data;
+  if(status==='not_found')return res.status(404).json({message:'Resource not found'});
+  if(status==='out_of_stock')return res.status(409).json({message:'Resource out of stock'});
+  if(status==='duplicate')return res.json({message:'This extra was already recorded',duplicate:true});
+  res.json({message:`+1 ${name} issued to an unregistered person.`});
+}catch(error){next(error);}});
 function related(value){return Array.isArray(value)?value[0]||null:value||null;}
 router.get('/resources/:id/activity',async(req,res,next)=>{try{
   if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
@@ -56,15 +71,18 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     const shared=await read(`${columns},shared_badge_number`);
     return MISSING_ROSTER.has(shared.error?.code)?read(columns):shared;
   })();
-  const [resource,transactions,volunteerLogs]=await Promise.all([
+  const [resource,transactions,volunteerLogs,extraLogs]=await Promise.all([
     withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id),req.event).maybeSingle(),
     runEventQuery(req.event,scope=>withEvent(db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id),scope).order('timestamp',{ascending:false}).limit(3000)),
-    volunteerLogsQuery
+    volunteerLogsQuery,
+    withEvent(db.from('extra_resource_logs').select('id,created_at,volunteers:scanner_id(id,name)',{count:'exact'}).eq('resource_id',req.params.id),req.event).order('created_at',{ascending:false}).limit(120)
   ]);
   if(resource.error)throw resource.error;
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
   if(transactions.error)throw transactions.error;
   if(volunteerLogs.error&&!['42P01','PGRST205'].includes(volunteerLogs.error.code))throw volunteerLogs.error;
+  if(extraLogs.error&&!['42P01','PGRST205'].includes(extraLogs.error.code))throw extraLogs.error;
+  const extras=extraLogs.error?0:extraLogs.count||0;
   const volunteerRows=(volunteerLogs.data||[]).map(item=>({...item,card_code:item.shared_badge_number||item.card_code}));
   const cardCodes=[...new Set(volunteerRows.filter(item=>!item.shared_badge_number).map(item=>item.card_code))];
   const sharedCodes=[...new Set(volunteerRows.map(item=>item.shared_badge_number).filter(Boolean))];
@@ -137,10 +155,13 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     const scanner=related(item.volunteers);
     events.push({id:item.id,action:item.action,timestamp:item.created_at,volunteer:scanner?.name||null,kind:'volunteer',cardCode:item.card_code,participant:null});
   }
+  for(const item of extraLogs.data||[]){
+    events.push({id:item.id,action:'claim',timestamp:item.created_at,volunteer:related(item.volunteers)?.name||null,kind:'extra',participant:null});
+  }
   events.sort((a,b)=>String(b.timestamp).localeCompare(String(a.timestamp)));
   res.json({
     resource:{...resource.data,remaining},
-    stats:{claims:claims+volunteers.reduce((sum,item)=>sum+item.claims,0),returns:returns+volunteers.reduce((sum,item)=>sum+item.returns,0),outstanding:participantOutstanding+volunteerOutstanding,uniqueParticipants:holders.length,uniqueVolunteers:volunteers.length,volunteerClaims:volunteers.reduce((sum,item)=>sum+item.claims,0),volunteerOutstanding,remaining},
+    stats:{claims:claims+volunteers.reduce((sum,item)=>sum+item.claims,0),returns:returns+volunteers.reduce((sum,item)=>sum+item.returns,0),outstanding:participantOutstanding+volunteerOutstanding,uniqueParticipants:holders.length,uniqueVolunteers:volunteers.length,volunteerClaims:volunteers.reduce((sum,item)=>sum+item.claims,0),volunteerOutstanding,extras,remaining},
     participants:holders,
     volunteers,
     events:events.slice(0,120)

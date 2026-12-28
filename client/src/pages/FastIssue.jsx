@@ -1,4 +1,5 @@
 import {BadgeReview} from './BadgeReview';
+import {ExtraReview} from './ExtraReview';
 import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
@@ -27,6 +28,8 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
   const armed=resources.find(item=>item.id===armedId);
   const [action,setAction]=useState('claim');
   const [pending,setPending]=useState(null);
+  const [extraId,setExtraId]=useState(null);
+  const extra=resources.find(item=>item.id===extraId);
   const [busy,setBusy]=useState(false);
   const [paste,setPaste]=useState('');
   const [cameraOn,setCameraOn]=useState(fixed);
@@ -40,8 +43,8 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     preloadVolunteerQrCamera();
   },[]);
   useEffect(()=>{
-    if(armedId&&!pending&&!cameraOn)input.current?.focus();
-  },[armedId,pending,cameraOn]);
+    if(armedId&&!pending&&!extraId&&!cameraOn)input.current?.focus();
+  },[armedId,pending,extraId,cameraOn]);
 
   function beep(ok){
     navigator.vibrate?.(ok?100:[80,60,80]);
@@ -54,7 +57,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
 
   async function inspectQr(number,volunteer=false){
     const current=armed?{...armed,volunteer}:null;
-    if(!current||busy||pending)return;
+    if(!current||busy||pending||extraId)return;
     const key=`${number}:${current.id}`;
     if(Date.now()-(recent.current.get(key)||0)<2500){setError('Already processed. Scan the next badge.');return;}
     const seq=++lookupSeq.current;
@@ -117,8 +120,32 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     finally{setBusy(false);refresh();}
   }
 
+  function openExtra(resource){
+    setError('');
+    setNotice(null);
+    setExtraId(resource.id);
+  }
+
+  function cancelExtra(){
+    discard();
+    setExtraId(null);
+    setError('');
+  }
+
+  async function confirmExtra(){
+    if(!extra||busy)return;
+    setBusy(true);
+    setError('');
+    try{
+      const result=await submit(`/api/operations/resources/${extra.id}/extra`,{});
+      push(true,result.message);
+      setExtraId(null);
+    }catch(e){beep(false);setError(e.message);}
+    finally{setBusy(false);refresh();}
+  }
+
   async function checkValue(value){
-    if(busy||pending)return;
+    if(busy||pending||extraId)return;
     const raw=String(value||'').trim();
     const number=coderedBadgeNumber(raw);
     if(number){
@@ -140,7 +167,9 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
       <button type="button" disabled={!!pending} aria-pressed={action==='claim'} className={action==='claim'?'':'secondary'} onClick={()=>setAction('claim')}>ISSUE</button>
       <button type="button" disabled={!!pending} aria-pressed={action==='return'} className={action==='return'?'':'secondary'} onClick={()=>setAction('return')}>RETURN</button>
     </div>}
-    {!pending&&error&&<p className="error" role="alert">{error}</p>}
+    {extra&&<ExtraReview resource={extra} busy={busy} error={error} onConfirm={confirmExtra} onCancel={cancelExtra}/>}
+    {!armed&&notice&&<p role="status" className={notice.ok?'notice':'error'}>{notice.text}</p>}
+    {!pending&&!extra&&error&&<p className="error" role="alert">{error}</p>}
     {armed&&<>
       <div role="status">
         <strong>{action==='claim'?'Issue':'Return'} · {armed.name} · {remaining(armed)} left</strong>
@@ -150,7 +179,8 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
       {pending?.status==='ready'&&<BadgeReview {...pending} busy={busy} blocked={blocked} error={error}
         onAccept={action==='claim'?confirm:null} onReturn={action==='return'?confirm:null} onRevoke={revoke}/>}
       <button type="button" disabled={!!pending} onClick={()=>setCameraOn(value=>!value)}>{cameraOn?'STOP CAMERA':'SCAN QR'}</button>
-      {cameraOn&&<VolunteerQrCamera onScan={checkValue} paused={busy||Boolean(pending)}/>}
+      {cameraOn&&<VolunteerQrCamera onScan={checkValue} paused={busy||Boolean(pending||extra)}/>}
+      {fixed&&<button type="button" className="secondary" disabled={busy||!!pending||remaining(armed)===0} aria-label={`Add one extra ${armed.name} for an unregistered person`} onClick={()=>openExtra(armed)}>+1</button>}
       {!pending&&<form className="fast-issue-paste" onSubmit={checkPaste}>
       <label>Participant or volunteer QR
         <input ref={input} value={paste} onChange={event=>setPaste(event.target.value)} autoComplete="off" spellCheck="false"/>
@@ -164,6 +194,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
         <button type="button" disabled={!!pending} aria-pressed={armed?.id===resource.id} aria-label={`${armed?.id===resource.id?'Stop scanning':'Scan QR for'} ${resource.name}`} onClick={()=>arm(resource)}>
           {armed?.id===resource.id?'STOP SCANNING':'SCAN QR'}
         </button>
+        {action==='claim'&&<button type="button" className="secondary" disabled={busy||!!pending||remaining(resource)===0} aria-label={`Add one extra ${resource.name} for an unregistered person`} onClick={()=>openExtra(resource)}>+1</button>}
       </article>)}</div>)}
   </section>;
 }

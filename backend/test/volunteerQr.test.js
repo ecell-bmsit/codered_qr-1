@@ -136,6 +136,7 @@ test('an original volunteer card links to one roster volunteer and tracks resour
       query.insert=record=>{issue=record;return chain({error:null});};
       return query;
     }
+    if(table==='extra_resource_logs')return chain({data:[],count:0,error:null});
     if(table==='volunteers')accountReads++;
     throw Error('Unexpected table '+table);
   };

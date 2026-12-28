@@ -163,6 +163,8 @@ export function ResourceTracking(){
     if(section)setSection('');
   }
 
+  const extras=data?.stats.extras||0;
+
   function exportCsv(){
     if(!data)return;
     const rows=[
@@ -175,7 +177,8 @@ export function ResourceTracking(){
       ...shownVolunteers.map(item=>[
         'Volunteer',item.name,'',item.volunteerId||item.cardCode,'','','','','','',
         item.claims,item.returns,item.outstanding,item.issuedAt,item.issuedBy,item.returnedAt,item.returnedBy,item.lastActivity,item.issuedBy
-      ])
+      ]),
+      ['Extras (+1)','Unregistered people','','','','','','','','',extras]
     ];
     const blob=new Blob([rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
     const href=URL.createObjectURL(blob);
@@ -261,7 +264,7 @@ export function ResourceTracking(){
       <section className="panel tracking-chosen">
         <div>
           <h2>{selectedResource?.name||'Selected resource'}</h2>
-          <p>{data?`${data.stats.uniqueParticipants} participant${data.stats.uniqueParticipants===1?'':'s'} · ${data.stats.uniqueVolunteers||0} volunteer${data.stats.uniqueVolunteers===1?'':'s'} · ${data.stats.outstanding} still out`:'Loading issue history…'}</p>
+          <p>{data?`${data.stats.uniqueParticipants} participant${data.stats.uniqueParticipants===1?'':'s'} · ${data.stats.uniqueVolunteers||0} volunteer${data.stats.uniqueVolunteers===1?'':'s'} · ${extras} extra${extras===1?'':'s'} (+1) · ${data.stats.outstanding} still out`:'Loading issue history…'}</p>
         </div>
         <button type="button" className="secondary" onClick={()=>choose('')}>CHANGE ITEM</button>
       </section>
@@ -283,7 +286,7 @@ export function ResourceTracking(){
             <button type="button" className={filter==='out'?'':'secondary'} aria-pressed={filter==='out'} onClick={()=>setFilter('out')}>STILL OUT</button>
             <button type="button" className={filter==='clear'?'':'secondary'} aria-pressed={filter==='clear'} onClick={()=>setFilter('clear')}>RETURNED</button>
           </div>
-          <button type="button" className="secondary" onClick={exportCsv} disabled={!shown.length&&!shownVolunteers.length}>EXPORT CSV</button>
+          <button type="button" className="secondary" onClick={exportCsv} disabled={!shown.length&&!shownVolunteers.length&&!extras}>EXPORT CSV</button>
         </section>
 
         {shown.length===0&&shownVolunteers.length===0
