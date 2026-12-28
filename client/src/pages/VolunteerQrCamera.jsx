@@ -1,6 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 
 let libraryPromise;
+// Set when BarcodeDetector exists but cannot decode, so later scans go straight to the library.
+let nativeBroken=false;
+const MAX_DETECT_FAILURES=5;
 function loadScannerLibrary(){
   libraryPromise??=import('html5-qrcode');
   return libraryPromise;
@@ -8,15 +11,14 @@ function loadScannerLibrary(){
 
 export function preloadVolunteerQrCamera(){
   if(typeof window==='undefined')return Promise.resolve();
-  if('BarcodeDetector' in window)return Promise.resolve();
-  return loadScannerLibrary().catch(()=>{});
+  return nativeDetectorSupported().then(supported=>supported?undefined:loadScannerLibrary()).catch(()=>{});
 }
 
-function nativeDetectorSupported(){
+// Some browsers expose BarcodeDetector without a working QR decoder behind it.
+async function nativeDetectorSupported(){
   try{
-    if(!('BarcodeDetector' in window))return false;
-    const detector=new window.BarcodeDetector({formats:['qr_code']});
-    return Boolean(detector);
+    if(nativeBroken||!('BarcodeDetector' in window))return false;
+    return (await window.BarcodeDetector.getSupportedFormats()).includes('qr_code');
   }catch{
     return false;
   }
@@ -95,16 +97,24 @@ export function VolunteerQrCamera({onScan,paused=false}){
     const detector=new window.BarcodeDetector({formats:['qr_code']});
     let timer=0;
     let busy=false;
+    let failures=0;
     const tick=async()=>{
       if(version!==generation.current||!native.current)return;
       if(!busy&&preview.readyState>=2){
         busy=true;
         try{
           const codes=await detector.detect(preview);
+          failures=0;
           const value=codes.find(code=>code.rawValue)?.rawValue;
           if(value)emit(value,version);
-        }catch{}
+        }catch{failures++;}
         busy=false;
+        if(failures>=MAX_DETECT_FAILURES&&version===generation.current){
+          nativeBroken=true;
+          suspend();
+          start();
+          return;
+        }
       }
       if(version===generation.current&&native.current)timer=window.setTimeout(tick,80);
     };
@@ -157,7 +167,7 @@ export function VolunteerQrCamera({onScan,paused=false}){
         await priorStop;
         if(!mounted.current||document.hidden||version!==generation.current)return;
         let started=false;
-        if(nativeDetectorSupported()){
+        if(await nativeDetectorSupported()){
           try{
             started=await startNative(version);
             if(!started)return;

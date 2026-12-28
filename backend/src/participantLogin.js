@@ -6,6 +6,7 @@ const TESTING_EMAILS=new Set([
   'vanshbaranwal2@gmail.com',
   'ecell@bmsit.in',
   'architk760@gmail.com',
+  'architkumar2928@gmail.com',
   '25ug1bycs0016@bmsit.in'
 ]);
 const ROSTER_ID=/^CR-\d+$/;

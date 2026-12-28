@@ -9,7 +9,8 @@ const TESTERS=[
   {email:'24ug1bycs383@bmsit.in',name:'Testing Account 383',participant_id:'TEST-383'},
   {email:'vanshbaranwal2@gmail.com',name:'Vansh Baranwal',participant_id:'TEST-VANSH'},
   {email:'ecell@bmsit.in',name:'E-Cell BMSIT',participant_id:'TEST-ECELL'},
-  {email:'architk760@gmail.com',name:'Archit K',participant_id:'TEST-ARCHIT'}
+  {email:'architk760@gmail.com',name:'Archit K',participant_id:'TEST-ARCHIT'},
+  {email:'architkumar2928@gmail.com',name:'Archit Kumar',participant_id:'TEST-ARCHIT-2'}
 ];
 
 async function seedTester(eventId,tester){

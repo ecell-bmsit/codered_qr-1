@@ -461,6 +461,8 @@ body:not(:has(.tv-world)) .operations-desk.volunteer-shell>header:has(.back-btn)
 .volunteer-qr-camera .qr-native-preview.is-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .volunteer-qr-camera .qr-library-preview.is-hidden{display:none}
 .volunteer-qr-camera .qr-library-preview{min-height:240px}
+/* html5-qrcode maps its scan box using the video's rendered size, so the video must keep its own aspect ratio. */
+.volunteer-qr-camera .qr-reader .qr-library-preview video{height:auto;max-height:none}
 .volunteer-qr-camera .qr-scan-frame{pointer-events:none;position:absolute;inset:16%;border:3px solid #ffcf33;box-shadow:0 0 0 999px rgb(12 19 32 / 28%)}
 .volunteer-shell .badge-review{
   width:min(460px,94vw);max-height:92dvh;padding:clamp(16px,4vw,28px);
