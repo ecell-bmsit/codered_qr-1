@@ -116,6 +116,13 @@
 .tv-pass .arc-pass-handle{color:var(--void);font-weight:800;font-size:18px;overflow-wrap:anywhere}
 .tv-pass .arc-pass-help{max-width:30ch;color:var(--void);font-size:14px;line-height:1.45;font-weight:600}
 .tv-pass .arc-pass-scan{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(100%,300px);min-height:48px;padding:10px 16px;border:3px solid var(--void);border-radius:12px;background:var(--void);color:var(--mint-hi);font-weight:800;text-decoration:none;text-align:center}
+@media(max-aspect-ratio:1/1){
+  .tv-pass{padding-block:6px}
+  .tv-world .tv-pass .arc-pass{gap:7px}
+  .tv-pass .arc-pass-scan{min-height:44px;padding-block:7px}
+  .tv-pass .arc-pass-qr{margin:2px auto!important;padding:10px!important}
+  .tv-pass .arc-pass-qr svg{display:block;width:140px;height:140px}
+}
 .tv-pass .arc-pass-scan:hover,.tv-pass .arc-pass-scan:focus-visible{background:var(--ground);outline:3px solid var(--pink);outline-offset:3px}
 .tv-screen[data-program=false] .tv-content:has(.tv-login){
   padding-bottom:clamp(0px,100cqh - 304px,17cqh)

@@ -30,6 +30,16 @@ function PersonLine({person,detail,status}){
   </>;
 }
 
+const PROFILE_LINKS=[['github','GitHub'],['linkedin','LinkedIn'],['portfolio','Portfolio']];
+
+function PersonLinks({person}){
+  const links=PROFILE_LINKS.filter(([key])=>person[key]);
+  if(!links.length)return null;
+  return <div className="network-links">
+    {links.map(([key,label])=><a key={key} href={person[key]} target="_blank" rel="noreferrer" aria-label={`${person.name} on ${label}`}>{label} ↗</a>)}
+  </div>;
+}
+
 function MyQr(){
   const [badge,setBadge]=useState(undefined);
   const [error,setError]=useState('');
@@ -162,13 +172,13 @@ export function Network(){
       {requests.length>0&&<section className="network-block">
         <h2>Friend requests</h2>
         <div className="connection-grid">
-          {requests.map(person=><div className="connection is-request" key={person.id}>
+          {requests.map(person=><div className="network-item" key={person.id}><div className="connection is-request">
             <PersonLine person={person} detail={`Scanned your QR badge · ${person.teamId||'Individual'}`}/>
             <div className="network-reply">
               <button type="button" disabled={acting===person.id} onClick={()=>respond(person,'accept')}>ACCEPT</button>
               <button type="button" className="secondary" disabled={acting===person.id} onClick={()=>respond(person,'decline')}>DECLINE</button>
             </div>
-          </div>)}
+          </div><PersonLinks person={person}/></div>)}
         </div>
       </section>}
       <section className="network-block">
@@ -177,9 +187,11 @@ export function Network(){
           {people.map(person=>{
             const detail=person.teamId||'Individual';
             const status=statusLabel(person);
-            return person.username
-              ?<Link className="connection" key={person.id} to={`/p/${person.username}`}><PersonLine person={person} detail={detail} status={status}/></Link>
-              :<div className="connection" key={person.id}><PersonLine person={person} detail={detail} status={status}/></div>;
+            const line=<PersonLine person={person} detail={detail} status={status}/>;
+            return <div className="network-item" key={person.id}>
+              {person.username?<Link className="connection" to={`/p/${person.username}`}>{line}</Link>:<div className="connection">{line}</div>}
+              <PersonLinks person={person}/>
+            </div>;
           })}
         </div>:<div className="program-empty">
           <strong>No one here yet</strong>

@@ -66,8 +66,8 @@ export function Profile(){
   }
   return <main className="shell narrow">
     <section className="panel">
-      <p className="eyebrow">FIRST LOGIN · PLAYER SETUP</p>
-      <h1>Create your player card</h1>
+      <p className="eyebrow">{firstRun?'FIRST LOGIN · PLAYER SETUP':'YOUR PLAYER CARD'}</p>
+      <h1>{firstRun?'Create your player card':'Edit your player card'}</h1>
       {firstRun&&<p className="muted">Scan your QR to finish. Your name and handle are set automatically. Add a bio or links if you like; you can also add them later.</p>}
       <form className="profile-form" onSubmit={save}>
         <label>Name<input value={form.name||''} readOnly aria-readonly="true" aria-describedby="name-note"/><small id="name-note" className="muted">Fixed to {form.email||'your registered email'}. If it is wrong, ask the help desk.</small></label>

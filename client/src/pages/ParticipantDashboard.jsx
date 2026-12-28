@@ -21,10 +21,12 @@ function useCheckpoint(path){
   return {...state,retry:()=>setAttempt(value=>value+1)};
 }
 
-function EventPass({tagState}){
+function EventPass({tagState,cardState}){
   const {user}=useAuth();
   const badge=tagState.value?.badge;
   const status=tagState.status==='loading'?'Checking':badge?'Badge assigned':tagState.status==='error'?'Check failed':'Awaiting badge';
+  const card=cardState.value?.participant;
+  const missing=card?[!card.github_profile&&'GitHub',!card.linkedin_url&&'LinkedIn'].filter(Boolean).join(' & '):'';
   return <section className="arc-pass" aria-labelledby="pass-title">
     <div className="arc-pass-head"><h2 id="pass-title">Event pass</h2><span className={`arc-chip${badge?' is-on':''}`}>{status}</span></div>
       <p className="arc-pass-handle">@{user?.username||user?.participantId||'player'}</p>
@@ -33,6 +35,7 @@ function EventPass({tagState}){
       {!badge&&<p className="arc-pass-help">Scan a participant QR to open their profile.</p>}
       <Link className="arc-pass-scan" to="/scan"><Icon name="scan"/> Scan QR badge</Link>
       {badge&&<Link className="arc-pass-scan" to={badge.path}>Open my badge</Link>}
+      <Link className="arc-pass-scan" to="/profile"><Icon name="edit"/> {missing?`Add ${missing}`:'Edit my profile'}</Link>
       {tagState.status==='loading'&&<p className="arc-note" role="status">Checking your badge assignment…</p>}
       {tagState.status==='error'&&<div className="arc-note arc-note-warn" role="alert"><p>Could not load your badge. {tagState.error}</p><button type="button" className="arc-retry" onClick={tagState.retry}>Try again</button></div>}
       {tagState.status==='ready'&&!badge&&<p className="arc-note arc-note-warn">No QR is linked to your profile yet. <Link to="/profile">Scan my QR</Link></p>}
@@ -46,7 +49,8 @@ export function ParticipantDashboard({user}){
 
 export function PassScreen(){
   const tagState=useCheckpoint('/api/qr/mine');
-  return <main className="tv-pass"><EventPass tagState={tagState}/></main>;
+  const cardState=useCheckpoint('/api/participants/me');
+  return <main className="tv-pass"><EventPass tagState={tagState} cardState={cardState}/></main>;
 }
 
 const menuSections=[

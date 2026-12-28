@@ -179,3 +179,7 @@
   .tv-world .tv-content .network-page h1{font-size:14px}
   .tv-world .tv-content .network-scan .arc-icon{display:none}
 }
+.tv-world .tv-content .network-item{border-bottom:1px solid color-mix(in srgb,var(--ground) 35%,transparent)}
+.tv-world .tv-content .network-page .network-item .connection{border-bottom:0}
+.tv-world .tv-content .network-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:0 6px 4px 58px;margin-top:-6px}
+.tv-world .tv-content .network-links a{display:inline-flex;align-items:center;min-height:44px;font:700 14px/1.2 var(--body)}
