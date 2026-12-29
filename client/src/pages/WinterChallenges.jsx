@@ -34,11 +34,11 @@ function HouseLabel({house}){
   </>;
 }
 
-function Result({task}){
+function Result({task,closed}){
   const {status,points,review_note:note}=task.submission;
   const title=status==='approved'?`Approved: +${points} points`:status==='rejected'?'Not approved':'Waiting for a volunteer';
   const text=note||(status==='approved'?'These points count towards your standing.'
-    :status==='rejected'?'This task earns no points. You can carry on with the next one.'
+    :status==='rejected'?`This task earns no points.${closed?'':' You can carry on with the next one.'}`
     :'Your proof is sent. Points appear here once it is approved.');
   return <div className={`winter-result is-${status}`}>
     <StateIcon state={status}/>
@@ -56,16 +56,21 @@ export function WinterChallenges(){
   const [selectedHouse,setSelectedHouse]=useState(1);
   const [selectedTask,setSelectedTask]=useState(null);
   const [drafts,setDrafts]=useState({});
+  const [now,setNow]=useState(Date.now());
+  const [offset,setOffset]=useState(0);
 
   async function load(){
     try{
-      setData(await api('/api/winter'));
+      const next=await api('/api/winter');
+      setOffset(Date.parse(next.serverNow)-Date.now());
+      setNow(Date.now());
+      setData(next);
     }catch(e){
       setMessage(e.message);
     }
   }
 
-  useEffect(()=>{load();},[]);
+  useEffect(()=>{load();const tick=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(tick);},[]);
 
   async function submit(e,id){
     e.preventDefault();
@@ -82,7 +87,10 @@ export function WinterChallenges(){
     }
   }
 
-  const open=data?.event.started_at&&Date.parse(data.event.ends_at)>Date.now()&&!data.event.finalized_at;
+  const serverTime=now+offset;
+  const closed=Boolean(data)&&(serverTime>=Date.parse(data.submissionsCloseAt)||Boolean(data.event.finalized_at)
+    ||Boolean(data.event.ends_at&&serverTime>=Date.parse(data.event.ends_at)));
+  const open=Boolean(data?.event.started_at)&&!closed;
   const tasks=data?.tasks||[];
   const houses=groupByHouse(tasks);
   const totalSubmitted=tasks.filter(t=>Boolean(t.submission)).length;
@@ -105,7 +113,7 @@ export function WinterChallenges(){
     ?(currentHouse?`House ${currentHouse.house} · ${currentHouse.name}`:`House ${houseParam}`)
     :'Winter challenges';
   const subtitle=houseParam&&currentHouse
-    ?`${currentHouse.submitted} of ${currentHouse.total} submitted. Each one you send unlocks the next.`
+    ?`${currentHouse.submitted} of ${currentHouse.total} submitted.${closed?'':' Each one you send unlocks the next.'}`
     :`${totalSubmitted} of ${tasks.length||20} submitted across 3 houses.`;
 
   if(houseParam==='4')return <Navigate to="/games" replace/>;
@@ -120,7 +128,9 @@ export function WinterChallenges(){
     </header>
     {message&&<p role="status">{message}</p>}
     {!data&&!message&&<p className="tv-wait-line" role="status">Loading challenges…</p>}
-    {data&&!open&&<p className="notice">Submissions open when the 24-hour timer starts and close when it ends.</p>}
+    {closed&&<p className="notice"><strong>Submissions are closed.</strong> Proofs already sent will still be reviewed.</p>}
+    {open&&<p className="notice">Submissions close at <strong>11:30 AM today</strong>.</p>}
+    {data&&!open&&!closed&&<p className="notice">Submissions open when the event timer starts.</p>}
     {data&&!currentHouse&&<p role="status">This house is unavailable. <Link to="/game">Return to the village</Link></p>}
     {currentHouse&&<>
       {!houseParam&&<ProgramTabs label="Houses" value={String(currentHouse.house)} onChange={chooseHouse}
@@ -137,15 +147,15 @@ export function WinterChallenges(){
         <p className="winter-task-meta">Task {task.order} · {task.points} points</p>
         <h2 id="task-title">{task.locked?'Still locked':task.title}</h2>
         {task.locked?<>
-          <p>Send your proof for Task {task.prerequisiteOrder} to unlock this one.</p>
-          {next&&<button type="button" className="winter-primary" onClick={()=>chooseTask(next.id)}>Go to Task {next.order}</button>}
+          <p>{closed?'Submissions are closed, so this task can no longer be unlocked.':`Send your proof for Task ${task.prerequisiteOrder} to unlock this one.`}</p>
+          {next&&!closed&&<button type="button" className="winter-primary" onClick={()=>chooseTask(next.id)}>Go to Task {next.order}</button>}
         </>:<>
-          {task.submission&&<Result task={task}/>}
+          {task.submission&&<Result task={task} closed={closed}/>}
           <p>{task.description}</p>
           {task.submission?<>
-            {next?<button type="button" className="winter-primary" onClick={()=>chooseTask(next.id)}>Go to Task {next.order}</button>
-              :<p>You have sent all {currentHouse.total} tasks in this house.</p>}
-          </>:<form onSubmit={e=>submit(e,task.id)}>
+            {next&&!closed?<button type="button" className="winter-primary" onClick={()=>chooseTask(next.id)}>Go to Task {next.order}</button>
+              :!next&&<p>You have sent all {currentHouse.total} tasks in this house.</p>}
+          </>:closed?null:<form onSubmit={e=>submit(e,task.id)}>
             <label className="winter-proof-field">Your proof
               <textarea name="proof" required maxLength="2000" value={drafts[task.id]||''}
                 onChange={e=>{const {value}=e.target;setDrafts(all=>({...all,[task.id]:value}));}}

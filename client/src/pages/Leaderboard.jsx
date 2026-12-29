@@ -2,24 +2,24 @@ import {useEffect,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {api} from '../api';
 import {useAuth} from '../auth';
-import {Paged} from '../Program';
+import '../program.css';
 
 export function Leaderboard(){
   const {user}=useAuth();
-  const [players,setPlayers]=useState(null);
+  const [data,setData]=useState(null);
   const [error,setError]=useState('');
-  useEffect(()=>{api('/api/winter').then(r=>setPlayers(r.leaderboard)).catch(e=>setError(e.message));},[]);
-  const mine=players?.find(player=>player.id===user.userId);
+  useEffect(()=>{api('/api/winter').then(setData).catch(e=>setError(e.message));},[]);
+  const top=data?.leaderboard.slice(0,3)||[];
   return <main className="shell narrow program-fit">
-    <header><div><h1>Winter leaderboard</h1>{mine&&<p>You are <strong>#{mine.rank}</strong> with {mine.points} pts</p>}</div><Link to="/">Back to hub</Link></header>
+    <header><h1>Winter top 3</h1><Link to="/">Back to hub</Link></header>
     {error&&<p className="error" role="alert">{error}</p>}
-    {players===null&&!error&&<p className="tv-wait-line" role="status">Calculating rankings…</p>}
-    {players?.length===0&&<div className="program-empty"><strong>No points awarded yet</strong><p>Rankings appear after volunteers approve the first challenge proof.</p></div>}
-    {players?.length>0&&<Paged label="Winter challenge rankings" listClass="leaderboard" items={players}
-      render={player=><div className={`leaderboard-row${player.id===user.userId?' is-you':''}`} key={player.id}>
-        <span className="rank">#{player.rank}</span>
-        <span><strong>{player.name}</strong><small>{player.participantId}{player.id===user.userId?' (you)':''}</small></span>
-        <span><strong>{player.points} pts</strong><small>{player.completed} challenge{player.completed===1?'':'s'}</small></span>
-      </div>}/>}
+    {!data&&!error&&<p className="tv-wait-line" role="status">Calculating rankings…</p>}
+    {data&&top.length===0&&<div className="program-empty"><strong>No points awarded yet</strong><p>The podium fills once volunteers approve the first challenge proof.</p></div>}
+    {top.length>0&&<ol className="podium" aria-label="Top 3 players">
+      {top.map(player=><li className="podium-place" key={player.id}>
+        <div className="podium-who"><strong>{player.name}</strong>{player.id===user.userId?<span className="podium-you">You</span>:<small>{player.participantId}</small>}</div>
+        <div className="podium-step"><span className="podium-rank" aria-label={`Rank ${player.rank}`}>{player.rank}</span><span className="podium-points">{player.points} pts</span></div>
+      </li>)}
+    </ol>}
   </main>;
 }

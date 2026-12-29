@@ -153,14 +153,34 @@
 .tv-world .tv-content .schedule-row span{display:grid;gap:2px}
 
 /* Leaderboard */
-.tv-world .tv-content .program-fit .leaderboard{display:block;margin:0;padding:0}
-.tv-world .tv-content .leaderboard-row{
-  display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;
-  padding:9px 4px;border-bottom:1px solid var(--crt-rule);font-variant-numeric:tabular-nums
+/* Two raised steps and a winner: height carries the ranking, so nothing else has to. */
+.tv-world .tv-content .podium{
+  flex:1;min-height:0;list-style:none;margin:0;padding:0;
+  display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;gap:clamp(6px,1.6cqw,14px)
 }
-.tv-world .tv-content .leaderboard-row.is-you{background:var(--mint)}
-.tv-world .tv-content .leaderboard-row > span{display:grid;gap:2px}
-.tv-world .tv-content .leaderboard-row > span:last-child{text-align:right}
+.tv-world .tv-content .podium-place{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;min-height:0;text-align:center}
+.tv-world .tv-content .podium-place:nth-child(1){order:2}
+.tv-world .tv-content .podium-place:nth-child(2){order:1}
+.tv-world .tv-content .podium-place:nth-child(3){order:3}
+.tv-world .tv-content .podium-who{display:grid;gap:2px;padding:0 2px 8px}
+.tv-world .tv-content .podium-who strong{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;
+  font:700 clamp(14px,2.6cqw,20px)/1.2 var(--body);overflow-wrap:anywhere
+}
+.tv-world .tv-content .podium-place:nth-child(1) .podium-who strong{font-size:clamp(16px,3.2cqw,25px)}
+.tv-world .tv-content .podium-who small{font-size:13px}
+.tv-world .tv-content .podium-step{
+  flex:0 1 var(--step);min-height:76px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:clamp(6px,1.6cqh,14px) 4px;border-radius:5px 5px 0 0;
+  background:var(--ground);color:var(--mint-hi);font-variant-numeric:tabular-nums
+}
+.tv-world .tv-content .podium-place:nth-child(1) .podium-step{--step:66%;background:var(--pink);color:var(--void)}
+.tv-world .tv-content .podium-place:nth-child(2) .podium-step{--step:48%}
+.tv-world .tv-content .podium-place:nth-child(3) .podium-step{--step:34%}
+.tv-world .tv-content .podium-rank{font:400 clamp(26px,min(8cqw,10cqh),60px)/1 var(--display)}
+.tv-world .tv-content .podium-points{font:700 clamp(14px,2.4cqw,19px)/1.2 var(--body)}
+.tv-world .tv-content .podium-you{color:var(--pink-lo);font-weight:700}
 
 /* Repository */
 .tv-world .tv-content .repository-panel{gap:12px;overflow-y:auto}

@@ -13,6 +13,9 @@ const {
   houseTasks,
 } = require('../winterTasks');
 const router=express.Router();
+// Challenge proofs close at 11:30 AM IST on 29 December 2026, ahead of the event countdown. Reviews stay open.
+const SUBMISSIONS_CLOSE_AT='2026-12-29T11:30:00+05:30';
+const submissionsClosed=()=>Date.now()>=Date.parse(SUBMISSIONS_CLOSE_AT);
 async function allResults(event){const data=[];for(let start=0;;start+=1000){const r=await runEventQuery(event,scope=>withEvent(db.from('winter_submissions').select('id,user_id,task_id,status,points,review_note,verified_at,created_at,participants(name,participant_id),tasks(title)'),scope).order('id').range(start,start+999));if(r.error)return r;data.push(...r.data);if(r.data.length<1000)return {data,error:null};}}
 async function lockEndedEvent(event){
  if(!event?.ends_at||event.finalized_at||Date.now()<Date.parse(event.ends_at))return event;
@@ -92,9 +95,10 @@ router.get('/',async(req,res,next)=>{try{
  const {notice,noticeWarning}=await loadNotice(locked);
  const leaderboard=rankPlayers(results.data);
  const revealAll=['admin','volunteer'].includes(req.user.role);
- res.set('Cache-Control','no-store').json({event:publicEvent(locked),notice,noticeWarning,serverNow:new Date().toISOString(),leaderboard,tasks:houseTasks(tasks.data,results.data,req.user.userId,{revealAll}),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,8).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points})),pending:results.data.filter(r=>r.status==='pending').length});
+ // Participants only receive the top 3; staff keep the full standings.
+ res.set('Cache-Control','no-store').json({event:publicEvent(locked),notice,noticeWarning,serverNow:new Date().toISOString(),submissionsCloseAt:SUBMISSIONS_CLOSE_AT,leaderboard:revealAll?leaderboard:leaderboard.slice(0,3),tasks:houseTasks(tasks.data,results.data,req.user.userId,{revealAll}),recent:results.data.filter(r=>r.status==='approved').sort((a,b)=>b.verified_at.localeCompare(a.verified_at)).slice(0,8).map(r=>({id:r.id,name:(Array.isArray(r.participants)?r.participants[0]:r.participants)?.name||'Participant',title:(Array.isArray(r.tasks)?r.tasks[0]:r.tasks)?.title,points:r.points})),pending:results.data.filter(r=>r.status==='pending').length});
 }catch(e){next(e);}});
-router.post('/submit',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});const proof=String(req.body.proof||'').trim();const task=TASKS_BY_ID.get(req.body.taskId);if(!task||!proof||proof.length>2000)return res.status(400).json({message:'Choose a challenge and add proof (up to 2,000 characters).'});
+router.post('/submit',async(req,res,next)=>{try{if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});if(submissionsClosed())return res.status(403).json({message:'Challenge submissions closed at 11:30 AM.'});const proof=String(req.body.proof||'').trim();const task=TASKS_BY_ID.get(req.body.taskId);if(!task||!proof||proof.length>2000)return res.status(400).json({message:'Choose a challenge and add proof (up to 2,000 characters).'});
  const mine=await runEventQuery(req.event,scope=>withEvent(db.from('winter_submissions').select('task_id').eq('user_id',req.user.userId),scope));
  if(mine.error)throw mine.error;
  const submittedIds=new Set((mine.data||[]).map(row=>row.task_id));
