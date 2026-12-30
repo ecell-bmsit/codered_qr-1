@@ -1,6 +1,7 @@
 import {FastIssue,venturexDesk} from './FastIssue';
 import {remaining} from '../resourceGroups';
 import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
 import {api} from '../api';
 import {useInventory} from '../useInventory';
 import {useAuth} from '../auth';
@@ -26,7 +27,8 @@ export function VenturexVolunteer(){
     {error&&<p role="alert" className="error">{error}</p>}
     {resources===null&&!message&&!error&&<p role="status">Loading resources…</p>}
     {resources?.length===0&&<p>No resources are available yet. Ask an administrator to add one.</p>}
-    {!resource&&<><div className="inv-grid">{resources?.map(item=><article className="inv-tile" key={item.id}><h2>{item.name}</h2><p>{remaining(item)} of {item.total_quantity} left</p><button onClick={()=>{setResourceId(item.id);setMessage('');}}>OPEN SCANNER</button></article>)}</div>
+    {!resource&&<><nav className="volunteer-nav" aria-label="Volunteer tools"><Link to="/venturex/resources">Resource tracking</Link></nav>
+      <div className="inv-grid">{resources?.map(item=><article className="inv-tile" key={item.id}><h2>{item.name}</h2><p>{remaining(item)} of {item.total_quantity} left</p><button onClick={()=>{setResourceId(item.id);setMessage('');}}>OPEN SCANNER</button></article>)}</div>
       <section className="panel"><h2>Help queue</h2>{help.filter(item=>item.status==='pending').map(item=><article className="staff-row" key={item.id}><span>{item.description}</span><button onClick={async()=>{try{await api(`/api/venturex/help/${item.id}/resolve`,{method:'PATCH'});setHelp(current=>current.map(row=>row.id===item.id?{...row,status:'resolved'}:row));}catch(error){setMessage(error.message);}}}>Resolve</button></article>)}</section>
       <section className="panel"><h2>Challenge proofs</h2>{pending.length?pending.map(item=><article className="staff-row" key={item.id}><span>{item.proof_text}</span><button disabled={busy} onClick={()=>review(item.id,'approved')}>Approve</button><button disabled={busy} onClick={()=>review(item.id,'rejected')}>Reject</button></article>):<p>No pending VentureX proofs.</p>}</section></>}
     {resource&&<><button type="button" className="secondary" onClick={()=>setResourceId(null)}>Change resource</button>

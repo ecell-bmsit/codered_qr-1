@@ -43,6 +43,13 @@ function ParticipantGuard({children,allowOnboarding=false}){const {user,loading}
 function VenturexGuard({children,allowOnboarding=false}){const {user,loading}=useAuth();if(loading)return <Loading/>;if(user?.role!=='participant'||user.eventKey!=='venturex26')return <Navigate to="/login" replace/>;if(!allowOnboarding&&!user.onboardingCompleted)return <Navigate to="/venturex/profile" replace/>;return children;}
 function VenturexStaffGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='volunteer'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=volunteer&event=venturex&returnTo=${returnTo}`} replace/>;}
 function VenturexAdminGuard({children}){const {user,loading}=useAuth();if(loading)return <Loading/>;const returnTo=encodeURIComponent(`${window.location.pathname}${window.location.search}`);return user?.role==='admin'&&user.eventKey==='venturex26'?children:<Navigate to={`/staff-login?role=admin&event=venturex&returnTo=${returnTo}`} replace/>;}
+function VenturexTracking(){
+  const {user,loading}=useAuth();
+  if(loading)return <StaffLoading/>;
+  const staff=['admin','volunteer'].includes(user?.role)&&user.eventKey==='venturex26';
+  if(!staff)return <Navigate to="/staff-login?role=volunteer&event=venturex&returnTo=%2Fventurex%2Fresources" replace/>;
+  return <ResourceTracking apiRoot="/api/venturex/resources" homePath={user.role==='admin'?'/venturex/admin':'/venturex/volunteer'}/>;
+}
 const GamingCorner=React.lazy(()=>import('./games/GamingCorner').then(m=>({default:m.GamingCorner})));
 const portalRoutes = <>
   <Route path="/qr/:number" element={<QrBadge/>}/>
@@ -61,6 +68,7 @@ const portalRoutes = <>
   <Route path="/venturex/seating" element={<VenturexGuard><VenturexSeating/></VenturexGuard>}/>
   <Route path="/venturex/map" element={<VenturexGuard><CampusMap homePath="/venturex" title="VentureX campus map" hideBack/></VenturexGuard>}/>
   <Route path="/venturex/volunteer" element={<VenturexStaffGuard><VenturexVolunteer/></VenturexStaffGuard>}/>
+  <Route path="/venturex/resources" element={<VenturexTracking/>}/>
   <Route path="/venturex/admin" element={<VenturexAdminGuard><VenturexAdmin/></VenturexAdminGuard>}/>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>
   <Route path="/menu" element={<ParticipantGuard><PlayerMenu/></ParticipantGuard>}/>

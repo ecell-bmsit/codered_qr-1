@@ -8,7 +8,7 @@ const {handleFromName}=require('../handle');
 const {resourceEligibility,reissueReturnedBag}=require('./nfc');
 const {ensureTagId,badgeForTag}=require('./qr');
 const {validCard,cardIdentity,checkVolunteerResource,recordVolunteerResource}=require('./volunteerQr');
-const {issueExtra}=require('./operations');
+const {issueExtra,resourceActivity}=require('./operations');
 const config=require('../config');
 const router=express.Router();
 const validBadge=value=>/^VX26(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|130)$/.test(value);
@@ -42,6 +42,7 @@ async function allowed(user,eventId){
 async function volunteerFor(user,eventId){
   return user.role==='volunteer'&&await allowed(user,eventId);
 }
+async function staffFor(user,eventId){return ['admin','volunteer'].includes(user.role)&&await allowed(user,eventId);}
 async function administratorFor(user,eventId){return user.role==='admin'&&await allowed(user,eventId);}
 router.get('/admin/staff',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
@@ -329,7 +330,7 @@ router.post('/qr/:code/claim',requireAuth,async(req,res,next)=>{try{
 router.get('/resources',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
   if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
-  if(!(await volunteerFor(req.user,event.id)))return res.status(403).json({message:'VentureX volunteer access required'});
+  if(!(await staffFor(req.user,event.id)))return res.status(403).json({message:'VentureX staff access required'});
   const result=await db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('event_id',event.id).order('name');
   if(result.error)throw result.error;
   res.json({resources:result.data||[]});
@@ -377,6 +378,12 @@ router.post('/resources/:resourceId/action',requireAuth,async(req,res,next)=>{tr
   res.json({message:result.data.duplicate?'Action already recorded':`${result.data.resourceName} ${action==='claim'?'issued':'returned'} for ${result.data.participantName}`,result:result.data});
 }catch(error){next(error);}});
 
+router.get('/resources/:id/activity',requireAuth,async(req,res,next)=>{try{
+  const event=await venturexEvent();
+  if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
+  if(!(await staffFor(req.user,event.id)))return res.status(403).json({message:'VentureX staff access required'});
+  await resourceActivity(req,res,event);
+}catch(error){next(error);}});
 router.post('/resources/:id/extra',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
   if(!event)return res.status(503).json({message:'VentureX is not configured yet'});

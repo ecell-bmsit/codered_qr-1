@@ -61,14 +61,14 @@ router.post('/resources/:id/extra',async(req,res,next)=>{try{
   await issueExtra(req,res,req.event);
 }catch(error){next(error);}});
 function related(value){return Array.isArray(value)?value[0]||null:value||null;}
-router.get('/resources/:id/activity',async(req,res,next)=>{try{
-  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+// Shared with VentureX tracking. Callers check staff access first.
+async function resourceActivity(req,res,event){
   if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid resource ID'});
   const volunteerLogsQuery=(async()=>{
     const columns='id,card_code,action,created_at,scanner_id,volunteers:scanner_id(id,name)';
     function read(fields){
       const query=db.from('volunteer_resource_logs').select(fields).eq('resource_id',req.params.id).order('created_at',{ascending:false}).limit(3000);
-      return withEvent(query,req.event);
+      return withEvent(query,event);
     }
     const snapshot=await read(`${columns},shared_badge_number,roster_volunteer_id`);
     if(!MISSING_ROSTER.has(snapshot.error?.code))return snapshot;
@@ -76,10 +76,10 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     return MISSING_ROSTER.has(shared.error?.code)?read(columns):shared;
   })();
   const [resource,transactions,volunteerLogs,extraLogs]=await Promise.all([
-    withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id),req.event).maybeSingle(),
-    runEventQuery(req.event,scope=>withEvent(db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id),scope).order('timestamp',{ascending:false}).limit(3000)),
+    withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity').eq('id',req.params.id),event).maybeSingle(),
+    runEventQuery(event,scope=>withEvent(db.from('transactions').select('id,user_id,action,timestamp,participants:user_id(id,name,email,participant_id,team_id,track,hall,seat_number,college,mobile),volunteers:volunteer_id(id,name)').eq('resource_id',req.params.id),scope).order('timestamp',{ascending:false}).limit(3000)),
     volunteerLogsQuery,
-    withEvent(db.from('extra_resource_logs').select('id,created_at,volunteers:scanner_id(id,name)',{count:'exact'}).eq('resource_id',req.params.id),req.event).order('created_at',{ascending:false}).limit(120)
+    withEvent(db.from('extra_resource_logs').select('id,created_at,volunteers:scanner_id(id,name)',{count:'exact'}).eq('resource_id',req.params.id),event).order('created_at',{ascending:false}).limit(120)
   ]);
   if(resource.error)throw resource.error;
   if(!resource.data)return res.status(404).json({message:'Resource not found'});
@@ -92,7 +92,7 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
   const sharedCodes=[...new Set(volunteerRows.map(item=>item.shared_badge_number).filter(Boolean))];
   const [cards,shared]=await Promise.all([
     cardCodes.length?readVolunteerCards('card_code,staff_id,staff_role',columns=>db.from('volunteer_qr_cards').select(columns).in('card_code',cardCodes)):{data:[]},
-    sharedCodes.length?withEvent(db.from('qr_badges').select('badge_number,holder:roster_volunteer_id(volunteer_id,name)').in('badge_number',sharedCodes),req.event):{data:[]}
+    sharedCodes.length?withEvent(db.from('qr_badges').select('badge_number,holder:roster_volunteer_id(volunteer_id,name)').in('badge_number',sharedCodes),event):{data:[]}
   ]);
   if(cards.error&&!['42P01','PGRST205'].includes(cards.error.code))throw cards.error;
   if(shared.error)throw shared.error;
@@ -170,6 +170,11 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
     volunteers,
     events:events.slice(0,120)
   });
+}
+router.get('/resources/:id/activity',async(req,res,next)=>{try{
+  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+  await resourceActivity(req,res,req.event);
 }catch(error){next(error);}});
 module.exports=router;
 module.exports.issueExtra=issueExtra;
+module.exports.resourceActivity=resourceActivity;

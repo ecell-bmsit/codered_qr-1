@@ -95,3 +95,28 @@ test('VentureX volunteers can issue an extra for VentureX only',async()=>{
     assert.deepEqual(calls,[['issue_extra_resource',{p_resource_id:resourceId,p_event_id:'vx',p_scanner_id:'staff',p_request_id:requestId}]]);
   });
 });
+
+test('VentureX staff can track who received an item, using VentureX records only',async()=>{
+  const scoped={};
+  await run({},async base=>{
+    db.from=table=>{
+      const rows={events:{id:'vx',event_key:'venturex26',status:'open'},staff_event_access:{staff_id:'staff'},participants:{id:'staff',event_id:'vx'},resources:{id:resourceId,name:'Lunch',category:'food',total_quantity:500,distributed_quantity:2}};
+      const lists={transactions:[{id:'t',user_id:'p',action:'claim',timestamp:'2026-12-30T07:00:00Z',participants:{id:'p',name:'Asha',participant_id:'VX-001',team_id:'Nova'},volunteers:{id:'staff',name:'Riya'}}]};
+      const q=chain(rows[table]?{data:rows[table],error:null}:{data:lists[table]||[],count:table==='extra_resource_logs'?1:0,error:null});
+      q.eq=(key,value)=>{if(key==='event_id')scoped[table]=value;return q;};
+      return q;
+    };
+    const url=base.replace('/api/operations/','/api/venturex/')+'/activity';
+    const get=(role,eventKey)=>fetch(url,{headers:{cookie:`token=${jwt.sign({role,userId:'staff',eventKey},process.env.JWT_SECRET)}`}});
+    assert.equal((await get('participant','venturex26')).status,403);
+    assert.equal((await get('volunteer','codered26')).status,403);
+    for(const role of ['volunteer','admin']){
+      const response=await get(role,'venturex26');
+      assert.equal(response.status,200);
+      const body=await response.json();
+      assert.equal(body.participants[0].participant.name,'Asha');assert.equal(body.participants[0].issuedBy,'Riya');
+      assert.equal(body.stats.extras,1);assert.equal(body.stats.remaining,498);
+    }
+    for(const table of ['resources','transactions','volunteer_resource_logs','extra_resource_logs'])assert.equal(scoped[table],'vx');
+  });
+});

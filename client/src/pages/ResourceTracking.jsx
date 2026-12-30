@@ -55,7 +55,7 @@ function DeskBack({onClick,to}){
   return <BackButton to={to}/>;
 }
 
-export function ResourceTracking(){
+export function ResourceTracking({apiRoot='/api/operations/resources',homePath='/'}){
   const [resources,setResources]=useState(null);
   const [section,setSection]=useState('');
   const [day,setDay]=useState('');
@@ -72,7 +72,7 @@ export function ResourceTracking(){
 
   useEffect(()=>{
     let active=true;
-    const load=()=>api('/api/operations/resources').then(result=>{if(active)setResources(result.resources);}).catch(cause=>{if(active)setError(cause.message);});
+    const load=()=>api(apiRoot).then(result=>{if(active)setResources(result.resources);}).catch(cause=>{if(active)setError(cause.message);});
     load();
     const timer=setInterval(load,15000);
     return()=>{active=false;clearInterval(timer);};
@@ -81,7 +81,7 @@ export function ResourceTracking(){
   useEffect(()=>{
     if(!selected){setData(null);return;}
     let active=true;
-    const load=()=>api(`/api/operations/resources/${selected}/activity`).then(result=>{
+    const load=()=>api(`${apiRoot}/${selected}/activity`).then(result=>{
       if(!active)return;
       setData(result);
       setError('');
@@ -89,7 +89,7 @@ export function ResourceTracking(){
     load();
     const timer=setInterval(load,15000);
     return()=>{active=false;clearInterval(timer);};
-  },[selected]);
+  },[selected,apiRoot]);
 
   useEffect(()=>{
     const last=viewRef.current;
@@ -205,7 +205,7 @@ export function ResourceTracking(){
 
   return <main className="shell volunteer-shell tracking-desk">
     <header>
-      <DeskBack onClick={drilled?goBack:undefined} to="/"/>
+      <DeskBack onClick={drilled?goBack:undefined} to={homePath}/>
       <div>
         <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
         <p>{intro}</p>
