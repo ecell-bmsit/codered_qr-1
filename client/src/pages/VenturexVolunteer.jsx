@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {api} from '../api';
 import {useInventory,useInventoryAction} from '../useInventory';
 import {useAuth} from '../auth';
-import {venturexBadgeNumber} from '../printedQr';
+import {venturexBadgeNumber,volunteerCardCode} from '../printedQr';
 import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 
 export function VenturexVolunteer(){
@@ -27,8 +27,9 @@ export function VenturexVolunteer(){
     setBusy(true);setMessage('');
     try{
       const code=venturexBadgeNumber(value);
-      if(!code)throw new Error('Scan a VentureX participant QR.');
-      const checked=await api(`/api/venturex/resources/${resource.id}/check?badgeId=${code}`);
+      const card=code?null:volunteerCardCode(value);
+      if(!code&&!card)throw new Error('Scan a VentureX participant QR or a volunteer card.');
+      const checked=await api(card?`/api/venturex/volunteer-cards/${card}/check?resourceId=${resource.id}`:`/api/venturex/resources/${resource.id}/check?badgeId=${code}`);
       setScan(checked);
     }catch(error){setMessage(error.message);}finally{setBusy(false);}
   }
@@ -36,12 +37,14 @@ export function VenturexVolunteer(){
     if(!scan||busy)return;
     setBusy(true);setMessage('');
     try{
-      const result=await submit(`/api/venturex/resources/${resource.id}/action`,{badgeId:scan.badgeId,action});
+      const result=scan.cardId
+        ?await submit(`/api/venturex/volunteer-cards/${scan.cardId}/action`,{resourceId:resource.id,action})
+        :await submit(`/api/venturex/resources/${resource.id}/action`,{badgeId:scan.badgeId,action});
       setMessage(result.message);
       setScan(null);
     }catch(error){setMessage(error.message);}finally{setBusy(false);refresh();}
   }
-  return <main className="shell volunteer-shell"><header><div><h1>VentureX volunteer desk</h1><p>Choose a resource, scan a QR, then confirm.</p></div><button type="button" className="secondary" onClick={logout}>Log out</button></header>
+  return <main className="shell volunteer-shell"><header><div><h1>VentureX volunteer desk</h1><p>Choose a resource, scan a participant QR or volunteer card, then confirm.</p></div><button type="button" className="secondary" onClick={logout}>Log out</button></header>
     {message&&!scan&&<p role="status" className="notice">{message}</p>}
     {error&&<p role="alert" className="error">{error}</p>}
     {resources===null&&!message&&!error&&<p role="status">Loading resources…</p>}
@@ -51,7 +54,7 @@ export function VenturexVolunteer(){
       <section className="panel"><h2>Challenge proofs</h2>{pending.length?pending.map(item=><article className="staff-row" key={item.id}><span>{item.proof_text}</span><button disabled={busy} onClick={()=>review(item.id,'approved')}>Approve</button><button disabled={busy} onClick={()=>review(item.id,'rejected')}>Reject</button></article>):<p>No pending VentureX proofs.</p>}</section></>}
     {resource&&<><button className="secondary" disabled={busy} onClick={()=>{setResource(null);setScan(null);}}>Change resource</button><h2>{resource.name}</h2><VolunteerQrCamera onScan={inspect} paused={busy||Boolean(scan)}/>
       {busy&&!scan&&<p role="status">Checking badge…</p>}
-      {scan&&<BadgeReview participant={scan.participant} number={scan.badgeId} resource={scan.resource}
+      {scan&&<BadgeReview participant={scan.participant} number={scan.badgeId||scan.cardId} kind={scan.kind} resource={scan.resource}
         busy={busy} error={message} blocked={!scan.resource.can_issue?'Cannot issue. Check stock and claim limit.':''}
         onAccept={()=>act('claim')} onReturn={scan.resource.can_return?()=>act('return'):null}
         onRevoke={()=>{discard();setScan(null);setMessage('');}}/>}

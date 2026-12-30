@@ -7,6 +7,7 @@ const {sendLoginCode}=require('./auth');
 const {handleFromName}=require('../handle');
 const {resourceEligibility,reissueReturnedBag}=require('./nfc');
 const {ensureTagId,badgeForTag}=require('./qr');
+const {validCard,cardIdentity,checkVolunteerResource,recordVolunteerResource}=require('./volunteerQr');
 const config=require('../config');
 const router=express.Router();
 const validBadge=value=>/^VX26(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|130)$/.test(value);
@@ -374,6 +375,22 @@ router.post('/resources/:resourceId/action',requireAuth,async(req,res,next)=>{tr
   if(result.error)return res.status(409).json({message:result.error.message});
   res.json({message:result.data.duplicate?'Action already recorded':`${result.data.resourceName} ${action==='claim'?'issued':'returned'} for ${result.data.participantName}`,result:result.data});
 }catch(error){next(error);}});
+
+// CodeRed volunteers use their printed vol cards for VentureX food. Claims count per event resource.
+function forVolunteerCard(handle){
+  return async(req,res,next)=>{try{
+    if(!validCard(req.params.code))return res.status(400).json({message:'Volunteer card must be vol001-vol070'});
+    const event=await venturexEvent();
+    if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
+    if(!(await volunteerFor(req.user,event.id)))return res.status(403).json({message:'VentureX volunteer access required'});
+    const identity=await cardIdentity(req.params.code);
+    if(identity?.missing)return res.status(503).json({message:'Volunteer cards are not configured yet'});
+    if(!identity)return res.status(404).json({message:'Volunteer card not found'});
+    await handle(req,res,event,identity);
+  }catch(error){next(error);}};
+}
+router.get('/volunteer-cards/:code/check',requireAuth,forVolunteerCard(checkVolunteerResource));
+router.post('/volunteer-cards/:code/action',requireAuth,forVolunteerCard(recordVolunteerResource));
 
 router.get('/pass',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();

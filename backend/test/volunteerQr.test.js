@@ -184,3 +184,40 @@ test('an original volunteer card links to one roster volunteer and tracks resour
     });
   }finally{db.from=original;db.rpc=originalRpc;}
 });
+
+test('a CodeRed volunteer card gets one VentureX meal, counted only in VentureX',async()=>{
+  const lunch='00000000-0000-4000-8000-000000000001',codered='00000000-0000-4000-8000-000000000009';
+  const tables={
+    events:[{id:'cr',event_key:'codered26',status:'open'},{id:'vx',event_key:'venturex26',status:'open'}],
+    participants:[{id:'staff',event_id:'vx'}],
+    staff_event_access:[{staff_id:'staff',staff_role:'volunteer',event_id:'vx'}],
+    volunteer_qr_cards:[{card_code:'vol008',staff_id:null,staff_role:null,holder:{volunteer_id:'VOL04',name:'Riya'}}],
+    resources:[{id:lunch,event_id:'vx',name:'Lunch',category:'food',total_quantity:500,distributed_quantity:0},{id:codered,event_id:'cr',name:'Day 1 Lunch',category:'food',total_quantity:500,distributed_quantity:1}],
+    volunteer_resource_logs:[{roster_volunteer_id:'VOL04',resource_id:codered,action:'claim',event_id:'cr',request_id:'old'}]
+  };
+  const original=db.from;
+  db.from=name=>{
+    const filters=[];let change=null;
+    const run=()=>{const rows=tables[name].filter(row=>filters.every(f=>f(row)));if(change)rows.forEach(row=>Object.assign(row,change));return rows;};
+    const q={select:()=>q,eq:(k,v)=>{filters.push(r=>r[k]===v);return q;},is:(k,v)=>{filters.push(r=>(r[k]??null)===v);return q;},in:(k,v)=>{filters.push(r=>v.includes(r[k]));return q;},
+      update:v=>{change=v;return q;},insert:async row=>{tables[name].push(row);return {error:null};},
+      maybeSingle:async()=>{const row=run()[0];return {data:row?{...row}:null,error:null};},then:(resolve,reject)=>Promise.resolve({data:run(),error:null}).then(resolve,reject)};
+    return q;
+  };
+  const cookie=(role,eventKey)=>`token=${jwt.sign({role,userId:'staff',eventKey},process.env.JWT_SECRET)}`;
+  try{await request(async base=>{
+    const card=`${base}/api/venturex/volunteer-cards/vol008`;
+    const headers={cookie:cookie('volunteer','venturex26'),'content-type':'application/json'};
+    const act=(resourceId,requestId,extra=headers)=>fetch(`${card}/action`,{method:'POST',headers:extra,body:JSON.stringify({resourceId,action:'claim',requestId})});
+    assert.equal((await fetch(`${card}/check?resourceId=${lunch}`)).status,401);
+    assert.equal((await act(lunch,'00000000-0000-4000-8000-000000000002',{...headers,cookie:cookie('participant','venturex26')})).status,403);
+    assert.equal((await act(lunch,'00000000-0000-4000-8000-000000000002',{...headers,cookie:cookie('volunteer','codered26')})).status,403);
+    const checked=await (await fetch(`${card}/check?resourceId=${lunch}`,{headers})).json();
+    assert.equal(checked.participant.name,'Riya');assert.equal(checked.resource.can_issue,true);
+    assert.equal((await act(codered,'00000000-0000-4000-8000-000000000002')).status,404);
+    assert.equal((await act(lunch,'00000000-0000-4000-8000-000000000002')).status,200);
+    assert.equal((await act(lunch,'00000000-0000-4000-8000-000000000003')).status,409);
+    assert.equal(tables.resources[0].distributed_quantity,1);assert.equal(tables.resources[1].distributed_quantity,1);
+    assert.equal(tables.volunteer_resource_logs.at(-1).event_id,'vx');
+  });}finally{db.from=original;}
+});

@@ -274,3 +274,5 @@ router.patch('/qr/:code/unassign',requireAuth,async(req,res,next)=>{try{
 module.exports=router;
 module.exports.checkVolunteerResource=checkVolunteerResource;
 module.exports.recordVolunteerResource=recordVolunteerResource;
+module.exports.cardIdentity=cardIdentity;
+module.exports.validCard=validCard;
