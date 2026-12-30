@@ -46,8 +46,7 @@ const menuSections=[
   ]},
   {title:'Player tools',tools:[
     ['/venturex/scan','scan','Scan player QR'],['/venturex/network','people','Network'],
-    ['/venturex/profile','edit','My player card'],['/venturex/challenges','schedule','Challenges'],
-    ['/venturex/games','gamepad','Games']
+    ['/venturex/profile','edit','My player card']
   ]}
 ];
 export function VenturexMenu(){

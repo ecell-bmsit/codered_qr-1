@@ -84,7 +84,7 @@ function Instruments({ready,phone,onBack,venturex,timer,skin}){
           :<button type="button" onClick={onBack}><Icon name="back"/>Back</button>}
         {phone?<button type="button" onClick={onBack}><Icon name="back"/>Back</button>
           :<NavLink to={venturex?'/venturex/map':'/campus-map'} aria-label="Campus map"><Icon name="map"/>Map</NavLink>}
-        <NavLink to={venturex?'/venturex/games':'/game'} aria-label={venturex?'Games':'Village'}><Icon name={venturex?'gamepad':'village'}/>{venturex?'Games':'Village'}</NavLink>
+        <NavLink to={venturex?'/venturex/pass':'/game'} aria-label={venturex?'My event pass':'Village'}><Icon name={venturex?'pass':'village'}/>{venturex?'Pass':'Village'}</NavLink>
       </nav>:skin?<SkinMatrix skin={skin}/>:<MailMatrix/>}
     </div>
   </div>;

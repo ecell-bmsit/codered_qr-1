@@ -167,7 +167,18 @@ test('VentureX sessions are denied remaining CodeRed APIs and CodeRed sessions a
   try{await request(async base=>{
     for(const path of ['/api/operations/wifi','/api/winter','/api/nfc/my-tag','/api/admin/roster','/api/operations/resources'])assert.equal((await fetch(base+path,{headers:{cookie:venturex}})).status,403);
     assert.equal((await fetch(base+'/api/nfc/volunteer-action',{method:'POST',headers:{cookie:venturex,'content-type':'application/json'},body:'{}'})).status,403);
-    for(const path of ['/api/venturex/wifi','/api/venturex/challenges','/api/venturex/pass','/api/venturex/games/snake/leaderboard','/api/venturex/event'])assert.equal((await fetch(base+path,{headers:{cookie:codered}})).status,403);
+    for(const path of ['/api/venturex/wifi','/api/venturex/challenges','/api/venturex/pass','/api/venturex/event'])assert.equal((await fetch(base+path,{headers:{cookie:codered}})).status,403);
+  });}finally{restore();}
+});
+test('VentureX participants cannot reach challenges or games',async()=>{
+  const restore=stub({events:[{id:'vx',event_key:'venturex26',status:'open'}],participants:[{id:'vx-person',event_id:'vx'}]});
+  const cookie=`token=${jwt.sign({role:'participant',userId:'vx-person',eventId:'vx',eventKey:'venturex26'},process.env.JWT_SECRET)}`;
+  try{await request(async base=>{
+    assert.equal((await fetch(`${base}/api/venturex/event`,{headers:{cookie}})).status,200);
+    assert.equal((await fetch(`${base}/api/venturex/challenges`,{headers:{cookie}})).status,403);
+    assert.equal((await fetch(`${base}/api/venturex/challenges/submit`,{method:'POST',headers:{cookie}})).status,404);
+    assert.equal((await fetch(`${base}/api/venturex/games/snake/leaderboard`,{headers:{cookie}})).status,404);
+    assert.equal((await fetch(`${base}/api/venturex/games/snake/score`,{method:'POST',headers:{cookie}})).status,404);
   });}finally{restore();}
 });
 test('CodeRed staff session cannot use VentureX administration APIs',async()=>{

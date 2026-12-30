@@ -1,7 +1,7 @@
 import {QrBadge} from './pages/QrBadge';
 import {VenturexBadge} from './pages/VenturexBadge';
 import {VenturexHome,VenturexProfile,VenturexMenu} from './pages/VenturexHome';
-import {VenturexPass,VenturexScan,VenturexNetwork,VenturexPublicProfile,VenturexEvent,VenturexWifi,VenturexChallenges,VenturexSeating,VolunteerQrCard} from './pages/VenturexPages';
+import {VenturexPass,VenturexScan,VenturexNetwork,VenturexPublicProfile,VenturexEvent,VenturexWifi,VenturexSeating,VolunteerQrCard} from './pages/VenturexPages';
 import {VenturexVolunteer} from './pages/VenturexVolunteer';
 import {VenturexAdmin} from './pages/VenturexAdmin';
 import React from 'react';
@@ -58,10 +58,8 @@ const portalRoutes = <>
   <Route path="/venturex/p/:username" element={<VenturexPublicProfile/>}/>
   <Route path="/venturex/event" element={<VenturexGuard><VenturexEvent/></VenturexGuard>}/>
   <Route path="/venturex/wifi" element={<VenturexGuard><VenturexWifi/></VenturexGuard>}/>
-  <Route path="/venturex/challenges" element={<VenturexGuard><VenturexChallenges/></VenturexGuard>}/>
   <Route path="/venturex/seating" element={<VenturexGuard><VenturexSeating/></VenturexGuard>}/>
   <Route path="/venturex/map" element={<VenturexGuard><CampusMap homePath="/venturex" title="VentureX campus map" hideBack/></VenturexGuard>}/>
-  <Route path="/venturex/games/:id?" element={<VenturexGuard><React.Suspense fallback={<Loading/>}><GamingCorner apiRoot="/api/venturex/games" lobbyPath="/venturex/games"/></React.Suspense></VenturexGuard>}/>
   <Route path="/venturex/volunteer" element={<VenturexStaffGuard><VenturexVolunteer/></VenturexStaffGuard>}/>
   <Route path="/venturex/admin" element={<VenturexAdminGuard><VenturexAdmin/></VenturexAdminGuard>}/>
   <Route path="/wifi" element={<ParticipantGuard><Wifi/></ParticipantGuard>}/>

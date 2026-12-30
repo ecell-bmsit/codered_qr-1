@@ -109,30 +109,6 @@ export function VenturexWifi(){
   </main>;
 }
 
-export function VenturexChallenges(){
-  const [data,setData]=useState(null);
-  const [message,setMessage]=useState('');
-  const [busy,setBusy]=useState(false);
-  async function load(){try{setData(await api('/api/venturex/challenges'));}catch(cause){setMessage(cause.message);}}
-  useEffect(()=>{load();},[]);
-  const open=data?.timer?.started_at&&Date.parse(data.timer.ends_at)>Date.now()&&!data.timer.finalized_at;
-  async function submit(event,taskId){
-    event.preventDefault();setBusy(true);setMessage('');
-    try{await api('/api/venturex/challenges/submit',{method:'POST',body:JSON.stringify({taskId,proof:new FormData(event.currentTarget).get('proof')})});setMessage('Proof sent.');await load();}
-    catch(cause){setMessage(cause.message);}finally{setBusy(false);}
-  }
-  return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Challenges</h1></div></header>
-    {message&&<p role="status">{message}</p>}
-    {!data&&!message&&<p role="status">Loading challenges…</p>}
-    {data?.tasks?.length===0&&<p>No challenges have been published yet.</p>}
-    {data&&!open&&<p className="notice">{data.timer?.finalized_at?'Results are finalized. Submissions are closed.':data.timer?.started_at?'The submission period has ended.':'Submissions open when the VentureX timer starts.'}</p>}
-    {(data?.tasks||[]).map(task=><section className="panel" key={task.id}><h2>{task.title}</h2><p>{task.description}</p><p>{task.points} pts</p>
-      {task.submission?<p>Status: {task.submission.status}</p>:<form onSubmit={event=>submit(event,task.id)}><label>Proof<textarea name="proof" required maxLength={2000}/></label><button disabled={busy||!open}>Send for review</button></form>}
-    </section>)}
-    {data?.leaderboard?.length>0&&<section className="panel"><h2>Leaderboard</h2><ol>{data.leaderboard.map(row=><li key={row.id}>{row.name} · {row.points} pts</li>)}</ol></section>}
-  </main>;
-}
-
 export function VenturexSeating(){
   const [data,setData]=useState(null);
   const [error,setError]=useState('');

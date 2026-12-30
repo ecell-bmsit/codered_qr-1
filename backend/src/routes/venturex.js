@@ -400,30 +400,6 @@ router.post('/badges/issue',requireAuth,async(req,res,next)=>{try{
   res.status(201).json({tagId:tag.data.id,participant:participant.data});
 }catch(error){next(error);}});
 
-const GAME_IDS=new Set(['snake','pong','bricks','dodge','memory']);
-router.get('/games/:id/leaderboard',requireAuth,async(req,res,next)=>{try{
-  if(!GAME_IDS.has(req.params.id))return res.status(404).json({message:'Unknown game'});
-  const event=await venturexEvent();
-  if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
-  if(!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX access required'});
-  const result=await db.from('game_scores').select('participant_id,score,participants(name,username)').eq('game_id',req.params.id).eq('event_id',event.id).order('score',{ascending:req.params.id==='memory'}).order('updated_at',{ascending:true}).limit(50);
-  if(result.error)throw result.error;
-  res.json({leaders:(result.data||[]).map((row,i)=>({rank:i+1,id:row.participant_id,name:row.participants?.username||row.participants?.name||'Participant',score:row.score}))});
-}catch(error){next(error);}});
-router.post('/games/:id/score',requireAuth,async(req,res,next)=>{try{
-  if(req.user.role!=='participant')return res.status(403).json({message:'Participant access required'});
-  if(!GAME_IDS.has(req.params.id))return res.status(404).json({message:'Unknown game'});
-  const event=await venturexEvent();
-  if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
-  if(!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX participant access required'});
-  const score=req.body?.score;
-  if(!Number.isInteger(score)||score<0||score>1000000)return res.status(400).json({message:'Invalid score'});
-  if(req.params.id==='memory'&&score<8)return res.status(400).json({message:'Finish the game first'});
-  const result=await db.rpc('submit_game_score',{p_participant_id:req.user.userId,p_game_id:req.params.id,p_score:score});
-  if(result.error)throw result.error;
-  res.json({saved:true});
-}catch(error){next(error);}});
-
 function publicProfile(p){return{name:p.name,participantId:p.participant_id,teamId:p.team_id,track:p.track,username:p.username,bio:p.bio,avatarKey:p.avatar_key||'byte',linkedin:safeUrl(p.linkedin_url),portfolio:safeUrl(p.portfolio_url)};}
 router.get('/network/stats',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
@@ -552,7 +528,7 @@ const VX_TASKS=['d0260000-0000-4000-8000-000000000001','d0260000-0000-4000-8000-
 router.get('/challenges',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
   if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
-  if(!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX access required'});
+  if(!['admin','volunteer'].includes(req.user.role)||!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX staff access required'});
   const [timer,tasks,submissions]=await Promise.all([
     db.from('venturex_timer').select('*').eq('id',1).maybeSingle(),
     db.from('tasks').select('id,title,description,points,category').eq('event_id',event.id).in('id',VX_TASKS),
@@ -562,7 +538,6 @@ router.get('/challenges',requireAuth,async(req,res,next)=>{try{
   if(timer.error||['PGRST205','42P01','42703'].includes(tasks.error?.code)||['PGRST205','42P01','42703'].includes(submissions.error?.code))return res.status(503).json({message:'Run migration 020 to enable VentureX challenges.'});
   if(tasks.error)throw tasks.error;if(submissions.error)throw submissions.error;
   const rows=submissions.data||[];
-  const mine=req.user.role==='participant'?rows.filter(row=>row.user_id===req.user.userId):[];
   const leaders=Object.values(rows.filter(row=>row.status==='approved').reduce((acc,row)=>{
     const current=acc[row.user_id]||{id:row.user_id,name:(Array.isArray(row.participants)?row.participants[0]:row.participants)?.name||'Participant',points:0};
     current.points+=row.points||0;acc[row.user_id]=current;return acc;
@@ -570,23 +545,10 @@ router.get('/challenges',requireAuth,async(req,res,next)=>{try{
   res.json({
     timer:timer.data||{started_at:null,ends_at:null,finalized_at:null},
     serverNow:new Date().toISOString(),
-    tasks:(tasks.data||[]).map(task=>({...task,submission:mine.find(row=>row.task_id===task.id)||null})),
-    pending:['admin','volunteer'].includes(req.user.role)?rows.filter(row=>row.status==='pending'):[],
+    tasks:tasks.data||[],
+    pending:rows.filter(row=>row.status==='pending'),
     leaderboard:leaders
   });
-}catch(error){next(error);}});
-router.post('/challenges/submit',requireAuth,async(req,res,next)=>{try{
-  const event=await venturexEvent();
-  if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
-  if(req.user.role!=='participant'||!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX participant access required'});
-  const proof=String(req.body.proof||'').trim();
-  if(!VX_TASKS.includes(req.body.taskId)||proof.length<1||proof.length>2000)return res.status(400).json({message:'Choose a challenge and add proof'});
-  const timer=await db.from('venturex_timer').select('*').eq('id',1).maybeSingle();
-  if(timer.error)throw timer.error;
-  if(!timer.data?.started_at||Date.now()<Date.parse(timer.data.started_at)||Date.now()>=Date.parse(timer.data.ends_at)||timer.data.finalized_at)return res.status(423).json({message:'VentureX challenge submissions are closed'});
-  const result=await db.from('winter_submissions').insert({user_id:req.user.userId,task_id:req.body.taskId,proof_text:proof,event_id:event.id});
-  if(result.error)return res.status(409).json({message:result.error.code==='23505'?'You already submitted this challenge.':'Could not save this proof.'});
-  res.status(201).json({message:'Proof sent to the volunteers.'});
 }catch(error){next(error);}});
 router.post('/challenges/action',requireAuth,async(req,res,next)=>{try{
   const event=await venturexEvent();
