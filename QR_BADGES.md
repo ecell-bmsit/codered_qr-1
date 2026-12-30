@@ -14,6 +14,8 @@ Give each team a packet of printed QRs. While creating their player card (`/prof
 
 Fix a wrong scan with **Unlink badge** on `/admin/tags`. To free every CodeRed badge before handing packets out, run `node scripts/unlink_qr_badges.js` in `backend` for a dry run, then add `--confirm`. It saves a backup in `backend/backups/`; undo with `--restore <file>`.
 
+VentureX works the same way: on `/venturex/profile`, each participant scans any free `VX26001`–`VX26130` QR (`POST /api/venturex/qr/:code/claim`). To fix a wrong scan, an administrator marks that badge lost on `/venturex/admin`, which frees the number.
+
 ## Assign the final roster manually
 
 Import participant details using the existing roster importer. Keep badge numbers as text when editing `output/qr-badges-CR26001-CR26250/badge-mapping.csv`.

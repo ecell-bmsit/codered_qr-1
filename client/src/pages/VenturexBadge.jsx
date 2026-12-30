@@ -27,7 +27,11 @@ export function VenturexBadge(){
   const p=result?.participant;
   return <main className="center"><section className="panel profile-card">
     <p className="eyebrow">VENTUREX 26</p><h1>Badge {code}</h1>
-    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<p>This badge has not been assigned. Visit the registration desk.</p>:result?.status==='login_required'?<><p>Sign in to view this participant badge.</p><Link to="/login">VentureX login</Link></>:result?.status==='assigned'&&p?<>
+    {error?<p role="alert">{error}</p>:result?.status==='unassigned'?<>
+      <p>This QR is not linked to anyone yet.</p>
+      {!user?<><p>To make it yours, log in and scan it while creating your player card.</p><Link to="/login?event=venturex">VentureX login</Link></>
+        :user.role==='participant'&&user.eventKey==='venturex26'&&<Link to="/venturex/profile">Scan it on my player card</Link>}
+    </>:result?.status==='login_required'?<><p>Sign in to view this participant badge.</p><Link to="/login?event=venturex">VentureX login</Link></>:result?.status==='assigned'&&p?<>
       <h2>{p.name}</h2>
       {p.username&&<p>@{p.username}</p>}
       {p.bio&&<p>{p.bio}</p>}

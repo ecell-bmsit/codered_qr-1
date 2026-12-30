@@ -5,6 +5,8 @@ import {useAuth} from '../auth';
 import {Icon,Readout} from '../arcade';
 import {ProgramTabs} from '../Program';
 import {readVenturexCache,rememberVenturexHome} from '../venturexCache';
+import {venturexBadgeNumber} from '../printedQr';
+import {QrLink} from './QrLink';
 
 export function VenturexHome(){
   const {user}=useAuth();
@@ -66,19 +68,21 @@ export function VenturexProfile(){
   const [form,setForm]=useState(null);
   const [status,setStatus]=useState('');
   const [saving,setSaving]=useState(false);
-  function loadProfile(){setStatus('');api('/api/venturex/me').then(({participant})=>setForm(participant)).catch(error=>setStatus(error.message));}
+  const [badge,setBadge]=useState(null);
+  function loadProfile(){setStatus('');Promise.all([api('/api/venturex/me'),api('/api/venturex/pass')]).then(([me,pass])=>{setBadge(pass.badge);setForm(me.participant);}).catch(error=>setStatus(error.message));}
   useEffect(()=>{loadProfile();},[]);
   if(!form)return <main className="channel tv-wait"><p role={status?'alert':'status'}>{status||'Loading profile…'}</p>{status&&<button type="button" onClick={loadProfile}>Retry loading</button>}</main>;
   const firstRun=!user.onboardingCompleted&&!form.onboarding_completed;
   const handle=handleFromName(form.name)||form.username||'';
   const set=(key,value)=>setForm({...form,[key]:value});
-  async function save(event){event.preventDefault();setSaving(true);setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}finally{setSaving(false);}}
-  return <main className="shell narrow"><section className="panel"><h1>{firstRun?'Create your player card':'Edit your player card'}</h1>{firstRun&&<p className="muted">Your name and handle are set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
+  async function save(event){event.preventDefault();if(firstRun&&!badge){setStatus('Scan your VentureX QR first.');return;}setSaving(true);setStatus('Saving…');try{await api('/api/venturex/me',{method:'PATCH',body:JSON.stringify({bio:form.bio||'',linkedin_url:form.linkedin_url||'',portfolio_url:form.portfolio_url||''})});await refresh();navigate('/venturex',{replace:true});}catch(error){setStatus(error.message);}finally{setSaving(false);}}
+  return <main className="shell narrow"><section className="panel"><h1>{firstRun?'Create your player card':'Edit your player card'}</h1>{firstRun&&<p className="muted">Scan your QR to finish. Your name and handle are set automatically. Add a bio or links if you like; you can also add them later.</p>}<form className="profile-form" onSubmit={save}>
     <label>Name<input value={form.name||''} readOnly aria-readonly="true" aria-describedby="name-note"/><small id="name-note" className="muted">Fixed to {form.email||'your registered email'}. If it is wrong, ask the help desk.</small></label>
     <label>Handle<input value={handle} readOnly aria-readonly="true" aria-describedby="handle-note"/><small id="handle-note" className="muted">Locked. Built from your name as firstname_middlename_lastname.</small></label>
     <label>Bio<small className="muted">{(form.bio||'').length}/180</small><textarea rows="3" value={form.bio||''} onChange={event=>set('bio',event.target.value)} maxLength="180"/></label>
     <label>LinkedIn URL (optional)<input type="url" maxLength="500" value={form.linkedin_url||''} onChange={event=>set('linkedin_url',event.target.value)}/></label>
     <label>Portfolio URL (optional)<input type="url" maxLength="500" value={form.portfolio_url||''} onChange={event=>set('portfolio_url',event.target.value)}/></label>
+    <QrLink number={badge?.badgeId} readNumber={venturexBadgeNumber} claimPath={code=>`/api/venturex/qr/${code}/claim`} hint="Take any unused VentureX QR and scan it." invalid="That is not a VentureX QR. Scan one with a VX26 number." onLinked={value=>{setBadge(value);setStatus('');}}/>
     {status&&<p role="status" className="muted">{status}</p>}<button disabled={saving}>{saving?'SAVING…':firstRun?'CREATE PLAYER CARD':'SAVE PLAYER CARD'}</button>
   </form></section></main>;
 }

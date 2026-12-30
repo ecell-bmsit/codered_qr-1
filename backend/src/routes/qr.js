@@ -357,3 +357,4 @@ router.patch('/:number/revoke',requireAuth,async(req,res,next)=>{try{
   res.json({message:req.body.status==='lost'?'Badge marked lost. This printed number stays bound to the inactive identity.':'Badge revoked',badgeNumber:req.params.number});
 }catch(error){next(error);}});
 module.exports=router;
+Object.assign(module.exports,{ensureTagId,badgeForTag});

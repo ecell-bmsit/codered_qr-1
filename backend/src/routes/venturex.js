@@ -6,6 +6,7 @@ const {limiter,fail,succeed}=require('../rateLimit');
 const {sendLoginCode}=require('./auth');
 const {handleFromName}=require('../handle');
 const {resourceEligibility,reissueReturnedBag}=require('./nfc');
+const {ensureTagId,badgeForTag}=require('./qr');
 const config=require('../config');
 const router=express.Router();
 const validBadge=value=>/^VX26(?:00[1-9]|0[1-9][0-9]|1[0-2][0-9]|130)$/.test(value);
@@ -295,6 +296,32 @@ router.put('/qr/:code/assignment',requireAuth,async(req,res,next)=>{try{
   if(assigned.error)throw assigned.error;
   if(!assigned.data)return res.status(409).json({message:'Badge is unavailable or already assigned'});
   res.json({assigned:true,badgeId:req.params.code});
+}catch(error){next(error);}});
+
+// Onboarding: a participant scans any free VentureX QR and it becomes theirs.
+// The update only matches a free badge and tag_id is unique, so simultaneous scans cannot share one.
+router.post('/qr/:code/claim',requireAuth,async(req,res,next)=>{try{
+  const code=req.params.code;
+  if(!validBadge(code))return res.status(400).json({message:'Badge ID must be VX26001-VX26130'});
+  const event=await venturexEvent();
+  if(!event)return res.status(503).json({message:'VentureX is not configured yet'});
+  if(req.user.role!=='participant'||!(await allowed(req.user,event.id)))return res.status(403).json({message:'VentureX participant access required'});
+  const done=()=>res.json({message:`${code} is now linked to your profile.`,badge:{badgeId:code,path:`/venturex/qr/${code}`}});
+  const alreadyLinked=mine=>mine===code?done():res.status(409).json({message:`Your profile is already linked to ${mine}. Ask an organizer if you need to change it.`});
+  const taken=()=>res.status(409).json({message:`${code} is already linked to someone else. Scan another QR.`});
+  const badge=await db.from('qr_badges').select('badge_number,tag_id').eq('badge_number',code).eq('event_id',event.id).maybeSingle();
+  if(badge.error)throw badge.error;
+  if(!badge.data)return res.status(404).json({message:'VentureX badge not found'});
+  const tagId=await ensureTagId(req.user.userId,event);
+  if(!tagId)return res.status(409).json({message:'Could not prepare your badge. Scan again.'});
+  const mine=await badgeForTag(tagId,event);
+  if(mine)return alreadyLinked(mine);
+  if(badge.data.tag_id)return taken();
+  const linked=await db.from('qr_badges').update({tag_id:tagId,assigned_at:new Date().toISOString(),assigned_by:req.user.userId}).eq('badge_number',code).eq('event_id',event.id).is('tag_id',null).select('badge_number').maybeSingle();
+  if(linked.error&&linked.error.code!=='23505')throw linked.error;
+  if(linked.data)return done();
+  const now=await badgeForTag(tagId,event);
+  return now?alreadyLinked(now):taken();
 }catch(error){next(error);}});
 
 router.get('/resources',requireAuth,async(req,res,next)=>{try{

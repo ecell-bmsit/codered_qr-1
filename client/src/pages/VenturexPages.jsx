@@ -11,7 +11,7 @@ export function VenturexPass(){
   return <main className="shell narrow"><header><div><p className="eyebrow">VENTUREX 26</p><h1>Event pass</h1></div></header>
     {error&&<p role="alert">{error}</p>}
     {badge===undefined&&!error&&<p role="status">Checking badge…</p>}
-    {badge===null&&<p>No VentureX badge is assigned yet. Visit the registration desk.</p>}
+    {badge===null&&<p>No VentureX QR is linked to you yet. <Link to="/venturex/profile">Scan one on my player card</Link></p>}
     {badge&&<section className="panel"><h2>{badge.badgeId}</h2><p>Show this QR number at meals and help desks.</p><Link to={badge.path}>Open badge page</Link></section>}
   </main>;
 }

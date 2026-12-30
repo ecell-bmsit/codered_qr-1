@@ -81,3 +81,47 @@ test('only an admin can unlink, and lost badges stay bound',()=>setup(async(call
   tables.participant_tags.find(tag=>tag.id==='tag-b').status='lost';
   assert.equal((await call('admin','CR26010/unlink',admin)).status,409);
 }));
+
+// VentureX uses the same rules on its own badges.
+async function setupVenturex(fn,status='open'){
+  const original=db.from;const mock=store();db.from=mock.from;
+  mock.tables.events.push({id:'vx',event_key:'venturex26',status});
+  for(const id of ['va','vb'])mock.tables.participants.push({id,event_id:'vx',name:id,email:`${id}@x.in`,participant_id:`VX-${id}`});
+  for(const badge_number of ['VX26001','VX26002'])mock.tables.qr_badges.push({badge_number,tag_id:null,assigned_at:null,event_id:'vx'});
+  const server=createApp().listen(0);
+  const call=async(userId,path,{role='participant',eventKey='venturex26',method='POST'}={})=>{
+    const headers=userId?{cookie:`token=${jwt.sign({role,userId,eventKey},process.env.JWT_SECRET)}`}:{};
+    const response=await fetch(`http://127.0.0.1:${server.address().port}/api/venturex/${path}`,{method,headers});
+    return {status:response.status,body:await response.json()};
+  };
+  const linked=number=>mock.tables.qr_badges.find(row=>row.badge_number===number).tag_id;
+  try{await fn(call,linked,mock.tables);}finally{db.from=original;await new Promise(resolve=>server.close(resolve));}
+}
+test('a VentureX participant links one free badge and sees it on their pass',()=>setupVenturex(async(call,linked,tables)=>{
+  assert.equal((await call('va','pass',{method:'GET'})).body.badge,null);
+  const first=await call('va','qr/VX26001/claim');
+  assert.equal(first.status,200);assert.deepEqual(first.body.badge,{badgeId:'VX26001',path:'/venturex/qr/VX26001'});
+  assert.equal(tables.participant_tags.find(tag=>tag.participant_id==='va').event_id,'vx');
+  assert.equal((await call('va','qr/VX26001/claim')).status,200);
+  assert.equal((await call('va','pass',{method:'GET'})).body.badge.badgeId,'VX26001');
+  assert.match((await call('vb','qr/VX26001/claim')).body.message,/someone else/);
+  const second=await call('va','qr/VX26002/claim');
+  assert.equal(second.status,409);assert.match(second.body.message,/already linked to VX26001/);
+  assert.equal(linked('VX26002'),null);
+}));
+test('simultaneous VentureX scans of one badge link only one person',()=>setupVenturex(async call=>{
+  const results=await Promise.all([call('va','qr/VX26001/claim'),call('vb','qr/VX26001/claim')]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+}));
+test('VentureX linking rejects other events, staff, guests and unknown numbers',()=>setupVenturex(async(call,linked)=>{
+  assert.equal((await call(null,'qr/VX26001/claim')).status,401);
+  assert.equal((await call('a','qr/VX26001/claim',{eventKey:'codered26'})).status,403);
+  assert.equal((await call('admin','qr/VX26001/claim',{role:'admin'})).status,403);
+  assert.equal((await call('va','qr/CR26010/claim')).status,400);
+  assert.equal((await call('va','qr/VX26131/claim')).status,400);
+  assert.equal(linked('VX26001'),null);
+}));
+test('VentureX linking is closed until the event opens',()=>setupVenturex(async(call,linked)=>{
+  assert.equal((await call('va','qr/VX26001/claim')).status,403);
+  assert.equal(linked('VX26001'),null);
+},'preparing'));
