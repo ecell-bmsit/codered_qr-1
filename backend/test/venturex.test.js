@@ -174,7 +174,9 @@ test('VentureX participants cannot reach challenges or games',async()=>{
   const restore=stub({events:[{id:'vx',event_key:'venturex26',status:'open'}],participants:[{id:'vx-person',event_id:'vx'}]});
   const cookie=`token=${jwt.sign({role:'participant',userId:'vx-person',eventId:'vx',eventKey:'venturex26'},process.env.JWT_SECRET)}`;
   try{await request(async base=>{
-    assert.equal((await fetch(`${base}/api/venturex/event`,{headers:{cookie}})).status,200);
+    const event=await fetch(`${base}/api/venturex/event`,{headers:{cookie}});
+    assert.equal(event.status,200);
+    assert.deepEqual((await event.json()).schedule[0].events.map(item=>item.title),['Inauguration Ceremony','Pitching Session 1','Networking Lunch','Pitching Session 2']);
     assert.equal((await fetch(`${base}/api/venturex/challenges`,{headers:{cookie}})).status,403);
     assert.equal((await fetch(`${base}/api/venturex/challenges/submit`,{method:'POST',headers:{cookie}})).status,404);
     assert.equal((await fetch(`${base}/api/venturex/games/snake/leaderboard`,{headers:{cookie}})).status,404);

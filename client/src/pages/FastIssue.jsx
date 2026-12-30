@@ -4,8 +4,29 @@ import {preloadVolunteerQrCamera,VolunteerQrCamera} from './VolunteerQrCamera';
 import {useEffect,useRef,useState} from 'react';
 import {api} from '../api';
 import {useInventoryAction} from '../useInventory';
-import {coderedBadgeNumber,volunteerCardCode} from '../printedQr';
+import {coderedBadgeNumber,venturexBadgeNumber,volunteerCardCode} from '../printedQr';
 import {remaining} from '../resourceGroups';
+
+// Both events share this desk. Only the badge numbers and endpoints differ.
+const encode=encodeURIComponent;
+export const coderedDesk={
+  readBadge:coderedBadgeNumber,
+  check:(number,volunteer,resourceId)=>`${volunteer?'/api/volunteer/qr':'/api/qr'}/${encode(number)}/check?resourceId=${encode(resourceId)}`,
+  action:(number,volunteer)=>`${volunteer?'/api/volunteer/qr':'/api/qr'}/${encode(number)}/action`,
+  body:(number,resourceId,action)=>({resourceId,action}),
+  extra:resourceId=>`/api/operations/resources/${resourceId}/extra`
+};
+export const venturexDesk={
+  readBadge:venturexBadgeNumber,
+  check:(number,volunteer,resourceId)=>volunteer
+    ?`/api/venturex/volunteer-cards/${encode(number)}/check?resourceId=${encode(resourceId)}`
+    :`/api/venturex/resources/${encode(resourceId)}/check?badgeId=${encode(number)}`,
+  action:(number,volunteer,resourceId)=>volunteer
+    ?`/api/venturex/volunteer-cards/${encode(number)}/action`
+    :`/api/venturex/resources/${encode(resourceId)}/action`,
+  body:(number,resourceId,action)=>({resourceId,badgeId:number,action}),
+  extra:resourceId=>`/api/venturex/resources/${resourceId}/extra`
+};
 
 function heldCount(resource){
   if(resource.team_scoped)return resource.active_quantity??resource.claim_count;
@@ -22,7 +43,7 @@ function blockReason(resource,action){
   return resource.can_issue?'':'Cannot issue this item.';
 }
 
-export function FastIssue({resources,refresh,empty='No items on this page.',allowReturn=false,fixed=false}){
+export function FastIssue({resources,refresh,empty='No items on this page.',allowReturn=false,fixed=false,desk=coderedDesk}){
   const {submit,discard}=useInventoryAction();
   const [armedId,setArmedId]=useState(fixed?resources[0].id:null);
   const armed=resources.find(item=>item.id===armedId);
@@ -66,9 +87,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     setPending({number,status:'loading'});
     try{
       const volunteer=Boolean(current.volunteer);
-      const body=await api(volunteer
-        ?`/api/volunteer/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`
-        :`/api/qr/${encodeURIComponent(number)}/check?resourceId=${encodeURIComponent(current.id)}`);
+      const body=await api(desk.check(number,volunteer,current.id));
       if(seq!==lookupSeq.current)return;
       beep(true);
       setPending({number,status:'ready',kind:body.kind==='volunteer'||volunteer?'volunteer':'participant',participant:body.participant,resource:body.resource});
@@ -109,10 +128,8 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     setBusy(true);
     setError('');
     try{
-      const path=volunteerCardCode(pending.number)
-        ?`/api/volunteer/qr/${encodeURIComponent(pending.number)}/action`
-        :`/api/qr/${encodeURIComponent(pending.number)}/action`;
-      const result=await submit(path,{resourceId:armed.id,action});
+      const path=desk.action(pending.number,Boolean(volunteerCardCode(pending.number)),armed.id);
+      const result=await submit(path,desk.body(pending.number,armed.id,action));
       recent.current.set(`${pending.number}:${armed.id}`,Date.now());
       push(true,result.message);
       setPending(null);
@@ -137,7 +154,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
     setBusy(true);
     setError('');
     try{
-      const result=await submit(`/api/operations/resources/${extra.id}/extra`,{});
+      const result=await submit(desk.extra(extra.id),{});
       push(true,result.message);
       setExtraId(null);
     }catch(e){beep(false);setError(e.message);}
@@ -147,7 +164,7 @@ export function FastIssue({resources,refresh,empty='No items on this page.',allo
   async function checkValue(value){
     if(busy||pending||extraId)return;
     const raw=String(value||'').trim();
-    const number=coderedBadgeNumber(raw);
+    const number=desk.readBadge(raw);
     if(number){
       inspectQr(number);
       return;

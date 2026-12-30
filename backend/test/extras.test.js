@@ -78,3 +78,20 @@ test('resource activity reports extras and still works before migration 031',asy
     assert.equal((await response.json()).stats.extras,0);
   });
 });
+
+test('VentureX volunteers can issue an extra for VentureX only',async()=>{
+  const calls=[];
+  await run({rpc:async(name,params)=>{calls.push([name,params]);return {data:{status:'issued',name:'Lunch'},error:null};}},async base=>{
+    const codered=db.from;
+    db.from=table=>table==='events'?chain({data:{id:'vx',event_key:'venturex26',status:'open'},error:null}):table==='participants'?chain({data:{id:'staff',event_id:'vx'},error:null}):codered(table);
+    const url=base.replace('/api/operations/','/api/venturex/')+'/extra';
+    const send=(role,eventKey)=>fetch(url,{method:'POST',headers:{'content-type':'application/json',...(role?{cookie:`token=${jwt.sign({role,userId:'staff',eventKey},process.env.JWT_SECRET)}`}:{})},body:JSON.stringify({requestId})});
+    assert.equal((await send()).status,401);
+    assert.equal((await send('participant','venturex26')).status,403);
+    assert.equal((await send('volunteer','codered26')).status,403);
+    assert.equal(calls.length,0);
+    const issued=await send('volunteer','venturex26');
+    assert.equal(issued.status,200);assert.match((await issued.json()).message,/\+1 Lunch/);
+    assert.deepEqual(calls,[['issue_extra_resource',{p_resource_id:resourceId,p_event_id:'vx',p_scanner_id:'staff',p_request_id:requestId}]]);
+  });
+});

@@ -7,6 +7,13 @@ for (const filename of ['.env.local', '.env']) {
 }
 function required(name) { const value=process.env[name]?.trim(); if (!value) throw new Error(`${name} is required`); return value; }
 function json(name,fallback){const raw=process.env[name]?.trim();if(!raw)return fallback;try{return JSON.parse(raw);}catch{throw new Error(`${name} must contain valid JSON`);}}
+// Shown on the VentureX event page unless VENTUREX_SCHEDULE_JSON replaces it.
+const VENTUREX_SCHEDULE=[{label:'Event day',events:[
+  {time:'9:30 AM',title:'Inauguration Ceremony'},
+  {time:'10:30 AM – 12:30 PM',title:'Pitching Session 1'},
+  {time:'12:30 PM – 1:30 PM',title:'Networking Lunch'},
+  {time:'1:30 PM – 3:30 PM',title:'Pitching Session 2'},
+]}];
 module.exports = {
   nodeEnv:process.env.NODE_ENV || 'development',
   clientOrigins:(process.env.CLIENT_ORIGINS || 'http://localhost:5173').split(',').map(v=>v.trim()).filter(Boolean),
@@ -19,5 +26,5 @@ module.exports = {
   githubRepositoryToken:process.env.GITHUB_REPOSITORY_TOKEN?.trim(),
   submissionsOpen:process.env.SUBMISSIONS_OPEN==='true',
   eventSchedule:json('EVENT_SCHEDULE_JSON',[]),
-  venturexSchedule:json('VENTUREX_SCHEDULE_JSON',[]),
+  venturexSchedule:json('VENTUREX_SCHEDULE_JSON',VENTUREX_SCHEDULE),
 };

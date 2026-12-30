@@ -42,12 +42,12 @@ router.post('/help',async(req,res,next)=>{try{if(req.user.role!=='participant')r
 router.patch('/help/:id/resolve',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});if(!UUID.test(req.params.id))return res.status(400).json({message:'Invalid request ID'});const result=await runEventQuery(req.event,scope=>withEvent(db.from('help_requests').update({status:'resolved',resolved_by:req.user.userId,resolved_at:new Date().toISOString()}).eq('id',req.params.id).eq('status','pending'),scope).select().maybeSingle());if(result.error)throw result.error;if(!result.data)return res.status(409).json({message:'Request was already resolved'});res.json({message:'Help request resolved',helpRequest:result.data});}catch(error){next(error);}});
 router.get('/resources',async(req,res,next)=>{try{if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});const {data,error}=await withEvent(db.from('resources').select('id,name,category,total_quantity,distributed_quantity'),req.event).order('name');if(error)throw error;res.json({resources:data||[]});}catch(error){next(error);}});
 const EXTRAS_UNAVAILABLE='Extras are not configured yet. Apply database migration 031.';
-router.post('/resources/:id/extra',async(req,res,next)=>{try{
-  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+// Shared with the VentureX desk. Callers check staff access first.
+async function issueExtra(req,res,event){
   const requestId=req.body?.requestId;
   if(!UUID.test(req.params.id)||!UUID.test(requestId||''))return res.status(400).json({message:'Valid resource and request ID are required'});
   const scannerId=await actingVolunteerId(req.user);
-  const result=await db.rpc('issue_extra_resource',{p_resource_id:req.params.id,p_event_id:req.event?.id||null,p_scanner_id:scannerId,p_request_id:requestId});
+  const result=await db.rpc('issue_extra_resource',{p_resource_id:req.params.id,p_event_id:event?.id||null,p_scanner_id:scannerId,p_request_id:requestId});
   if(['PGRST202','42883','42P01'].includes(result.error?.code))return res.status(503).json({message:EXTRAS_UNAVAILABLE});
   if(result.error)throw result.error;
   const {status,name}=result.data;
@@ -55,6 +55,10 @@ router.post('/resources/:id/extra',async(req,res,next)=>{try{
   if(status==='out_of_stock')return res.status(409).json({message:'Resource out of stock'});
   if(status==='duplicate')return res.json({message:'This extra was already recorded',duplicate:true});
   res.json({message:`+1 ${name} issued to an unregistered person.`});
+}
+router.post('/resources/:id/extra',async(req,res,next)=>{try{
+  if(!['admin','volunteer'].includes(req.user.role))return res.status(403).json({message:'Staff access required'});
+  await issueExtra(req,res,req.event);
 }catch(error){next(error);}});
 function related(value){return Array.isArray(value)?value[0]||null:value||null;}
 router.get('/resources/:id/activity',async(req,res,next)=>{try{
@@ -168,3 +172,4 @@ router.get('/resources/:id/activity',async(req,res,next)=>{try{
   });
 }catch(error){next(error);}});
 module.exports=router;
+module.exports.issueExtra=issueExtra;

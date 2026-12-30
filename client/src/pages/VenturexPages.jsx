@@ -127,7 +127,7 @@ export function VenturexEvent(){
     {error&&<p role="alert">{error}</p>}
     {!data&&!error&&<p role="status">Loading event details…</p>}
     {data?.assignment&&<section className="panel"><h2>Seat assignment</h2><p>{data.assignment.participantId} · {data.assignment.teamId||'No team'} · {data.assignment.hall||'Hall TBA'} · {data.assignment.seatNumber||'Seat TBA'}</p></section>}
-    <section className="panel"><h2>Schedule</h2>{data?.schedule?.length?data.schedule.map((item,index)=><article key={index}><h3>{item.label||item.date}</h3><ul>{(item.events||[]).map((event,i)=><li key={i}>{event.time} {event.title}</li>)}</ul></article>):data?<p>VentureX schedule will be published here.</p>:!error?<p role="status">Loading schedule…</p>:null}</section>
+    <section className="panel"><h2>Schedule</h2>{data?.schedule?.length?data.schedule.map((item,index)=><article key={index}><h3>{item.label||item.date}</h3><ul>{(item.events||[]).map((event,i)=><li key={i}><strong>{event.time}</strong> – {event.title}</li>)}</ul></article>):data?<p>VentureX schedule will be published here.</p>:!error?<p role="status">Loading schedule…</p>:null}</section>
   </main>;
 }
 
